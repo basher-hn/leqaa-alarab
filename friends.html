@@ -1,1 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>الأصدقاء والطلبات — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="friends">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-4">
+
+      <!-- Incoming Friend Requests -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h1 class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">طلبات الصداقة الواردة</h1>
+          <span id="reqCountPill" class="bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="requestsList" class="space-y-2">
+          <div class="leqaa-card p-4 text-center text-[12px]" style="color: var(--text-muted)">لا توجد طلبات صداقة حالياً.</div>
+        </div>
+      </section>
+
+      <!-- My Friends List -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">أصدقائي</h2>
+          <span id="friendsCountPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">0</span>
+        </div>
+        <div id="friendsList" class="space-y-2">
+          <div class="leqaa-card p-6 text-center text-[12px]" style="color: var(--text-muted)">قائمة أصدقائك فارغة، تصفح المسجلين لإضافة أصدقاء!</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let myUid = null;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderRequests(reqs) {
+      document.getElementById('reqCountPill').textContent = reqs.length;
+      const box = document.getElementById('requestsList');
+      if (!reqs.length) {
+        box.innerHTML = `<div class="leqaa-card p-4 text-center text-[12px]" style="color: var(--text-muted)">لا توجد طلبات صداقة حالياً.</div>`;
+        return;
+      }
+      box.innerHTML = reqs.map((r) => `
+        <article class="leqaa-card p-3 space-y-2.5 border-r-4 border-r-[#2463eb]">
+          <a href="./profile.html?uid=${encodeURIComponent(r.uid)}" class="flex items-center gap-2.5 no-underline">
+            <img src="${r.avatar || './logo.png'}" class="w-11 h-11 rounded-full object-cover border border-slate-200" />
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(r.name || 'عضو')}</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">أرسل لك طلب صداقة</div>
+            </div>
+          </a>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="acceptReq('${r.uid}', '${escapeHtml(r.name)}', '${r.avatar || './logo.png'}')"
+              class="py-2 rounded-xl bg-[#2463eb] text-white text-[12px] font-bold cursor-pointer">قبول</button>
+            <button type="button" onclick="rejectReq('${r.uid}')"
+              class="py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[12px] font-bold cursor-pointer">رفض</button>
+          </div>
+        </article>`).join('');
+    }
+
+    function renderFriends(list) {
+      document.getElementById('friendsCountPill').textContent = list.length;
+      const box = document.getElementById('friendsList');
+      if (!list.length) {
+        box.innerHTML = `<div class="leqaa-card p-6 text-center text-[12px]" style="color: var(--text-muted)">لا يوجد أصدقاء بعد.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((f) => `
+        <article class="leqaa-card p-3 flex items-center justify-between gap-2">
+          <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
+            <img src="${f.avatar || './logo.png'}" class="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(f.name || 'صديق')}</div>
+              <div class="text-[11px] font-semibold text-emerald-600">صديق</div>
+            </div>
+          </a>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="./messages.html?uid=${encodeURIComponent(f.uid)}" class="leqaa-icon-btn !rounded-full" title="مراسلة"><i class="fa-solid fa-envelope text-[13px]"></i></a>
+            <button type="button" onclick="removeFriend('${f.uid}')" class="leqaa-icon-btn !rounded-full !text-red-500" title="إزالة الصداقة"><i class="fa-solid fa-user-xmark text-[13px]"></i></button>
+          </div>
+        </article>`).join('');
+    }
+
+    window.acceptReq = async (uid, name, avatar) => {
+      if (!myUid) return;
+      const { db, ref, set, remove, push } = window.LaqaaFB;
+      const me = Laqaa.getUser();
+      await set(ref(db, `friends/${myUid}/list/${uid}`), { uid, name, avatar, addedAt: Date.now() });
+      await set(ref(db, `friends/${uid}/list/${myUid}`), { uid: myUid, name: me.name, avatar: me.avatar || './logo.png', addedAt: Date.now() });
+      await remove(ref(db, `friends/${myUid}/requests/${uid}`));
+      await push(ref(db, `notifications/${uid}`), {
+        type: 'friend',
+        text: `قبل ${me.name} طلب صداقتك!`,
+        link: `./profile.html?uid=${myUid}`,
+        read: false,
+        createdAt: Date.now()
+      });
+      Laqaa.toast(`تم قبول طلب صداقة ${name}`);
+    };
+
+    window.rejectReq = async (uid) => {
+      if (!myUid) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `friends/${myUid}/requests/${uid}`));
+      Laqaa.toast('تم رفض الطلب');
+    };
+
+    window.removeFriend = async (uid) => {
+      if (!myUid || !confirm('إزالة هذا الصديق من قائمتك؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `friends/${myUid}/list/${uid}`));
+      await remove(ref(db, `friends/${uid}/list/${myUid}`));
+      Laqaa.toast('تمت إزالة الصداقة');
+    };
+
+    window.addEventListener('laqaa:auth', (e) => {
+      const user = e.detail?.user;
+      if (!user) { window.location.href = './auth.html'; return; }
+      myUid = user.uid;
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, `friends/${myUid}/requests`), (snap) => {
+        renderRequests(snap.exists() ? Object.values(snap.val()) : []);
+      });
+      onValue(ref(db, `friends/${myUid}/list`), (snap) => {
+        renderFriends(snap.exists() ? Object.values(snap.val()) : []);
+      });
+    });
+  </script>
+</body>
+</html>
