@@ -8,95 +8,226 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
+  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
 
   <style>
+    :root {
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Swipeable RTL Photo Carousel */
     .carousel-viewport {
       overflow: hidden;
       position: relative;
       touch-action: pan-y;
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
     }
     .carousel-viewport:active { cursor: grabbing; }
+
     .carousel-track {
       display: flex;
       will-change: transform;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.45s var(--spring);
     }
     .carousel-track.dragging { transition: none; }
+
     .carousel-slide {
-      flex: 0 0 80%;
+      flex: 0 0 82%;
       padding: 0 5px;
-      transition: transform 0.35s ease, opacity 0.35s ease;
-      transform: scale(0.94);
-      opacity: 0.8;
+      transition: transform 0.4s var(--spring), opacity 0.4s ease;
+      transform: scale(0.93);
+      opacity: 0.78;
     }
     .carousel-slide.is-active {
       transform: scale(1);
       opacity: 1;
     }
+
+    .img-fallback {
+      background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 60%, #60a5fa 100%);
+    }
+
+    /* Frosted Glass Like Button */
+    .glass-like-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      transition: transform 0.25s var(--bounce);
+    }
+    .glass-like-btn:active { transform: scale(0.86); }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.38); }
+      65% { transform: scale(0.88); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop { animation: heartPop 0.45s var(--bounce); }
+
+    @keyframes doubleTapBurst {
+      0% { transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.22) rotate(6deg); opacity: 1; }
+      65% { transform: translate(-50%, -50%) scale(0.95) rotate(-2deg); opacity: 1; }
+      100% { transform: translate(-50%, -70%) scale(1.35) rotate(0deg); opacity: 0; }
+    }
+    .burst-heart {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+      z-index: 15;
+      color: #ff4d67;
+      font-size: 58px;
+      filter: drop-shadow(0 10px 24px rgba(255, 77, 103, 0.45));
+      animation: doubleTapBurst 0.75s var(--spring) forwards;
+    }
+
     .dot-pill {
-      height: 6px;
-      width: 6px;
+      height: 7px;
+      width: 7px;
       border-radius: 999px;
       background: #cbd5e1;
-      transition: width 0.3s ease, background-color 0.25s ease;
+      transition: width 0.35s var(--spring), background-color 0.3s ease;
       cursor: pointer;
       border: none;
       padding: 0;
     }
     .dot-pill.active {
-      width: 22px;
+      width: 24px;
       background: #2463eb;
     }
+
+    /* Full-Screen Lightbox */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 14, 24, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      touch-action: none;
+    }
+    .lightbox-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+    }
+    .lightbox-img-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: transform 0.35s var(--spring);
+    }
+    .lightbox-img-wrap.dragging { transition: none; }
+    .lightbox-img {
+      max-width: 94%;
+      max-height: 72vh;
+      border-radius: 20px;
+      object-fit: contain;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: transform 0.32s var(--spring);
+      pointer-events: none;
+    }
+    .lightbox-img.zoomed { transform: scale(1.85); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.24s ease-out; }
+    .animate-slide-up { animation: slideUp 0.24s var(--spring); }
   </style>
 </head>
 <body data-page="index">
 
   <div id="appShell" class="app-shell">
-    <main class="app-main no-scrollbar pb-5">
+    <main class="app-main no-scrollbar pb-6">
 
-      <!-- 1. Promo Banner -->
-      <section class="px-3.5 pt-3 pb-2">
+      <!-- A) Promo Banner -->
+      <section class="px-3.5 pt-3.5 pb-2">
         <div id="promoBanner" role="button" tabindex="0"
-          class="rounded-[18px] p-4 flex items-center justify-between gap-3 bg-gradient-to-br from-[#1d63ed] to-[#3b82f6] shadow-[0_8px_20px_rgba(36,99,235,0.22)] cursor-pointer active:scale-[0.985] transition">
+          class="rounded-[18px] p-4 flex items-center justify-between gap-3 bg-gradient-to-br from-[#1d63ed] to-[#3b82f6] shadow-[0_8px_20px_rgba(36,99,235,0.22)] cursor-pointer active:scale-[0.985] transition-transform">
           <div class="flex-1 min-w-0">
-            <span class="inline-flex items-center gap-1 bg-white text-slate-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full mb-1.5">
-              <i class="fa-solid fa-bolt text-amber-500"></i>
-              <span>لقاء العرب</span>
+            <span class="inline-flex items-center gap-1 bg-white text-slate-800 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
+              <i class="fa-solid fa-bolt text-amber-500 text-[10px]"></i>
+              <span>لفترة محدودة</span>
             </span>
-            <h2 class="text-white text-[15px] font-extrabold leading-snug mb-0.5">ادعُ أصدقاءك لضعف النقاط</h2>
-            <p class="text-white/90 text-[11.5px] font-medium">شارك رابط الموقع واربح نقاط تفاعل فورية</p>
+            <h2 class="text-white text-[15px] font-extrabold leading-snug mb-0.5">
+              ادعُ أصدقاءك لضعف النقاط
+            </h2>
+            <p class="text-white/90 text-[11.5px] font-medium">
+              اربح حتى 2000 نقطة إضافية في لقاء العرب
+            </p>
           </div>
-          <div class="relative w-[56px] h-[56px] rounded-[14px] bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-gift text-white text-[24px]"></i>
-            <span class="absolute -bottom-1.5 -left-1.5 bg-[#ff4d67] text-white text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full border-2 border-white leading-none">2x</span>
+
+          <div class="relative w-[60px] h-[60px] rounded-[14px] bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-md">
+            <i class="fa-solid fa-gift text-white text-[25px]"></i>
+            <span class="absolute -bottom-1.5 -left-1.5 bg-[#ff4d67] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border-2 border-white leading-none shadow-sm">
+              2x
+            </span>
           </div>
         </div>
       </section>
 
-      <!-- 2. Swipeable RTL Photo Carousel (Linked to photos.html & photo_view.html) -->
+      <!-- B) Swipeable Photo Carousel ("لقطات مميزة من المعرض") -->
       <section class="mt-2 mb-4">
         <div class="px-3.5 mb-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <h2 class="text-[14px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-              <i class="fa-solid fa-images text-[#2463eb]"></i>
-              <span>أحدث صور المعرض</span>
+            <h2 class="text-[14px] font-extrabold flex items-center gap-1.5 leading-tight" style="color: var(--primary-title)">
+              <i class="fa-solid fa-images text-[#2463eb] text-[13.5px]"></i>
+              <span>لقطات مميزة من المعرض</span>
             </h2>
+            <p class="text-[10.5px] font-medium mt-0.5" style="color: var(--text-muted)">اسحب يميناً أو يساراً • انقر مرتين للإعجاب</p>
           </div>
+
           <div class="flex items-center gap-1.5 shrink-0">
-            <a href="./photos.html" class="text-[11px] font-bold text-[#2463eb] hover:underline ml-1">رفع صورة +</a>
+            <a href="./photos.html" class="text-[11px] font-bold text-[#2463eb] hover:underline ml-1 no-underline">رفع +</a>
             <button id="carouselPrevBtn" type="button" aria-label="السابق" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <i class="fa-solid fa-chevron-right text-[10.5px]"></i>
             </button>
             <button id="carouselNextBtn" type="button" aria-label="التالي" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-              <i class="fa-solid fa-chevron-left text-[10px]"></i>
+              <i class="fa-solid fa-chevron-left text-[10.5px]"></i>
             </button>
           </div>
         </div>
@@ -106,106 +237,275 @@
             <div class="w-full px-4 py-6 text-center text-[12px]" style="color: var(--text-muted)">جاري تحميل الصور...</div>
           </div>
         </div>
+
         <div id="carouselDots" class="flex items-center justify-center gap-1.5 mt-2"></div>
       </section>
 
-      <!-- 3. Category Tabs + New Post Button -->
-      <div class="px-3.5 flex items-center gap-2 mb-3">
-        <nav id="tabsBar" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <button data-tab="الكل" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#2463eb] text-white whitespace-nowrap cursor-pointer">الكل</button>
-          <button data-tab="عام" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer" style="color: var(--text-body)">عام</button>
-          <button data-tab="تسجيل الحضور" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer" style="color: var(--text-body)">تسجيل الحضور</button>
-          <button data-tab="مسابقات" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer" style="color: var(--text-body)">مسابقات</button>
+      <!-- C) Category Filter Tabs + Create Post Button -->
+      <div class="px-3.5 flex items-center gap-2 mb-3.5">
+        <nav id="tabsBar" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" aria-label="تصنيفات المنشورات">
+          <button data-tab="الكل" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#2463eb] text-white shadow-[0_3px_10px_rgba(36,99,235,0.25)] whitespace-nowrap transition cursor-pointer">الكل</button>
+          <button data-tab="الرائج" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition cursor-pointer" style="color: var(--text-body)">الرائج</button>
+          <button data-tab="تسجيل الحضور" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition cursor-pointer" style="color: var(--text-body)">تسجيل الحضور</button>
+          <button data-tab="الاستبدالات" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition cursor-pointer" style="color: var(--text-body)">الاستبدالات</button>
+          <button data-tab="المهام" class="tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition cursor-pointer" style="color: var(--text-body)">المهام</button>
         </nav>
 
-        <button id="openNewPostBtn" type="button"
-          class="shrink-0 inline-flex items-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12px] font-bold px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition cursor-pointer">
+        <button id="newPostBtn" type="button"
+          class="shrink-0 inline-flex items-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12px] font-bold px-3 py-1.5 rounded-full shadow-[0_3px_10px_rgba(36,99,235,0.25)] active:scale-95 transition cursor-pointer whitespace-nowrap">
           <i class="fa-solid fa-plus text-[11px]"></i>
           <span>منشور</span>
         </button>
       </div>
 
-      <!-- 4. Community Feed -->
-      <section id="feedList" class="px-3.5 flex flex-col gap-3">
+      <!-- D) Community Feed List -->
+      <section id="feedList" class="px-3.5 flex flex-col gap-3.5">
         <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل منشورات المجتمع...</div>
       </section>
     </main>
 
-    <!-- Create Post Modal -->
-    <div id="newPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl" style="background: var(--surface)">
+    <!-- ================= MODALS & BOTTOM SHEETS ================= -->
+
+    <!-- 1. Comments Sheet -->
+    <div id="commentModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up max-h-[82%] flex flex-col" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between mb-3">
-          <span class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
-            <span>إنشاء منشور جديد</span>
-          </span>
-          <button type="button" onclick="closeModal('newPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+          <span id="commentModalTitle" class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">التعليقات</span>
+          <button type="button" onclick="closeSheet('commentModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
             <i class="fa-solid fa-xmark text-[12px]"></i>
           </button>
         </div>
-
-        <form id="newPostForm" class="space-y-3">
-          <select id="newPostCategory" class="w-full rounded-xl px-3 py-2 text-[12.5px] border outline-none">
-            <option value="عام">عام</option>
-            <option value="تسجيل الحضور">تسجيل الحضور</option>
-            <option value="مسابقات">مسابقات</option>
-          </select>
-          <textarea id="newPostInput" rows="3" required placeholder="بماذا تفكر؟ شارك مجتمع لقاء العرب..."
-            class="w-full rounded-xl px-3 py-2 text-[13px] border outline-none resize-none"></textarea>
-          <button id="submitPostBtn" type="submit"
-            class="w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>نشر الآن</span>
+        <div id="commentsList" class="flex-1 max-h-[220px] overflow-y-auto no-scrollbar mb-3 flex flex-col gap-2"></div>
+        <form id="commentForm" class="space-y-2.5">
+          <textarea id="commentInput" rows="2" required placeholder="اكتب تعليقك هنا..."
+            class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none"></textarea>
+          <button type="submit" class="w-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-paper-plane text-[12px]"></i>
+            <span>نشر التعليق</span>
           </button>
         </form>
       </div>
     </div>
 
-    <!-- Comments Modal -->
-    <div id="commentModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl max-h-[80%] flex flex-col" style="background: var(--surface)">
+    <!-- 2. Create Post Sheet -->
+    <div id="newPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between mb-3">
-          <span class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">التعليقات</span>
-          <button type="button" onclick="closeModal('commentModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+          <span class="text-[15px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
+            <span>إنشاء منشور جديد</span>
+          </span>
+          <button type="button" onclick="closeSheet('newPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
             <i class="fa-solid fa-xmark text-[12px]"></i>
           </button>
         </div>
-        <div id="commentsList" class="flex-1 overflow-y-auto no-scrollbar space-y-2 mb-3 max-h-[240px]"></div>
-        <form id="commentForm" class="flex items-center gap-2">
-          <input id="commentInput" type="text" required placeholder="اكتب تعليقك..."
-            class="flex-1 rounded-xl px-3 py-2 text-[12.5px] border outline-none" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold cursor-pointer">إرسال</button>
+
+        <form id="newPostForm" class="space-y-3">
+          <div>
+            <label for="newPostCategory" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-muted)">اختر التصنيف</label>
+            <select id="newPostCategory" class="w-full border rounded-xl px-3 py-2 text-[13px] outline-none">
+              <option value="عام">عام</option>
+              <option value="تسجيل الحضور">تسجيل الحضور</option>
+              <option value="الاستبدالات">الاستبدالات</option>
+              <option value="المهام">المهام</option>
+            </select>
+          </div>
+
+          <textarea id="newPostInput" rows="3" required placeholder="شاركنا يومياتك، تسجيل حضورك، أو أفكارك في لقاء العرب..."
+            class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none"></textarea>
+
+          <div>
+            <label for="newPostImage" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11.5px] font-bold cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
+              <i class="fa-regular fa-image"></i>
+              <span id="newPostImageLabel">إرفاق صورة (اختياري)</span>
+            </label>
+            <input id="newPostImage" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <button id="submitNewPostBtn" type="submit" class="w-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-paper-plane text-[12px]"></i>
+            <span>نشر في المجتمع</span>
+          </button>
         </form>
       </div>
+    </div>
+
+    <!-- 3. Three-Dots Post Options Sheet -->
+    <div id="postOptionsSheet" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">خيارات المنشور</span>
+          <button type="button" onclick="closeSheet('postOptionsSheet')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+        <div id="postOptionsList" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+
+    <!-- 4. Edit Post Modal -->
+    <div id="editPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
+            <span>تعديل المنشور</span>
+          </span>
+          <button type="button" onclick="closeSheet('editPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+
+        <label for="editPostCategory" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-muted)">التصنيف</label>
+        <select id="editPostCategory" class="w-full border rounded-xl px-3 py-2 text-[13px] outline-none mb-3">
+          <option value="عام">عام</option>
+          <option value="تسجيل الحضور">تسجيل الحضور</option>
+          <option value="الاستبدالات">الاستبدالات</option>
+          <option value="المهام">المهام</option>
+        </select>
+
+        <textarea id="editPostInput" rows="3" placeholder="عدّل نص منشورك هنا..."
+          class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none mb-3"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="saveEditPostBtn" type="button" class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-check text-[12px]"></i>
+            <span>حفظ التعديلات</span>
+          </button>
+          <button type="button" onclick="closeSheet('editPostModal')" class="bg-slate-100 text-slate-700 font-bold text-[13px] py-2.5 rounded-xl cursor-pointer">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Delete Confirmation Modal -->
+    <div id="deletePostModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-5 z-50">
+      <div class="w-full max-w-[310px] rounded-[20px] p-4 shadow-2xl text-center animate-fade-in" style="background: var(--surface)">
+        <div class="w-11 h-11 rounded-full bg-red-50 text-[#ef4444] border border-red-100 flex items-center justify-center mx-auto mb-2.5 text-[18px]">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <h3 id="deletePostTitle" class="text-[14.5px] font-extrabold mb-1" style="color: var(--text-main)">حذف المنشور</h3>
+        <p id="deletePostDesc" class="text-[12px] leading-relaxed mb-4" style="color: var(--text-muted)">هل أنت متأكد من حذف هذا المنشور نهائياً؟</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmDeletePostBtn" type="button" class="bg-[#ef4444] hover:bg-red-600 text-white text-[12px] font-bold py-2.5 rounded-xl cursor-pointer">نعم، احذف</button>
+          <button type="button" onclick="closeSheet('deletePostModal')" class="bg-slate-100 text-slate-700 text-[12px] font-bold py-2.5 rounded-xl cursor-pointer">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Report Post Sheet -->
+    <div id="reportPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up max-h-[85%] overflow-y-auto no-scrollbar" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5 text-amber-600">
+            <i class="fa-solid fa-flag text-[15px]"></i>
+            <span class="text-[15px] font-extrabold" style="color: var(--text-main)">الإبلاغ عن المنشور</span>
+          </div>
+          <button type="button" onclick="closeSheet('reportPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+        <p class="text-[11.5px] mb-3" style="color: var(--text-muted)">اختر سبب البلاغ وسيقوم فريق إدارة لقاء العرب بمراجعته فوراً:</p>
+
+        <div id="reportReasonsList" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+        <textarea id="reportDetailsInput" rows="2" placeholder="تفاصيل إضافية (اختياري)..."
+          class="w-full border rounded-xl px-3 py-2 text-[12.5px] resize-none outline-none mb-3.5"></textarea>
+
+        <button id="submitReportBtn" type="button" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-paper-plane text-[12px]"></i>
+          <span>إرسال البلاغ للإدارة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUE FULL-SCREEN SWIPEABLE LIGHTBOX -->
+  <div id="lightboxOverlay" class="lightbox-overlay" aria-hidden="true">
+    <div class="px-5 pt-5 pb-3 flex items-center justify-between z-20">
+      <button id="closeLightboxBtn" type="button" aria-label="إغلاق"
+        class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white flex items-center justify-center text-[16px] cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="lightboxCounter" class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-[13px] font-bold">1 / 1</div>
+
+      <div class="flex items-center gap-2">
+        <button id="lightboxZoomBtn" type="button" aria-label="تكبير"
+          class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white flex items-center justify-center text-[15px] cursor-pointer">
+          <i id="lightboxZoomIcon" class="fa-solid fa-magnifying-glass-plus"></i>
+        </button>
+        <a id="lightboxDetailsLink" href="./photos.html" aria-label="تفاصيل الصورة"
+          class="w-10 h-10 rounded-full bg-[#2463eb] text-white flex items-center justify-center text-[15px] no-underline">
+          <i class="fa-solid fa-circle-info"></i>
+        </a>
+      </div>
+    </div>
+
+    <div id="lightboxStage" class="lightbox-stage">
+      <button id="lightboxPrevBtn" type="button" class="hidden sm:flex absolute right-5 z-20 w-11 h-11 rounded-full bg-white/15 text-white items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <div id="lightboxImgWrap" class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="" class="lightbox-img" />
+      </div>
+      <button id="lightboxNextBtn" type="button" class="hidden sm:flex absolute left-5 z-20 w-11 h-11 rounded-full bg-white/15 text-white items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+    </div>
+
+    <div class="px-6 pb-7 pt-2 text-center z-20">
+      <h3 id="lightboxTitle" class="text-[17px] font-bold text-white mb-0.5"></h3>
+      <p id="lightboxSub" class="text-[13px] text-white/75 mb-2"></p>
+      <p class="text-[11px] text-white/45">اسحب يميناً أو يساراً للتقليب • اسحب للأسفل للإغلاق</p>
     </div>
   </div>
 
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
+    const REPORT_REASONS = ['محتوى غير لائق', 'إزعاج أو سبام', 'إساءة أو تنمر', 'معلومات مضللة'];
+    const BADGE_MAP = { 'تسجيل الحضور': 'تم تسجيل الحضور', 'الاستبدالات': 'تم الاستبدال', 'المهام': 'مهمة يومية', 'عام': 'منشور جديد' };
+
     let currentAuthUser = null;
     let currentProfile = null;
     let allPosts = [];
     let allPhotos = [];
+    let hiddenPostIds = new Set();
+
     let activeTab = 'الكل';
     let activeCarouselIndex = 0;
+    let lightboxIndex = 0;
+    let isLightboxZoomed = false;
     let activeCommentPostId = null;
+    let activeManagePostId = null;
+    let selectedReportReason = REPORT_REASONS[0];
+    let pendingPostFile = null;
 
     const carouselViewport = document.getElementById('carouselViewport');
     const carouselTrack = document.getElementById('carouselTrack');
     const carouselDots = document.getElementById('carouselDots');
     const feedList = document.getElementById('feedList');
 
-    window.openModal = (id) => {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    };
-    window.closeModal = (id) => {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    };
+    const lightboxOverlay = document.getElementById('lightboxOverlay');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxImgWrap = document.getElementById('lightboxImgWrap');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxZoomIcon = document.getElementById('lightboxZoomIcon');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxSub = document.getElementById('lightboxSub');
+    const lightboxDetailsLink = document.getElementById('lightboxDetailsLink');
+
+    window.openSheet = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
+    window.closeSheet = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
+
+    ['commentModal','newPostModal','postOptionsSheet','editPostModal','deletePostModal','reportPostModal'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) closeSheet(id); });
+    });
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -220,11 +520,23 @@
       return `منذ ${Math.floor(diff / 86400)} يوم`;
     }
 
-    // ================= CAROUSEL =================
+    function isAdmin() {
+      return currentProfile && (currentProfile.role === 'admin' || currentAuthUser?.uid === window.LaqaaFB?.ADMIN_UID);
+    }
+
+    function triggerDoubleTapBurst(containerEl) {
+      const burst = document.createElement('div');
+      burst.className = 'burst-heart';
+      burst.innerHTML = `<i class="fa-solid fa-heart"></i>`;
+      containerEl.appendChild(burst);
+      setTimeout(() => burst.remove(), 760);
+    }
+
+    // ================= CAROUSEL & LIGHTBOX =================
     function updateCarouselTransform(dragOffset = 0) {
       const w = carouselViewport.clientWidth;
       if (!w || !allPhotos.length) return;
-      const slideW = w * 0.80;
+      const slideW = w * 0.82;
       const sidePad = (w - slideW) / 2;
       const base = (activeCarouselIndex * slideW) - sidePad;
       carouselTrack.style.transform = `translate3d(${base + dragOffset}px, 0, 0)`;
@@ -249,24 +561,35 @@
 
       if (activeCarouselIndex >= allPhotos.length) activeCarouselIndex = 0;
 
-      carouselTrack.innerHTML = allPhotos.map((ph, idx) => `
-        <div class="carousel-slide ${idx === activeCarouselIndex ? 'is-active' : ''}">
-          <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}" class="block leqaa-card p-2 no-underline">
-            <div class="relative w-full h-[175px] rounded-[14px] overflow-hidden bg-slate-200">
-              <img src="${ph.thumb || ph.url}" alt="${escapeHtml(ph.title)}" class="w-full h-full object-cover" />
-              <span class="absolute top-2 left-2 bg-slate-900/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                ${escapeHtml(ph.sizeText || '')}
-              </span>
-            </div>
-            <div class="pt-2 px-1 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[13px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة من المعرض')}</div>
-                <div class="text-[10.5px] font-semibold truncate" style="color: var(--text-muted)">بواسطة: ${escapeHtml(ph.uploaderName || 'عضو')}</div>
+      carouselTrack.innerHTML = allPhotos.map((ph, idx) => {
+        const likesObj = ph.likes || {};
+        const liked = currentAuthUser && likesObj[currentAuthUser.uid];
+        return `
+          <div class="carousel-slide ${idx === activeCarouselIndex ? 'is-active' : ''}" data-index="${idx}">
+            <div class="leqaa-card !rounded-[18px] p-2.5">
+              <div class="relative w-full h-[185px] rounded-[15px] overflow-hidden img-fallback cursor-pointer js-carousel-photo" data-index="${idx}" data-id="${ph.id}">
+                <img src="${ph.thumb || ph.url}" alt="${escapeHtml(ph.title)}" class="w-full h-full object-cover pointer-events-none" />
+                <button type="button" class="glass-like-btn absolute top-2.5 left-2.5 z-10 text-[15px] js-carousel-like" data-id="${ph.id}" aria-label="إعجاب">
+                  <i class="${liked ? 'fa-solid fa-heart text-[#ff4d67]' : 'fa-regular fa-heart text-slate-500'}"></i>
+                </button>
+                <span class="absolute bottom-2 right-2 bg-slate-900/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  ${escapeHtml(ph.sizeText || '')}
+                </span>
               </div>
-              <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">التفاصيل</span>
+              <div class="pt-2.5 px-1 pb-0.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-[13.5px] font-extrabold leading-snug truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة من المعرض')}</h3>
+                  <p class="text-[11px] font-medium mt-0.5 truncate" style="color: var(--text-muted)">بواسطة: ${escapeHtml(ph.uploaderName || 'عضو')}</p>
+                </div>
+                <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}"
+                  class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 no-underline"
+                  style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                  التفاصيل
+                </a>
+              </div>
             </div>
-          </a>
-        </div>`).join('');
+          </div>`;
+      }).join('');
 
       carouselDots.innerHTML = allPhotos.map((_, i) => `<button type="button" class="dot-pill ${i === activeCarouselIndex ? 'active' : ''}" data-dot="${i}"></button>`).join('');
       carouselDots.querySelectorAll('.dot-pill').forEach((d) => {
@@ -275,14 +598,27 @@
       requestAnimationFrame(() => updateCarouselTransform(0));
     }
 
-    let cDrag = false, cStartX = 0, cDeltaX = 0;
+    async function togglePhotoLike(photoId, btnEl) {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
+      const { db, ref, set, remove } = window.LaqaaFB;
+      const ph = allPhotos.find((x) => x.id === photoId);
+      const isLiked = ph && ph.likes && ph.likes[currentAuthUser.uid];
+      if (btnEl) { btnEl.classList.remove('heart-pop'); void btnEl.offsetWidth; btnEl.classList.add('heart-pop'); }
+      const r = ref(db, `photos/${photoId}/likes/${currentAuthUser.uid}`);
+      if (isLiked) await remove(r);
+      else await set(r, true);
+    }
+
+    let cDrag = false, cStartX = 0, cDeltaX = 0, cMoved = false;
     carouselViewport.addEventListener('pointerdown', (e) => {
-      cDrag = true; cStartX = e.clientX; cDeltaX = 0;
+      if (e.target.closest('button, a')) return;
+      cDrag = true; cMoved = false; cStartX = e.clientX; cDeltaX = 0;
       carouselTrack.classList.add('dragging');
     });
     window.addEventListener('pointermove', (e) => {
       if (!cDrag) return;
       cDeltaX = e.clientX - cStartX;
+      if (Math.abs(cDeltaX) > 6) cMoved = true;
       updateCarouselTransform(cDeltaX);
     });
     window.addEventListener('pointerup', () => {
@@ -292,6 +628,7 @@
       if (cDeltaX > 45 && activeCarouselIndex < allPhotos.length - 1) activeCarouselIndex++;
       else if (cDeltaX < -45 && activeCarouselIndex > 0) activeCarouselIndex--;
       updateCarouselTransform(0);
+      setTimeout(() => { cMoved = false; }, 60);
     });
 
     document.getElementById('carouselNextBtn').addEventListener('click', () => {
@@ -302,11 +639,97 @@
     });
     window.addEventListener('resize', () => updateCarouselTransform(0));
 
-    // ================= FEED =================
+    let lastTapTime = 0, lastTapId = null;
+    carouselViewport.addEventListener('click', (e) => {
+      const likeBtn = e.target.closest('.js-carousel-like');
+      if (likeBtn) { e.stopPropagation(); togglePhotoLike(likeBtn.dataset.id, likeBtn); return; }
+      if (cMoved) return;
+      const photoEl = e.target.closest('.js-carousel-photo');
+      if (!photoEl) return;
+      const id = photoEl.dataset.id;
+      const idx = Number(photoEl.dataset.index);
+      const now = Date.now();
+      if (lastTapId === id && (now - lastTapTime) < 300) {
+        lastTapTime = 0;
+        const ph = allPhotos.find((x) => x.id === id);
+        if (ph && !(currentAuthUser && ph.likes && ph.likes[currentAuthUser.uid])) {
+          togglePhotoLike(id, photoEl.querySelector('.js-carousel-like'));
+        }
+        triggerDoubleTapBurst(photoEl);
+        return;
+      }
+      lastTapId = id;
+      lastTapTime = now;
+      setTimeout(() => { if (lastTapTime === now) openLightbox(idx); }, 250);
+    });
+
+    function renderLightboxSlide() {
+      if (!allPhotos.length) return;
+      lightboxIndex = (lightboxIndex + allPhotos.length) % allPhotos.length;
+      const ph = allPhotos[lightboxIndex];
+      lightboxImg.src = ph.url;
+      lightboxTitle.textContent = ph.title || 'صورة من المعرض';
+      lightboxSub.textContent = `بواسطة ${ph.uploaderName || 'عضو'} • ${ph.sizeText || ''}`;
+      lightboxCounter.textContent = `${lightboxIndex + 1} / ${allPhotos.length}`;
+      lightboxDetailsLink.href = `./photo_view.html?id=${encodeURIComponent(ph.id)}`;
+      isLightboxZoomed = false;
+      lightboxImg.classList.remove('zoomed');
+      lightboxZoomIcon.className = 'fa-solid fa-magnifying-glass-plus';
+    }
+
+    function openLightbox(index) {
+      lightboxIndex = index;
+      renderLightboxSlide();
+      lightboxOverlay.classList.add('open');
+      lightboxOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      lightboxOverlay.classList.remove('open');
+      lightboxOverlay.setAttribute('aria-hidden', 'true');
+      lightboxImgWrap.style.transform = '';
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrevBtn').addEventListener('click', () => { lightboxIndex--; renderLightboxSlide(); });
+    document.getElementById('lightboxNextBtn').addEventListener('click', () => { lightboxIndex++; renderLightboxSlide(); });
+    document.getElementById('lightboxZoomBtn').addEventListener('click', () => {
+      isLightboxZoomed = !isLightboxZoomed;
+      lightboxImg.classList.toggle('zoomed', isLightboxZoomed);
+      lightboxZoomIcon.className = isLightboxZoomed ? 'fa-solid fa-magnifying-glass-minus' : 'fa-solid fa-magnifying-glass-plus';
+    });
+
+    let lbDrag = false, lbStartX = 0, lbStartY = 0, lbDX = 0, lbDY = 0;
+    lightboxStage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || isLightboxZoomed) return;
+      lbDrag = true; lbStartX = e.clientX; lbStartY = e.clientY; lbDX = 0; lbDY = 0;
+      lightboxImgWrap.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!lbDrag) return;
+      lbDX = e.clientX - lbStartX; lbDY = e.clientY - lbStartY;
+      const scale = lbDY > 0 ? Math.max(0.82, 1 - lbDY / 650) : 1;
+      lightboxImgWrap.style.transform = `translate3d(${lbDX}px, ${lbDY}px, 0) scale(${scale})`;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!lbDrag) return;
+      lbDrag = false; lightboxImgWrap.classList.remove('dragging');
+      if (lbDY > 110 && Math.abs(lbDY) > Math.abs(lbDX)) { closeLightbox(); return; }
+      if (Math.abs(lbDX) > 60) { lightboxIndex += (lbDX > 0 ? -1 : 1); renderLightboxSlide(); }
+      lightboxImgWrap.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    });
+
+    // ================= COMMUNITY FEED =================
     function renderPosts() {
-      const list = activeTab === 'الكل' ? allPosts : allPosts.filter((p) => p.category === activeTab);
+      let list = allPosts.filter((p) => !hiddenPostIds.has(p.id));
+      if (activeTab === 'الرائج') {
+        list = [...list].sort((a, b) => Object.keys(b.likes || {}).length - Object.keys(a.likes || {}).length);
+      } else if (activeTab !== 'الكل') {
+        list = list.filter((p) => p.category === activeTab);
+      }
+
       if (!list.length) {
-        feedList.innerHTML = `<div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد منشورات في هذا القسم بعد، كن أول من يشارك!</div>`;
+        feedList.innerHTML = `<div class="leqaa-card p-8 text-center text-[13px]" style="color: var(--text-muted)">لا توجد منشورات في قسم <strong>${activeTab}</strong> حالياً.</div>`;
         return;
       }
 
@@ -315,71 +738,210 @@
         const likesCount = Object.keys(likesObj).length;
         const isLiked = currentAuthUser && likesObj[currentAuthUser.uid];
         const commentsCount = p.comments ? Object.keys(p.comments).length : 0;
-        const canDelete = currentAuthUser && (p.authorUid === currentAuthUser.uid || (currentProfile && currentProfile.role === 'admin'));
+        const badgeLabel = BADGE_MAP[p.category] || 'منشور جديد';
+
+        const editedTag = p.edited
+          ? `<span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-[0.5px] rounded-full font-bold border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)"><i class="fa-solid fa-pen text-[8px]"></i>معدّل</span>`
+          : '';
 
         return `
-          <article class="leqaa-card p-3.5">
-            <div class="flex items-start justify-between gap-2 mb-2.5">
+          <article class="leqaa-card p-4 animate-fade-in">
+            <div class="flex items-start justify-between gap-2 mb-3">
               <a href="./profile.html?uid=${encodeURIComponent(p.authorUid || '')}" class="flex items-center gap-2.5 min-w-0 no-underline">
-                <img src="${p.authorAvatar || './logo.png'}" alt="" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
+                <img src="${p.authorAvatar || './logo.png'}" alt="" class="w-[42px] h-[42px] rounded-full object-cover shrink-0 border border-slate-200" />
                 <div class="min-w-0">
-                  <div class="text-[13.5px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(p.authorName || 'عضو')}</div>
-                  <div class="text-[10.5px] font-semibold" style="color: var(--text-muted)">${escapeHtml(p.category || 'عام')} · ${timeAgo(p.createdAt)}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[14px] font-extrabold leading-tight truncate" style="color: var(--text-main)">${escapeHtml(p.authorName || 'عضو')}</span>
+                    ${editedTag}
+                  </div>
+                  <div class="text-[11px] mt-0.5 truncate" style="color: var(--text-muted)">${escapeHtml(p.category || 'عام')} · ${timeAgo(p.createdAt)}</div>
                 </div>
               </a>
-              ${canDelete ? `<button type="button" onclick="deletePost('${p.id}')" title="حذف المنشور" class="text-slate-400 hover:text-red-500 p-1 cursor-pointer"><i class="fa-solid fa-trash-can text-[13px]"></i></button>` : ''}
+
+              <button type="button" onclick="openPostOptions('${p.id}')" aria-label="خيارات المنشور"
+                class="w-8 h-8 rounded-full hover:bg-slate-100/80 flex items-center justify-center shrink-0 active:scale-90 transition cursor-pointer" style="color: var(--text-muted)">
+                <i class="fa-solid fa-ellipsis-vertical text-[14px]"></i>
+              </button>
             </div>
 
             <p class="text-[13.5px] leading-relaxed mb-3 whitespace-pre-line" style="color: var(--text-body)">${escapeHtml(p.text)}</p>
+            ${p.image ? `<img src="${p.image}" onclick="window.open('${p.image}','_blank')" class="w-full max-h-[260px] object-cover rounded-xl mb-3 cursor-pointer border" style="border-color: var(--border-soft)" />` : ''}
 
             <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-soft)">
               <div class="flex items-center gap-4">
-                <button type="button" onclick="togglePostLike('${p.id}')" class="flex items-center gap-1.5 text-[12.5px] font-bold cursor-pointer ${isLiked ? 'text-[#2463eb]' : ''}" style="${isLiked ? '' : 'color: var(--text-muted)'}">
-                  <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
+                <button type="button" onclick="togglePostLike('${p.id}')" class="flex items-center gap-1.5 text-[12.5px] ${isLiked ? 'text-[#2463eb] font-bold' : 'font-semibold'} active:scale-95 transition cursor-pointer py-1" style="${isLiked ? '' : 'color: var(--text-muted)'}">
+                  <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up text-[14px]"></i>
                   <span>${likesCount}</span>
                 </button>
-                <button type="button" onclick="openComments('${p.id}')" class="flex items-center gap-1.5 text-[12.5px] font-bold cursor-pointer" style="color: var(--text-muted)">
-                  <i class="fa-regular fa-comment"></i>
+                <button type="button" onclick="openComments('${p.id}')" class="flex items-center gap-1.5 text-[12.5px] font-semibold active:scale-95 transition cursor-pointer py-1" style="color: var(--text-muted)">
+                  <i class="fa-regular fa-comment text-[14px]"></i>
                   <span>${commentsCount}</span>
                 </button>
+                <button type="button" onclick="Laqaa.copyText(window.location.href, 'تم نسخ رابط المنشور للمشاركة')" class="flex items-center gap-1 text-[12.5px] active:scale-95 transition cursor-pointer py-1" style="color: var(--text-muted)" title="مشاركة">
+                  <i class="fa-solid fa-share-nodes text-[13.5px]"></i>
+                </button>
               </div>
-              <button type="button" onclick="Laqaa.copyText(window.location.href, 'تم نسخ رابط المنشور')" class="text-[12px] cursor-pointer" style="color: var(--text-muted)">
-                <i class="fa-solid fa-share-nodes"></i>
-              </button>
+
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--surface-soft); color: var(--text-muted)">
+                <i class="fa-solid fa-circle-check text-emerald-500 text-[11px]"></i>
+                <span>${badgeLabel}</span>
+              </span>
             </div>
           </article>`;
       }).join('');
     }
 
+    // Three-Dots Post Options
+    window.openPostOptions = (postId) => {
+      const p = allPosts.find((x) => x.id === postId);
+      if (!p) return;
+      activeManagePostId = postId;
+      const isOwn = currentAuthUser && p.authorUid === currentAuthUser.uid;
+      const adm = isAdmin();
+
+      let html = '';
+      if (isOwn) {
+        html += `
+          <button type="button" onclick="openEditPostModal('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-blue-50 text-[#2463eb] text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-solid fa-pen-to-square w-4 text-center"></i><span>تعديل المنشور</span>
+          </button>
+          <button type="button" onclick="openDeletePostModal('${p.id}', false)" class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 text-red-600 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-solid fa-trash-can w-4 text-center"></i><span>حذف المنشور</span>
+          </button>`;
+      } else {
+        html += `
+          <button type="button" onclick="openReportPostModal('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 text-amber-700 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-solid fa-flag w-4 text-center"></i><span>الإبلاغ عن المنشور</span>
+          </button>
+          <button type="button" onclick="hidePost('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 text-slate-700 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-regular fa-eye-slash w-4 text-center"></i><span>إخفاء المنشور</span>
+          </button>`;
+        if (adm) {
+          html += `
+            <button type="button" onclick="openDeletePostModal('${p.id}', true)" class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+              <i class="fa-solid fa-shield-halved w-4 text-center"></i><span>حذف المنشور (صلاحية المدير)</span>
+            </button>`;
+        }
+      }
+
+      html += `
+        <button type="button" onclick="copyPostText('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl border text-[13px] font-bold flex items-center gap-2.5 cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+          <i class="fa-regular fa-copy w-4 text-center"></i><span>نسخ النص</span>
+        </button>`;
+
+      document.getElementById('postOptionsList').innerHTML = html;
+      openSheet('postOptionsSheet');
+    };
+
+    window.copyPostText = (id) => {
+      const p = allPosts.find((x) => x.id === id);
+      if (p) Laqaa.copyText(p.text, 'تم نسخ نص المنشور');
+      closeSheet('postOptionsSheet');
+    };
+
+    window.hidePost = (id) => {
+      hiddenPostIds.add(id);
+      closeSheet('postOptionsSheet');
+      renderPosts();
+      Laqaa.toast('تم إخفاء المنشور');
+    };
+
+    window.openEditPostModal = (id) => {
+      const p = allPosts.find((x) => x.id === id);
+      if (!p) return;
+      activeManagePostId = id;
+      closeSheet('postOptionsSheet');
+      document.getElementById('editPostCategory').value = p.category || 'عام';
+      document.getElementById('editPostInput').value = p.text || '';
+      openSheet('editPostModal');
+    };
+
+    document.getElementById('saveEditPostBtn').addEventListener('click', async () => {
+      const text = document.getElementById('editPostInput').value.trim();
+      const category = document.getElementById('editPostCategory').value;
+      if (!text || !activeManagePostId) return Laqaa.toast('يرجى كتابة نص المنشور');
+      const { db, ref, update } = window.LaqaaFB;
+      await update(ref(db, `posts/${activeManagePostId}`), { text, category, edited: true });
+      closeSheet('editPostModal');
+      Laqaa.toast('تم حفظ تعديلات المنشور');
+    });
+
+    window.openDeletePostModal = (id, byAdmin) => {
+      activeManagePostId = id;
+      closeSheet('postOptionsSheet');
+      document.getElementById('deletePostTitle').textContent = byAdmin ? 'حذف المنشور (صلاحية المدير)' : 'حذف المنشور';
+      openSheet('deletePostModal');
+    };
+
+    document.getElementById('confirmDeletePostBtn').addEventListener('click', async () => {
+      if (!activeManagePostId) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `posts/${activeManagePostId}`));
+      closeSheet('deletePostModal');
+      Laqaa.toast('تم حذف المنشور بنجاح');
+    });
+
+    function renderReportReasons() {
+      document.getElementById('reportReasonsList').innerHTML = REPORT_REASONS.map((r) => `
+        <button type="button" onclick="pickReportReason('${r}')" class="px-3 py-1.5 rounded-full text-[11.5px] font-bold border cursor-pointer ${r === selectedReportReason ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-200'}" style="${r === selectedReportReason ? '' : 'background: var(--surface-soft); color: var(--text-body)'}">${r}</button>
+      `).join('');
+    }
+    window.pickReportReason = (r) => { selectedReportReason = r; renderReportReasons(); };
+
+    window.openReportPostModal = (id) => {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإبلاغ');
+      activeManagePostId = id;
+      selectedReportReason = REPORT_REASONS[0];
+      document.getElementById('reportDetailsInput').value = '';
+      closeSheet('postOptionsSheet');
+      renderReportReasons();
+      openSheet('reportPostModal');
+    };
+
+    document.getElementById('submitReportBtn').addEventListener('click', async () => {
+      const p = allPosts.find((x) => x.id === activeManagePostId);
+      if (!p || !currentAuthUser) return;
+      const { db, ref, push } = window.LaqaaFB;
+      const me = Laqaa.getUser();
+      const extra = document.getElementById('reportDetailsInput').value.trim();
+      await push(ref(db, 'reports'), {
+        source: 'المجتمع',
+        reporterUid: currentAuthUser.uid,
+        reporterName: me.name || 'عضو',
+        reportedName: p.authorName || 'عضو',
+        reason: selectedReportReason + (extra ? ` (${extra})` : ''),
+        snippet: p.text || '',
+        status: 'open',
+        createdAt: Date.now()
+      });
+      closeSheet('reportPostModal');
+      Laqaa.toast('تم إرسال البلاغ لإدارة لقاء العرب');
+    });
+
+    // Likes & Comments
     window.togglePostLike = async (postId) => {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
       const { db, ref, set, remove } = window.LaqaaFB;
-      const post = allPosts.find((p) => p.id === postId);
-      const isLiked = post && post.likes && post.likes[currentAuthUser.uid];
-      const likeRef = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
-      if (isLiked) await remove(likeRef);
-      else await set(likeRef, true);
-    };
-
-    window.deletePost = async (postId) => {
-      if (!confirm('هل تريد حذف هذا المنشور نهائياً؟')) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `posts/${postId}`));
-      Laqaa.toast('تم حذف المنشور');
+      const p = allPosts.find((x) => x.id === postId);
+      const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
+      const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
+      if (isLiked) await remove(r);
+      else await set(r, true);
     };
 
     window.openComments = (postId) => {
       activeCommentPostId = postId;
       renderCommentsModal();
-      openModal('commentModal');
+      openSheet('commentModal');
     };
 
     function renderCommentsModal() {
-      const post = allPosts.find((p) => p.id === activeCommentPostId);
+      const p = allPosts.find((x) => x.id === activeCommentPostId);
+      const comments = p && p.comments ? Object.values(p.comments).sort((a, b) => a.createdAt - b.createdAt) : [];
+      document.getElementById('commentModalTitle').textContent = `التعليقات (${comments.length})`;
       const box = document.getElementById('commentsList');
-      const comments = post && post.comments ? Object.values(post.comments).sort((a, b) => a.createdAt - b.createdAt) : [];
       if (!comments.length) {
-        box.innerHTML = `<div class="text-center py-4 text-[12px]" style="color: var(--text-muted)">لا توجد تعليقات بعد</div>`;
+        box.innerHTML = `<div class="text-center py-4 text-[12px]" style="color: var(--text-muted)">كن أول من يعلق على هذا المنشور!</div>`;
         return;
       }
       box.innerHTML = comments.map((c) => `
@@ -406,16 +968,24 @@
         createdAt: Date.now()
       });
       document.getElementById('commentInput').value = '';
-      Laqaa.toast('تم إضافة تعليقك');
+      Laqaa.toast('تم نشر تعليقك بنجاح');
     });
 
-    document.getElementById('openNewPostBtn').addEventListener('click', () => {
+    // Create New Post
+    document.getElementById('newPostBtn').addEventListener('click', () => {
       if (!currentAuthUser) {
         Laqaa.toast('يرجى تسجيل الدخول أولاً للنشر');
         setTimeout(() => { window.location.href = './auth.html'; }, 700);
         return;
       }
-      openModal('newPostModal');
+      openSheet('newPostModal');
+    });
+
+    document.getElementById('newPostImage').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingPostFile = f;
+      document.getElementById('newPostImageLabel').textContent = `تم اختيار: ${f.name.slice(0, 16)}`;
     });
 
     document.getElementById('newPostForm').addEventListener('submit', async (e) => {
@@ -423,65 +993,79 @@
       if (!currentAuthUser) return;
       const text = document.getElementById('newPostInput').value.trim();
       if (!text) return;
-      const { db, ref, push } = window.LaqaaFB;
-      const u = Laqaa.getUser();
-      await push(ref(db, 'posts'), {
-        authorUid: currentAuthUser.uid,
-        authorName: u.name || 'عضو',
-        authorAvatar: u.avatar || './logo.png',
-        category: document.getElementById('newPostCategory').value,
-        text,
-        createdAt: Date.now()
-      });
-      document.getElementById('newPostInput').value = '';
-      closeModal('newPostModal');
-      Laqaa.toast('تم نشر منشورك في لقاء العرب!');
+
+      const btn = document.getElementById('submitNewPostBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
+
+      try {
+        let imgUrl = '';
+        if (pendingPostFile) {
+          const up = await window.LaqaaFB.uploadToImgBB(pendingPostFile);
+          imgUrl = up.url;
+        }
+        const { db, ref, push } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        await push(ref(db, 'posts'), {
+          authorUid: currentAuthUser.uid,
+          authorName: u.name || 'عضو',
+          authorAvatar: u.avatar || './logo.png',
+          category: document.getElementById('newPostCategory').value,
+          text,
+          image: imgUrl,
+          edited: false,
+          createdAt: Date.now()
+        });
+        document.getElementById('newPostForm').reset();
+        pendingPostFile = null;
+        document.getElementById('newPostImageLabel').textContent = 'إرفاق صورة (اختياري)';
+        closeSheet('newPostModal');
+        Laqaa.toast('تم نشر منشورك في لقاء العرب!');
+      } catch {
+        Laqaa.toast('حدث خطأ أثناء النشر');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane text-[12px]"></i><span>نشر في المجتمع</span>';
+      }
     });
 
+    // Tabs & Promo
     document.getElementById('tabsBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.tab-btn');
       if (!btn) return;
       activeTab = btn.dataset.tab;
       document.querySelectorAll('.tab-btn').forEach((b) => {
-        b.className = 'tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer';
+        b.className = 'tab-btn px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition cursor-pointer';
         b.style.color = 'var(--text-body)';
       });
-      btn.className = 'tab-btn px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#2463eb] text-white whitespace-nowrap cursor-pointer';
+      btn.className = 'tab-btn px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#2463eb] text-white shadow-[0_3px_10px_rgba(36,99,235,0.25)] whitespace-nowrap transition cursor-pointer';
       btn.style.color = '#ffffff';
       renderPosts();
     });
 
     document.getElementById('promoBanner').addEventListener('click', () => {
-      Laqaa.copyText(window.location.origin + window.location.pathname, 'تم نسخ رابط دعوة لقاء العرب!');
+      Laqaa.copyText(window.location.origin + window.location.pathname, 'تم نسخ رابط الدعوة لـ لقاء العرب!');
     });
 
-    function initRealtimeListeners() {
+    // Realtime Firebase Listeners
+    function initRealtime() {
       if (!window.LaqaaFB) return;
       const { db, ref, onValue } = window.LaqaaFB;
 
-      // Listen to latest photos for Carousel
       onValue(ref(db, 'photos'), (snap) => {
-        if (!snap.exists()) {
-          allPhotos = [];
-        } else {
+        if (!snap.exists()) allPhotos = [];
+        else {
           const val = snap.val();
-          allPhotos = Object.keys(val)
-            .map((k) => ({ id: k, ...val[k] }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-            .slice(0, 10);
+          allPhotos = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 12);
         }
         renderCarousel();
       });
 
-      // Listen to community posts
       onValue(ref(db, 'posts'), (snap) => {
-        if (!snap.exists()) {
-          allPosts = [];
-        } else {
+        if (!snap.exists()) allPosts = [];
+        else {
           const val = snap.val();
-          allPosts = Object.keys(val)
-            .map((k) => ({ id: k, ...val[k] }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          allPosts = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
         renderPosts();
         if (activeCommentPostId) renderCommentsModal();
@@ -491,11 +1075,12 @@
     window.addEventListener('laqaa:auth', (e) => {
       currentAuthUser = e.detail?.user || null;
       currentProfile = e.detail?.profile || null;
+      renderCarousel();
       renderPosts();
     });
 
-    if (window.LaqaaFB) initRealtimeListeners();
-    else window.addEventListener('laqaa:fb-ready', initRealtimeListeners);
+    if (window.LaqaaFB) initRealtime();
+    else window.addEventListener('laqaa:fb-ready', initRealtime);
   </script>
 </body>
 </html>
