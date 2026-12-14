@@ -1,1 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>تفاصيل الصورة — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="photos">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3">
+
+      <!-- Back Bar -->
+      <div class="flex items-center justify-between">
+        <a href="./photos.html" class="inline-flex items-center gap-1.5 text-[12.5px] font-bold no-underline" style="color: var(--primary-title)">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>العودة للمعرض</span>
+        </a>
+        <span class="text-[12px] font-extrabold" style="color: var(--text-muted)">تفاصيل الصورة</span>
+      </div>
+
+      <!-- Loading / Not Found -->
+      <div id="loadingBox" class="leqaa-card p-8 text-center text-[13px]" style="color: var(--text-muted)">
+        جاري تحميل تفاصيل الصورة...
+      </div>
+
+      <!-- Photo Details Card -->
+      <div id="photoContent" class="hidden space-y-3">
+        <section class="leqaa-card p-2.5">
+          <div class="w-full rounded-xl overflow-hidden bg-slate-900/5 flex items-center justify-center max-h-[340px]">
+            <img id="pvImg" src="" alt="الصورة" class="max-w-full max-h-[340px] object-contain" />
+          </div>
+
+          <div class="p-2 pt-3">
+            <h1 id="pvTitle" class="text-[15.5px] font-extrabold mb-2" style="color: var(--text-main)"></h1>
+
+            <div class="grid grid-cols-2 gap-2 text-[11.5px] mb-3">
+              <div class="rounded-xl p-2 border flex items-center gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <i class="fa-solid fa-user text-[#2463eb]"></i>
+                <div class="min-w-0">
+                  <div class="text-[10px]" style="color: var(--text-muted)">الرافع</div>
+                  <a id="pvUploader" href="#" class="font-bold truncate block no-underline" style="color: var(--text-main)"></a>
+                </div>
+              </div>
+              <div class="rounded-xl p-2 border flex items-center gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <i class="fa-solid fa-hard-drive text-emerald-500"></i>
+                <div class="min-w-0">
+                  <div class="text-[10px]" style="color: var(--text-muted)">الحجم والأبعاد</div>
+                  <div id="pvSize" class="font-bold truncate" style="color: var(--text-main)"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons: Download + Delete -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="downloadBtn" type="button"
+                class="py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-download"></i>
+                <span>تنزيل الصورة</span>
+              </button>
+
+              <button id="deleteBtn" type="button"
+                class="hidden py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[12.5px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>حذف الصورة</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 Share Links Card -->
+        <section class="leqaa-card p-4 space-y-3">
+          <h2 class="text-[13.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-link text-[#2463eb]"></i>
+            <span>روابط مشاركة الصورة</span>
+          </h2>
+
+          <!-- 1. Forum Share Link -->
+          <div>
+            <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted)">1. رابط مشاركة المنتدى (BBCode)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="linkForum" type="text" readonly dir="ltr" class="flex-1 rounded-xl px-2.5 py-2 text-[11.5px] border outline-none" />
+              <button type="button" onclick="copyField('linkForum', 'تم نسخ رابط المنتدى')"
+                class="px-3 py-2 rounded-xl bg-[#2463eb] text-white text-[11.5px] font-bold shrink-0 cursor-pointer">نسخ</button>
+            </div>
+          </div>
+
+          <!-- 2. Direct Image URL -->
+          <div>
+            <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted)">2. رابط الصورة المباشر</label>
+            <div class="flex items-center gap-1.5">
+              <input id="linkDirect" type="text" readonly dir="ltr" class="flex-1 rounded-xl px-2.5 py-2 text-[11.5px] border outline-none" />
+              <button type="button" onclick="copyField('linkDirect', 'تم نسخ رابط الصورة المباشر')"
+                class="px-3 py-2 rounded-xl bg-[#2463eb] text-white text-[11.5px] font-bold shrink-0 cursor-pointer">نسخ</button>
+            </div>
+          </div>
+
+          <!-- 3. Public Share Link -->
+          <div>
+            <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted)">3. رابط المشاركة العامة</label>
+            <div class="flex items-center gap-1.5">
+              <input id="linkPublic" type="text" readonly dir="ltr" class="flex-1 rounded-xl px-2.5 py-2 text-[11.5px] border outline-none" />
+              <button type="button" onclick="copyField('linkPublic', 'تم نسخ رابط المشاركة العامة')"
+                class="px-3 py-2 rounded-xl bg-[#2463eb] text-white text-[11.5px] font-bold shrink-0 cursor-pointer">نسخ</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const photoId = params.get('id');
+    let photoData = null;
+    let currentAuthUser = null;
+    let currentProfile = null;
+
+    window.copyField = (id, msg) => {
+      const val = document.getElementById(id).value;
+      Laqaa.copyText(val, msg);
+    };
+
+    function updateDeleteVisibility() {
+      const delBtn = document.getElementById('deleteBtn');
+      if (!photoData || !currentAuthUser) {
+        delBtn.classList.add('hidden');
+        return;
+      }
+      const isOwner = photoData.uploaderUid === currentAuthUser.uid;
+      const isAdmin = currentProfile && currentProfile.role === 'admin';
+      delBtn.classList.toggle('hidden', !(isOwner || isAdmin));
+    }
+
+    async function loadPhoto() {
+      if (!photoId) {
+        document.getElementById('loadingBox').textContent = 'لم يتم تحديد صورة لعرضها.';
+        return;
+      }
+      if (!window.LaqaaFB) return;
+      const { db, ref, get } = window.LaqaaFB;
+      const snap = await get(ref(db, `photos/${photoId}`));
+      if (!snap.exists()) {
+        document.getElementById('loadingBox').textContent = 'عذراً، هذه الصورة غير موجودة أو تم حذفها.';
+        return;
+      }
+
+      photoData = snap.val();
+      document.getElementById('loadingBox').classList.add('hidden');
+      document.getElementById('photoContent').classList.remove('hidden');
+
+      document.getElementById('pvImg').src = photoData.url;
+      document.getElementById('pvTitle').textContent = photoData.title || 'صورة من معرض لقاء العرب';
+      const upEl = document.getElementById('pvUploader');
+      upEl.textContent = photoData.uploaderName || 'عضو لقاء العرب';
+      upEl.href = `./profile.html?uid=${encodeURIComponent(photoData.uploaderUid || '')}`;
+
+      const dims = photoData.dimensions ? ` (${photoData.dimensions})` : '';
+      document.getElementById('pvSize').textContent = (photoData.sizeText || 'غير معروف') + dims;
+
+      const publicUrl = window.location.href;
+      document.getElementById('linkForum').value = `[img]${photoData.url}[/img]`;
+      document.getElementById('linkDirect').value = photoData.url;
+      document.getElementById('linkPublic').value = publicUrl;
+
+      updateDeleteVisibility();
+    }
+
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      if (!photoData) return;
+      try {
+        Laqaa.toast('جاري تجهيز التنزيل...');
+        const res = await fetch(photoData.url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `leqaa-alarab-${photoId}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {
+        window.open(photoData.url, '_blank');
+      }
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', async () => {
+      if (!photoData || !confirm('هل أنت متأكد من حذف هذه الصورة نهائياً؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `photos/${photoId}`));
+      Laqaa.toast('تم حذف الصورة بنجاح');
+      setTimeout(() => { window.location.href = './photos.html'; }, 700);
+    });
+
+    window.addEventListener('laqaa:auth', (e) => {
+      currentAuthUser = e.detail?.user || null;
+      currentProfile = e.detail?.profile || null;
+      updateDeleteVisibility();
+    });
+
+    if (window.LaqaaFB) loadPhoto();
+    else window.addEventListener('laqaa:fb-ready', loadPhoto);
+  </script>
+</body>
+</html>
