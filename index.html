@@ -316,12 +316,13 @@
           <textarea id="newPostInput" rows="3" required placeholder="شاركنا يومياتك، تسجيل حضورك، أو أفكارك في لقاء العرب..."
             class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none"></textarea>
 
-          <div>
+          <div class="space-y-2">
             <label for="newPostImage" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11.5px] font-bold cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
-              <i class="fa-regular fa-image"></i>
-              <span id="newPostImageLabel">إرفاق صورة (اختياري)</span>
+              <i class="fa-regular fa-images"></i>
+              <span id="newPostImageLabel">إرفاق صور (حتى 4 صور)</span>
             </label>
-            <input id="newPostImage" type="file" accept="image/*" class="hidden" />
+            <input id="newPostImage" type="file" accept="image/*" multiple class="hidden" />
+            <div id="newPostPreviews" class="hidden grid grid-cols-4 gap-2"></div>
           </div>
 
           <button id="submitNewPostBtn" type="submit" class="w-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
@@ -483,7 +484,7 @@
     let activeCommentPostId = null;
     let activeManagePostId = null;
     let selectedReportReason = REPORT_REASONS[0];
-    let pendingPostFile = null;
+    let pendingPostFiles = [];
 
     const carouselViewport = document.getElementById('carouselViewport');
     const carouselTrack = document.getElementById('carouselTrack');
@@ -765,7 +766,14 @@
             </div>
 
             <p class="text-[13.5px] leading-relaxed mb-3 whitespace-pre-line" style="color: var(--text-body)">${escapeHtml(p.text)}</p>
-            ${p.image ? `<img src="${p.image}" onclick="window.open('${p.image}','_blank')" class="w-full max-h-[260px] object-cover rounded-xl mb-3 cursor-pointer border" style="border-color: var(--border-soft)" />` : ''}
+            ${(() => {
+              const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+              if (!imgs.length) return '';
+              if (imgs.length === 1) {
+                return `<img src="${imgs[0]}" onclick="window.open('${imgs[0]}','_blank')" class="w-full max-h-[260px] object-cover rounded-xl mb-3 cursor-pointer border" style="border-color: var(--border-soft)" />`;
+              }
+              return `<div class="grid grid-cols-2 gap-2 mb-3">${imgs.map((src) => `<div class="aspect-square rounded-xl overflow-hidden border" style="border-color: var(--border-soft)"><img src="${src}" onclick="window.open('${src}','_blank')" class="w-full h-full object-cover cursor-pointer" /></div>`).join('')}</div>`;
+            })()}
 
             <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-soft)">
               <div class="flex items-center gap-4">
@@ -981,29 +989,72 @@
       openSheet('newPostModal');
     });
 
+    function renderNewPostPreviews() {
+      const box = document.getElementById('newPostPreviews');
+      const lbl = document.getElementById('newPostImageLabel');
+      if (!pendingPostFiles.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        lbl.textContent = 'إرفاق صور (حتى 4 صور)';
+        return;
+      }
+      lbl.textContent = `تم اختيار ${pendingPostFiles.length} / 4 صور (اضغط لإضافة المزيد)`;
+      box.classList.remove('hidden');
+      box.innerHTML = pendingPostFiles.map((item, idx) => `
+        <div class="relative aspect-square rounded-xl overflow-hidden border" style="border-color: var(--border)">
+          <img src="${item.preview}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removePendingPostImg(${idx})"
+            class="absolute top-1 left-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>`).join('');
+    }
+
+    window.removePendingPostImg = (idx) => {
+      pendingPostFiles.splice(idx, 1);
+      renderNewPostPreviews();
+    };
+
     document.getElementById('newPostImage').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      pendingPostFile = f;
-      document.getElementById('newPostImageLabel').textContent = `تم اختيار: ${f.name.slice(0, 16)}`;
+      const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+      const remaining = 4 - pendingPostFiles.length;
+      if (remaining <= 0) {
+        Laqaa.toast('الحد الأقصى 4 صور للمنشور الواحد');
+        e.target.value = '';
+        return;
+      }
+      const toAdd = files.slice(0, remaining);
+      if (files.length > remaining) Laqaa.toast('تم أخذ أول 4 صور فقط');
+      toAdd.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          pendingPostFiles.push({ file, preview: ev.target.result });
+          renderNewPostPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
     });
 
     document.getElementById('newPostForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentAuthUser) return;
       const text = document.getElementById('newPostInput').value.trim();
-      if (!text) return;
+      if (!text && !pendingPostFiles.length) return Laqaa.toast('اكتب نصاً أو أرفق صورة');
 
       const btn = document.getElementById('submitNewPostBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
 
       try {
-        let imgUrl = '';
-        if (pendingPostFile) {
-          const up = await window.LaqaaFB.uploadToImgBB(pendingPostFile);
-          imgUrl = up.url;
+        const uploadedUrls = [];
+        for (let i = 0; i < pendingPostFiles.length; i++) {
+          btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري رفع الصور (${i + 1}/${pendingPostFiles.length})...`;
+          const up = await window.LaqaaFB.uploadToImgBB(pendingPostFiles[i].file);
+          uploadedUrls.push(up.url);
         }
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
+
         const { db, ref, push } = window.LaqaaFB;
         const u = Laqaa.getUser();
         await push(ref(db, 'posts'), {
@@ -1012,17 +1063,18 @@
           authorAvatar: u.avatar || './logo.png',
           category: document.getElementById('newPostCategory').value,
           text,
-          image: imgUrl,
+          images: uploadedUrls,
+          image: uploadedUrls[0] || '',
           edited: false,
           createdAt: Date.now()
         });
         document.getElementById('newPostForm').reset();
-        pendingPostFile = null;
-        document.getElementById('newPostImageLabel').textContent = 'إرفاق صورة (اختياري)';
+        pendingPostFiles = [];
+        renderNewPostPreviews();
         closeSheet('newPostModal');
         Laqaa.toast('تم نشر منشورك في لقاء العرب!');
       } catch {
-        Laqaa.toast('حدث خطأ أثناء النشر');
+        Laqaa.toast('حدث خطأ أثناء رفع الصور أو النشر');
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-paper-plane text-[12px]"></i><span>نشر في المجتمع</span>';
