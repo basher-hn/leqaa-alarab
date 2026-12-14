@@ -1,1 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>الإشعارات — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="notifications">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3">
+
+      <div class="flex items-center justify-between gap-2">
+        <h1 class="text-[16px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+          <i class="fa-solid fa-bell text-[#2463eb]"></i>
+          <span>الإشعارات</span>
+        </h1>
+        <div class="flex items-center gap-2">
+          <button id="markAllBtn" type="button" class="text-[11.5px] font-bold text-[#2463eb] hover:underline cursor-pointer">تحديد الكل كمقروء</button>
+          <button id="clearAllBtn" type="button" class="text-[11.5px] font-bold text-red-500 hover:underline cursor-pointer">مسح الكل</button>
+        </div>
+      </div>
+
+      <section id="notifList" class="space-y-2">
+        <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل الإشعارات...</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let myUid = null;
+    let notifs = [];
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return 'الآن';
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return 'الآن';
+      if (diff < 3600) return `منذ ${Math.floor(diff / 60)} د`;
+      if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} س`;
+      return `منذ ${Math.floor(diff / 86400)} يوم`;
+    }
+
+    function renderNotifs() {
+      const box = document.getElementById('notifList');
+      if (!notifs.length) {
+        box.innerHTML = `
+          <div class="leqaa-card p-8 text-center">
+            <i class="fa-regular fa-bell-slash text-[28px] text-slate-400 mb-2 block"></i>
+            <div class="text-[13px] font-bold" style="color: var(--text-main)">لا توجد إشعارات جديدة</div>
+            <div class="text-[11.5px] mt-1" style="color: var(--text-muted)">ستظهر هنا تنبيهات الرسائل وطلبات الصداقة والردود</div>
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = notifs.map((n) => `
+        <div onclick="openNotif('${n.id}', '${n.link || ''}')"
+          class="leqaa-card p-3 flex items-center justify-between gap-2.5 cursor-pointer transition ${n.read ? 'opacity-75' : 'border-r-4 border-r-[#2463eb]'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: var(--soft-blue-bg); color: var(--primary)">
+              <i class="fa-solid ${n.type === 'message' ? 'fa-envelope' : n.type === 'friend' ? 'fa-user-plus' : 'fa-bell'} text-[14px]"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[12.5px] font-bold leading-snug" style="color: var(--text-main)">${escapeHtml(n.text)}</p>
+              <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">${timeAgo(n.createdAt)}</span>
+            </div>
+          </div>
+          ${!n.read ? '<span class="w-2.5 h-2.5 rounded-full bg-[#2463eb] shrink-0"></span>' : ''}
+        </div>`).join('');
+    }
+
+    window.openNotif = async (id, link) => {
+      if (myUid && window.LaqaaFB) {
+        const { db, ref, update } = window.LaqaaFB;
+        await update(ref(db, `notifications/${myUid}/${id}`), { read: true });
+      }
+      if (link) window.location.href = link;
+    };
+
+    document.getElementById('markAllBtn').addEventListener('click', async () => {
+      if (!myUid || !notifs.length) return;
+      const { db, ref, update } = window.LaqaaFB;
+      const updates = {};
+      notifs.forEach((n) => { updates[`${n.id}/read`] = true; });
+      await update(ref(db, `notifications/${myUid}`), updates);
+      Laqaa.toast('تم تحديد جميع الإشعارات كمقروءة');
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', async () => {
+      if (!myUid || !notifs.length || !confirm('مسح جميع الإشعارات؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `notifications/${myUid}`));
+      Laqaa.toast('تم مسح جميع الإشعارات');
+    });
+
+    window.addEventListener('laqaa:auth', (e) => {
+      const user = e.detail?.user;
+      if (!user) {
+        window.location.href = './auth.html';
+        return;
+      }
+      myUid = user.uid;
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, `notifications/${myUid}`), (snap) => {
+        if (!snap.exists()) notifs = [];
+        else {
+          const val = snap.val();
+          notifs = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        renderNotifs();
+      });
+    });
+  </script>
+</body>
+</html>
