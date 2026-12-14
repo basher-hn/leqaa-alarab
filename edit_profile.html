@@ -1,1 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>تعديل الملف الشخصي — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="edit_profile">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar pb-6">
+
+      <!-- Cover & Avatar Upload Section -->
+      <section class="w-full pb-4 border-b mb-3" style="background: var(--surface); border-color: var(--border-soft)">
+        <div class="relative h-[135px] w-full overflow-hidden bg-gradient-to-br from-[#1d63ed] to-[#3b82f6]">
+          <img id="coverPreview" src="" alt="الغلاف" class="hidden w-full h-full object-cover" />
+          <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="changeCoverBtn" type="button"
+            class="absolute top-3 left-3 bg-slate-900/45 hover:bg-slate-900/65 backdrop-blur-md border border-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-camera"></i>
+            <span>تغيير الغلاف</span>
+          </button>
+        </div>
+
+        <div class="px-4 -mt-[39px] relative z-10 flex flex-col items-center">
+          <div class="relative w-[80px] h-[80px]">
+            <img id="avatarPreview" src="./logo.png" alt="الصورة الشخصية"
+              class="w-[80px] h-[80px] rounded-full object-cover border-4 border-white shadow-md bg-blue-50" />
+            <button id="changeAvatarBtn" type="button" title="تغيير الصورة الشخصية"
+              class="absolute bottom-0 left-0 w-7 h-7 rounded-full bg-[#2463eb] text-white border-2 border-white shadow-md flex items-center justify-center cursor-pointer">
+              <i class="fa-solid fa-camera text-[11px]"></i>
+            </button>
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <p id="uploadStatusText" class="text-[11px] font-bold text-[#2463eb] mt-2 hidden">جاري رفع الصورة...</p>
+        </div>
+      </section>
+
+      <!-- Edit Form -->
+      <form id="editForm" class="px-3 space-y-3">
+        <div class="leqaa-card p-4 space-y-3.5">
+          <h2 class="text-[13.5px] font-extrabold" style="color: var(--primary-title)">المعلومات الأساسية</h2>
+
+          <div>
+            <label for="nameInput" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-body)">الاسم الظاهر</label>
+            <input id="nameInput" type="text" maxlength="30" required
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[13px] outline-none" />
+          </div>
+
+          <div>
+            <label for="bioInput" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-body)">النبذة الشخصية</label>
+            <textarea id="bioInput" rows="3" maxlength="160"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[13px] outline-none resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="genderSelect" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-body)">الجنس</label>
+              <select id="genderSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[13px] outline-none">
+                <option value="ذكر">ذكر</option>
+                <option value="أنثى">أنثى</option>
+              </select>
+            </div>
+            <div>
+              <label for="countrySelect" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-body)">الدولة</label>
+              <select id="countrySelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[13px] outline-none">
+                <option value="العراق 🇮🇶">العراق 🇮🇶</option>
+                <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
+                <option value="مصر 🇪🇬">مصر 🇪🇬</option>
+                <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
+                <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
+                <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
+                <option value="قطر 🇶🇦">قطر 🇶🇦</option>
+                <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
+                <option value="لبنان 🇱🇧">لبنان 🇱🇧</option>
+                <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-soft)">
+            <div>
+              <div class="text-[12.5px] font-bold">إظهار حالة الاتصال (متصل الآن)</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">إظهار النقطة الخضراء عند تواجدك</div>
+            </div>
+            <input id="appearOnlineCheck" type="checkbox" checked class="w-5 h-5 accent-[#2463eb] cursor-pointer" />
+          </div>
+        </div>
+
+        <button id="saveBtn" type="submit"
+          class="w-full py-3 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13.5px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+          <i class="fa-solid fa-check"></i>
+          <span>حفظ التعديلات</span>
+        </button>
+
+        <a href="./profile.html"
+          class="w-full py-2.5 rounded-xl border text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition"
+          style="background: var(--surface); border-color: var(--border); color: var(--text-body)">
+          <span>العودة للملف الشخصي</span>
+        </a>
+      </form>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let currentUid = null;
+    let currentAvatarUrl = '';
+    let currentCoverUrl = '';
+
+    const coverPreview = document.getElementById('coverPreview');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const uploadStatusText = document.getElementById('uploadStatusText');
+
+    window.addEventListener('laqaa:auth', (e) => {
+      const { user, profile } = e.detail || {};
+      if (!user) {
+        window.location.href = './auth.html';
+        return;
+      }
+      currentUid = user.uid;
+      if (profile) {
+        document.getElementById('nameInput').value = profile.name || '';
+        document.getElementById('bioInput').value = profile.bio || '';
+        document.getElementById('genderSelect').value = profile.gender || 'ذكر';
+        document.getElementById('countrySelect').value = profile.country || 'العراق 🇮🇶';
+        document.getElementById('appearOnlineCheck').checked = profile.appearOnline !== false;
+
+        currentAvatarUrl = profile.avatar || './logo.png';
+        avatarPreview.src = currentAvatarUrl;
+
+        if (profile.cover) {
+          currentCoverUrl = profile.cover;
+          coverPreview.src = currentCoverUrl;
+          coverPreview.classList.remove('hidden');
+        }
+      }
+    });
+
+    document.getElementById('changeAvatarBtn').addEventListener('click', () => document.getElementById('avatarFileInput').click());
+    document.getElementById('changeCoverBtn').addEventListener('click', () => document.getElementById('coverFileInput').click());
+
+    async function handleImageUpload(file, type) {
+      if (!file || !file.type.startsWith('image/')) return Laqaa.toast('يرجى اختيار صورة صالحة');
+      uploadStatusText.classList.remove('hidden');
+      uploadStatusText.textContent = type === 'avatar' ? 'جاري رفع الصورة الشخصية...' : 'جاري رفع صورة الغلاف...';
+      try {
+        const res = await window.LaqaaFB.uploadToImgBB(file);
+        if (type === 'avatar') {
+          currentAvatarUrl = res.url;
+          avatarPreview.src = res.url;
+        } else {
+          currentCoverUrl = res.url;
+          coverPreview.src = res.url;
+          coverPreview.classList.remove('hidden');
+        }
+        Laqaa.toast('تم رفع الصورة بنجاح، اضغط حفظ التعديلات');
+      } catch (err) {
+        Laqaa.toast('فشل رفع الصورة، حاول مرة أخرى');
+      } finally {
+        uploadStatusText.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('avatarFileInput').addEventListener('change', (e) => handleImageUpload(e.target.files[0], 'avatar'));
+    document.getElementById('coverFileInput').addEventListener('change', (e) => handleImageUpload(e.target.files[0], 'cover'));
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid || !window.LaqaaFB) return;
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) return Laqaa.toast('يرجى كتابة الاسم الظاهر');
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      try {
+        const { db, ref, update } = window.LaqaaFB;
+        const updates = {
+          name,
+          bio: document.getElementById('bioInput').value.trim(),
+          gender: document.getElementById('genderSelect').value,
+          country: document.getElementById('countrySelect').value,
+          appearOnline: document.getElementById('appearOnlineCheck').checked,
+          online: document.getElementById('appearOnlineCheck').checked,
+          avatar: currentAvatarUrl || './logo.png',
+          cover: currentCoverUrl || ''
+        };
+        await update(ref(db, `users/${currentUid}`), updates);
+        const merged = { ...Laqaa.getUser(), ...updates };
+        Laqaa.setUser(merged);
+        Laqaa.toast('تم حفظ تعديلات ملفك الشخصي بنجاح');
+        setTimeout(() => { window.location.href = './profile.html'; }, 700);
+      } catch (err) {
+        Laqaa.toast('حدث خطأ أثناء الحفظ');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
