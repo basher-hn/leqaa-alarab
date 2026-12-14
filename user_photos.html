@@ -1,1 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>ألبوم صوري الخاصة — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="user_photos">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3">
+
+      <!-- Top Summary + Upload Button -->
+      <section class="leqaa-card p-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="upAvatar" src="./logo.png" alt="" class="w-11 h-11 rounded-full object-cover border-2 border-[#2463eb]/30 shrink-0" />
+          <div class="min-w-0">
+            <h1 id="upOwnerName" class="text-[14px] font-extrabold truncate" style="color: var(--text-main)">ألبوم صوري</h1>
+            <p id="upStats" class="text-[11px] font-semibold" style="color: var(--text-muted)">0 صورة</p>
+          </div>
+        </div>
+
+        <button id="openUploadBtn" type="button"
+          class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12px] font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 shrink-0 cursor-pointer">
+          <i class="fa-solid fa-plus text-[11px]"></i>
+          <span>رفع صورة</span>
+        </button>
+      </section>
+
+      <!-- Privacy Filter Tabs -->
+      <div id="privacyTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-p="all" class="p-tab px-3 py-1.5 rounded-full text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer whitespace-nowrap">الكل</button>
+        <button type="button" data-p="public" class="p-tab px-3 py-1.5 rounded-full text-[11.5px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface); border-color: var(--border); color: var(--text-body)"><i class="fa-solid fa-globe ml-1"></i>عامة</button>
+        <button type="button" data-p="friends" class="p-tab px-3 py-1.5 rounded-full text-[11.5px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface); border-color: var(--border); color: var(--text-body)"><i class="fa-solid fa-user-group ml-1"></i>للأصدقاء</button>
+        <button type="button" data-p="private" class="p-tab px-3 py-1.5 rounded-full text-[11.5px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface); border-color: var(--border); color: var(--text-body)"><i class="fa-solid fa-lock ml-1"></i>خاصة بي</button>
+      </div>
+
+      <!-- 2-Column Grid -->
+      <section id="albumGrid" class="grid grid-cols-2 gap-2.5">
+        <div class="col-span-2 leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل الألبوم...</div>
+      </section>
+    </main>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl" style="background: var(--surface)">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[14px] font-extrabold" style="color: var(--primary-title)">إضافة صورة للألبوم</h2>
+          <button type="button" onclick="closeModal('uploadModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full"><i class="fa-solid fa-xmark text-[12px]"></i></button>
+        </div>
+
+        <form id="albumUploadForm" class="space-y-3">
+          <input id="albumFileInput" type="file" accept="image/*" required class="w-full text-[12px] p-2 rounded-xl border" />
+          <input id="albumCaptionInput" type="text" placeholder="وصف الصورة..." class="w-full rounded-xl px-3 py-2 text-[12.5px] border outline-none" />
+          <select id="albumPrivacySelect" class="w-full rounded-xl px-3 py-2 text-[12.5px] border outline-none">
+            <option value="public">عامة (للجميع)</option>
+            <option value="friends">للأصدقاء فقط</option>
+            <option value="private">خاصة بي فقط</option>
+          </select>
+          <button id="albumSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#2463eb] text-white text-[13px] font-bold cursor-pointer">
+            رفع وحفظ بالألبوم
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let currentUid = null;
+    let albumPhotos = [];
+    let activePrivacy = 'all';
+
+    const PRIVACY_LABELS = {
+      public: { label: 'عامة', icon: 'fa-globe', cls: 'bg-slate-900/60 text-white' },
+      friends: { label: 'للأصدقاء', icon: 'fa-user-group', cls: 'bg-emerald-600/85 text-white' },
+      private: { label: 'خاصة', icon: 'fa-lock', cls: 'bg-amber-500/90 text-white' }
+    };
+
+    window.openModal = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
+    window.closeModal = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderAlbum() {
+      const filtered = activePrivacy === 'all' ? albumPhotos : albumPhotos.filter((p) => p.privacy === activePrivacy);
+      document.getElementById('upStats').textContent = `${albumPhotos.length} صورة`;
+      const grid = document.getElementById('albumGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-2 leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد صور في هذا التصنيف حالياً.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const pm = PRIVACY_LABELS[p.privacy] || PRIVACY_LABELS.public;
+        return `
+          <article class="leqaa-card p-2 flex flex-col gap-1.5">
+            <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-200">
+              <img src="${p.thumb || p.url}" alt="" class="w-full h-full object-cover cursor-pointer" onclick="window.open('${p.url}', '_blank')" />
+              <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold ${pm.cls}">
+                <i class="fa-solid ${pm.icon} ml-0.5"></i>${pm.label}
+              </span>
+              <button type="button" onclick="deleteAlbumPhoto('${p.id}')" title="حذف"
+                class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-red-600/85 text-white flex items-center justify-center text-[10px] cursor-pointer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <p class="text-[11.5px] font-bold truncate px-0.5" style="color: var(--text-main)">${escapeHtml(p.caption || 'بدون وصف')}</p>
+          </article>`;
+      }).join('');
+    }
+
+    window.deleteAlbumPhoto = async (id) => {
+      if (!currentUid || !confirm('حذف الصورة من ألبومك؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `user_photos/${currentUid}/${id}`));
+      Laqaa.toast('تم حذف الصورة');
+    };
+
+    document.getElementById('openUploadBtn').addEventListener('click', () => openModal('uploadModal'));
+
+    document.getElementById('albumUploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const file = document.getElementById('albumFileInput').files[0];
+      if (!file) return Laqaa.toast('اختر صورة أولاً');
+      const btn = document.getElementById('albumSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الرفع...';
+
+      try {
+        const up = await window.LaqaaFB.uploadToImgBB(file);
+        const { db, ref, push } = window.LaqaaFB;
+        await push(ref(db, `user_photos/${currentUid}`), {
+          url: up.url,
+          thumb: up.thumb,
+          caption: document.getElementById('albumCaptionInput').value.trim() || 'صورة في ألبومي',
+          privacy: document.getElementById('albumPrivacySelect').value,
+          createdAt: Date.now()
+        });
+        document.getElementById('albumUploadForm').reset();
+        closeModal('uploadModal');
+        Laqaa.toast('تمت إضافة الصورة لألبومك!');
+      } catch {
+        Laqaa.toast('فشل رفع الصورة');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'رفع وحفظ بالألبوم';
+      }
+    });
+
+    document.getElementById('privacyTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.p-tab');
+      if (!btn) return;
+      activePrivacy = btn.dataset.p;
+      document.querySelectorAll('.p-tab').forEach((b) => {
+        b.className = 'p-tab px-3 py-1.5 rounded-full text-[11.5px] font-semibold border cursor-pointer whitespace-nowrap';
+        b.style.background = 'var(--surface)';
+        b.style.borderColor = 'var(--border)';
+        b.style.color = 'var(--text-body)';
+      });
+      btn.className = 'p-tab px-3 py-1.5 rounded-full text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer whitespace-nowrap';
+      btn.style.background = '#2463eb';
+      btn.style.color = '#ffffff';
+      renderAlbum();
+    });
+
+    window.addEventListener('laqaa:auth', (e) => {
+      const { user, profile } = e.detail || {};
+      if (!user) {
+        window.location.href = './auth.html';
+        return;
+      }
+      currentUid = user.uid;
+      if (profile) {
+        document.getElementById('upOwnerName').textContent = `ألبوم ${profile.name}`;
+        document.getElementById('upAvatar').src = profile.avatar || './logo.png';
+      }
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, `user_photos/${currentUid}`), (snap) => {
+        if (!snap.exists()) albumPhotos = [];
+        else {
+          const val = snap.val();
+          albumPhotos = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        renderAlbum();
+      });
+    });
+  </script>
+</body>
+</html>
