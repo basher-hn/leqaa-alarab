@@ -413,8 +413,19 @@
 
     async function addLog(text) {
       if (!window.LaqaaFB) return;
-      const { db, ref, push } = window.LaqaaFB;
-      await push(ref(db, 'settings/admin_log'), { text, createdAt: Date.now() });
+      try {
+        const { db, ref, push } = window.LaqaaFB;
+        await push(ref(db, 'settings/admin_log'), { text, createdAt: Date.now() });
+      } catch (e) {
+        console.warn('Log write skipped:', e);
+      }
+    }
+
+    function normalizeDigits(str) {
+      return String(str || '')
+        .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .trim();
     }
 
     function updateStats() {
@@ -503,16 +514,32 @@
 
     document.getElementById('confirmPointsBtn').addEventListener('click', async () => {
       const m = members.find((x) => x.uid === targetMemberUid);
-      const delta = parseInt(document.getElementById('customPointsInput').value, 10);
-      if (!m || isNaN(delta) || delta === 0) return Laqaa.toast('أدخل عدد نقاط صحيح');
-      const nextPts = Math.max(0, (m.points || 0) + delta);
-      const nextLvl = Math.max(1, Math.min(100, Math.floor(nextPts / 100)));
-      const { db, ref, update } = window.LaqaaFB;
-      await update(ref(db, `users/${m.uid}`), { points: nextPts, level: nextLvl });
-      const reason = document.getElementById('pointsReasonInput').value.trim();
-      await addLog(`تعديل نقاط ${m.name} (${delta > 0 ? '+' : ''}${delta})${reason ? ' - ' + reason : ''}`);
-      closeModal('pointsModal');
-      Laqaa.toast(`تم تحديث نقاط ${m.name}`);
+      const rawVal = normalizeDigits(document.getElementById('customPointsInput').value);
+      const delta = parseInt(rawVal, 10);
+      if (!m) return Laqaa.toast('لم يتم العثور على العضو');
+      if (isNaN(delta) || delta === 0) return Laqaa.toast('أدخل عدد نقاط صحيح (مثال: 100 أو -50)');
+
+      const btn = document.getElementById('confirmPointsBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري التحديث...';
+
+      try {
+        const curPts = Number(m.points) || 0;
+        const nextPts = Math.max(0, curPts + delta);
+        const nextLvl = Math.max(1, Math.min(100, Math.floor(nextPts / 100)));
+        const { db, ref, update } = window.LaqaaFB;
+        await update(ref(db, `users/${m.uid}`), { points: nextPts, level: nextLvl });
+        const reason = document.getElementById('pointsReasonInput').value.trim();
+        await addLog(`تعديل نقاط ${m.name || 'عضو'} (${delta > 0 ? '+' : ''}${delta})${reason ? ' - ' + reason : ''}`);
+        closeModal('pointsModal');
+        Laqaa.toast(`تم تحديث نقاط ${m.name || 'العضو'} إلى ${nextPts.toLocaleString('en-US')}`);
+      } catch (err) {
+        console.error(err);
+        Laqaa.toast(err.code === 'PERMISSION_DENIED' ? 'مرفوض من قواعد Firebase! حدّث Rules أولاً' : 'حدث خطأ أثناء تحديث النقاط');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تطبيق النقاط';
+      }
     });
 
     window.openBadgeModal = (uid) => {
@@ -579,7 +606,8 @@
 
     window.requestDeleteMember = (uid) => {
       const m = members.find((x) => x.uid === uid);
-      if (!m || m.uid === window.LaqaaFB.ADMIN_UID) return Laqaa.toast('لا يمكن حذف المدير العام');
+      if (!m) return Laqaa.toast('لم يتم العثور على العضو');
+      if (m.uid === window.LaqaaFB.ADMIN_UID) return Laqaa.toast('لا يمكن حذف المدير العام');
       openConfirmDelete('حذف العضو نهائياً', `هل أنت متأكد من حذف بيانات "${m.name}"؟`, async () => {
         const { db, ref, remove } = window.LaqaaFB;
         await remove(ref(db, `users/${uid}`));
@@ -846,7 +874,12 @@
 
       const { db, ref, onValue } = window.LaqaaFB;
       onValue(ref(db, 'users'), (s) => {
-        members = s.exists() ? Object.values(s.val()) : [];
+        if (!s.exists()) {
+          members = [];
+        } else {
+          const val = s.val();
+          members = Object.keys(val).map((key) => ({ uid: key, ...val[key] }));
+        }
         updateStats(); renderMembers();
       });
       onValue(ref(db, 'reports'), (s) => {
