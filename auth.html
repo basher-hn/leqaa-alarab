@@ -1,1 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>تسجيل الدخول وإنشاء حساب — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+
+  <style>
+    .google-icon-colored {
+      background: conic-gradient(from -45deg, #ea4335 110deg, #4285f4 90deg 180deg, #34a853 180deg 270deg, #fbbc05 270deg) 73% 55%/150% 150% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-panel { animation: fadeSlideIn 0.25s ease-out; }
+  </style>
+</head>
+<body data-layout="none" data-page="auth">
+
+  <div id="appShell" class="app-shell">
+    <!-- Top Mini Controls (Theme + Home) -->
+    <div class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
+      <a href="./index.html" class="pointer-events-auto w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center active:scale-95 transition" title="الرئيسية">
+        <i class="fa-solid fa-house text-[14px]"></i>
+      </a>
+      <button id="authThemeBtn" type="button" class="pointer-events-auto w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center active:scale-95 transition cursor-pointer" title="الوضع الليلي">
+        <i id="leqaaThemeIcon" class="fa-solid fa-moon text-[14px]"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto no-scrollbar pb-8">
+      <!-- 1. Curved Blue Gradient Header -->
+      <header class="relative bg-gradient-to-br from-[#1d63ed] via-[#2463eb] to-[#3b82f6] pt-10 pb-12 px-5 rounded-b-[32px] overflow-hidden text-center shadow-[0_10px_28px_rgba(36,99,235,0.22)]">
+        <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <img src="./logo.png" alt="لقاء العرب" class="w-16 h-16 rounded-2xl object-cover border-2 border-white/50 shadow-lg mb-2.5" onerror="this.style.display='none'" />
+          <h1 class="text-white text-[20px] font-extrabold tracking-tight leading-tight">لقاء العرب</h1>
+          <p class="text-white/90 text-[12px] font-medium mt-0.5">ملتقى القلوب والعقول — مجتمع، دردشة، وصداقة</p>
+        </div>
+      </header>
+
+      <!-- 2. Overlapping 3-Tab Navigation -->
+      <div class="px-4 -mt-6 relative z-20">
+        <div class="leqaa-card p-1.5 grid grid-cols-3 gap-1" role="tablist">
+          <button id="tabLoginBtn" type="button" class="py-2 px-1 rounded-xl text-[11.5px] font-bold bg-[#2463eb] text-white shadow-sm flex items-center justify-center gap-1 transition cursor-pointer">
+            <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
+            <span>دخول</span>
+          </button>
+          <button id="tabRegisterBtn" type="button" class="py-2 px-1 rounded-xl text-[11.5px] font-semibold text-slate-500 hover:text-[#2463eb] flex items-center justify-center gap-1 transition cursor-pointer">
+            <i class="fa-solid fa-user-plus text-[11px]"></i>
+            <span>حساب جديد</span>
+          </button>
+          <button id="tabForgotBtn" type="button" class="py-2 px-1 rounded-xl text-[11.5px] font-semibold text-slate-500 hover:text-[#2463eb] flex items-center justify-center gap-1 transition cursor-pointer">
+            <i class="fa-solid fa-key text-[11px]"></i>
+            <span>نسيت السر</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. TAB 1: LOGIN PANEL -->
+      <main id="loginPanel" class="px-4 mt-4 animate-panel">
+        <div class="leqaa-card p-5">
+          <form id="loginForm" class="space-y-3.5" novalidate>
+            <div>
+              <label for="loginEmail" class="block text-[11.5px] font-bold mb-1.5" style="color: var(--primary-title)">البريد الإلكتروني</label>
+              <div class="relative">
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[13.5px] pointer-events-none">
+                  <i class="fa-regular fa-envelope"></i>
+                </span>
+                <input id="loginEmail" type="email" dir="ltr" required placeholder="example@gmail.com"
+                  class="w-full bg-slate-50 border border-slate-200 focus:border-[#2463eb] rounded-xl py-2.5 pr-10 pl-3.5 text-[13px] text-left outline-none transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="loginPassword" class="block text-[11.5px] font-bold mb-1.5" style="color: var(--primary-title)">كلمة المرور</label>
+              <div class="relative">
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[13px] pointer-events-none">
+                  <i class="fa-solid fa-lock"></i>
+                </span>
+                <input id="loginPassword" type="password" required placeholder="••••••••"
+                  class="w-full bg-slate-50 border border-slate-200 focus:border-[#2463eb] rounded-xl py-2.5 pr-10 pl-10 text-[13px] outline-none transition" />
+                <button id="toggleLoginPassBtn" type="button" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-[#2463eb] flex items-center justify-center cursor-pointer">
+                  <i id="toggleLoginPassIcon" class="fa-regular fa-eye text-[13.5px]"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" checked class="w-4 h-4 rounded accent-[#2463eb]" />
+                <span class="text-[11.5px] font-semibold" style="color: var(--text-muted)">تذكرني</span>
+              </label>
+              <button id="loginToForgotLink" type="button" class="text-[11.5px] font-bold text-[#2463eb] hover:underline cursor-pointer">
+                نسيت كلمة المرور؟
+              </button>
+            </div>
+
+            <button id="loginSubmitBtn" type="submit"
+              class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_6px_16px_rgba(36,99,235,0.28)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+              <i id="loginBtnIcon" class="fa-solid fa-right-to-bracket"></i>
+              <span id="loginBtnText">تسجيل الدخول</span>
+            </button>
+          </form>
+
+          <div class="flex items-center gap-3 my-4">
+            <div class="flex-1 h-px" style="background: var(--border)"></div>
+            <span class="text-[11px] font-bold" style="color: var(--text-muted)">أو الدخول السريع عبر</span>
+            <div class="flex-1 h-px" style="background: var(--border)"></div>
+          </div>
+
+          <button id="googleLoginBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl border flex items-center justify-center gap-2.5 active:scale-[0.98] transition cursor-pointer font-bold text-[13px]"
+            style="background: var(--surface-soft); border-color: var(--border); color: var(--text-main)">
+            <i class="fa-brands fa-google google-icon-colored text-[17px]"></i>
+            <span>المتابعة بحساب جوجل (Google)</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- 4. TAB 2: REGISTER PANEL -->
+      <main id="registerPanel" class="hidden px-4 mt-4 animate-panel">
+        <div class="leqaa-card p-5 space-y-4">
+          <div class="rounded-2xl p-3.5 text-center border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+            <div class="w-10 h-10 rounded-full bg-white text-[#2463eb] flex items-center justify-center mx-auto mb-2 text-[16px] shadow-xs">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 class="text-[13.5px] font-extrabold mb-1" style="color: var(--primary-title)">انضم إلى مجتمع لقاء العرب</h2>
+            <p class="text-[11.5px] leading-relaxed font-medium" style="color: var(--text-muted)">
+              سجّل بضغطة زر عبر حساب جوجل (Gmail) أو أنشئ حسابك بالبريد الإلكتروني.
+            </p>
+          </div>
+
+          <!-- Quick Google Register -->
+          <button id="googleRegisterBtn" type="button"
+            class="w-full p-3.5 rounded-2xl border-2 border-[#2463eb]/30 hover:border-[#2463eb] flex items-center justify-between gap-3 active:scale-[0.98] transition cursor-pointer"
+            style="background: var(--surface-soft)">
+            <div class="flex items-center gap-3 min-w-0 text-right">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                <i class="fa-brands fa-google google-icon-colored text-[20px]"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[13px] font-extrabold leading-snug" style="color: var(--text-main)">التسجيل السريع عبر جوجل</div>
+                <div class="text-[11px] font-semibold truncate" style="color: var(--text-muted)">حساب موثّق وفوري بدون كلمة مرور</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-left text-[#2463eb] text-[12px]"></i>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-px" style="background: var(--border)"></div>
+            <span class="text-[11px] font-bold" style="color: var(--text-muted)">أو بالبريد الإلكتروني</span>
+            <div class="flex-1 h-px" style="background: var(--border)"></div>
+          </div>
+
+          <!-- Email Registration Form -->
+          <form id="registerForm" class="space-y-3" novalidate>
+            <div>
+              <label for="regName" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الاسم الظاهر</label>
+              <input id="regName" type="text" maxlength="30" required placeholder="مثال: بشير العراقي"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] outline-none" />
+            </div>
+            <div>
+              <label for="regEmail" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">البريد الإلكتروني</label>
+              <input id="regEmail" type="email" dir="ltr" required placeholder="yourname@gmail.com"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] text-left outline-none" />
+            </div>
+            <div>
+              <label for="regPassword" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">كلمة المرور (6 أحرف على الأقل)</label>
+              <input id="regPassword" type="password" minlength="6" required placeholder="••••••••"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="regGender" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الجنس</label>
+                <select id="regGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
+                  <option value="ذكر">ذكر</option>
+                  <option value="أنثى">أنثى</option>
+                </select>
+              </div>
+              <div>
+                <label for="regCountry" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الدولة</label>
+                <select id="regCountry" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
+                  <option value="العراق 🇮🇶">العراق 🇮🇶</option>
+                  <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
+                  <option value="مصر 🇪🇬">مصر 🇪🇬</option>
+                  <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
+                  <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
+                  <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
+                  <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
+                  <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
+                </select>
+              </div>
+            </div>
+            <button id="regSubmitBtn" type="submit"
+              class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_6px_16px_rgba(36,99,235,0.26)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>إنشاء الحساب والدخول</span>
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <!-- 5. TAB 3: FORGOT PASSWORD PANEL (Real Firebase Password Reset) -->
+      <main id="forgotPanel" class="hidden px-4 mt-4 animate-panel">
+        <div class="leqaa-card p-5">
+          <div class="text-center mb-4">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-2.5 text-[20px] border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">
+              <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <h2 class="text-[15px] font-extrabold" style="color: var(--primary-title)">استعادة كلمة المرور</h2>
+            <p class="text-[11.5px] font-medium mt-1 leading-relaxed" style="color: var(--text-muted)">
+              أدخل بريدك الإلكتروني المسجّل وسنرسل لك رابطاً فورياً لإعادة تعيين كلمة المرور عبر بريدك.
+            </p>
+          </div>
+
+          <form id="forgotForm" class="space-y-3.5" novalidate>
+            <div>
+              <label for="fpEmailInput" class="block text-[11.5px] font-bold mb-1.5" style="color: var(--primary-title)">البريد الإلكتروني</label>
+              <input id="fpEmailInput" type="email" dir="ltr" required placeholder="yourname@gmail.com"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] text-left outline-none" />
+            </div>
+
+            <button id="fpSendBtn" type="submit"
+              class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_6px_16px_rgba(36,99,235,0.26)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane text-[12px]"></i>
+              <span>إرسال رابط الاستعادة</span>
+            </button>
+          </form>
+
+          <div id="fpSuccessBox" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12px] font-bold text-center">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-[16px] mb-1 block"></i>
+            تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني! تفقد البريد الوارد أو الرسائل غير المرغوب فيها (Spam).
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const tabForgotBtn = document.getElementById('tabForgotBtn');
+      const loginPanel = document.getElementById('loginPanel');
+      const registerPanel = document.getElementById('registerPanel');
+      const forgotPanel = document.getElementById('forgotPanel');
+
+      document.getElementById('authThemeBtn').addEventListener('click', () => {
+        if (window.Laqaa) window.Laqaa.toggleTheme();
+      });
+
+      function switchTab(tab) {
+        const activeCls = 'py-2 px-1 rounded-xl text-[11.5px] font-bold bg-[#2463eb] text-white shadow-sm flex items-center justify-center gap-1 transition cursor-pointer';
+        const idleCls = 'py-2 px-1 rounded-xl text-[11.5px] font-semibold text-slate-500 hover:text-[#2463eb] flex items-center justify-center gap-1 transition cursor-pointer';
+        tabLoginBtn.className = tab === 'login' ? activeCls : idleCls;
+        tabRegisterBtn.className = tab === 'register' ? activeCls : idleCls;
+        tabForgotBtn.className = tab === 'forgot' ? activeCls : idleCls;
+
+        loginPanel.classList.toggle('hidden', tab !== 'login');
+        registerPanel.classList.toggle('hidden', tab !== 'register');
+        forgotPanel.classList.toggle('hidden', tab !== 'forgot');
+      }
+
+      tabLoginBtn.addEventListener('click', () => switchTab('login'));
+      tabRegisterBtn.addEventListener('click', () => switchTab('register'));
+      tabForgotBtn.addEventListener('click', () => switchTab('forgot'));
+      document.getElementById('loginToForgotLink').addEventListener('click', () => switchTab('forgot'));
+
+      // Toggle password visibility
+      const loginPassword = document.getElementById('loginPassword');
+      document.getElementById('toggleLoginPassBtn').addEventListener('click', () => {
+        const isPass = loginPassword.type === 'password';
+        loginPassword.type = isPass ? 'text' : 'password';
+        document.getElementById('toggleLoginPassIcon').className = isPass ? 'fa-regular fa-eye-slash text-[13.5px]' : 'fa-regular fa-eye text-[13.5px]';
+      });
+
+      function mapAuthError(code) {
+        const map = {
+          'auth/invalid-email': 'صيغة البريد الإلكتروني غير صحيحة',
+          'auth/user-not-found': 'لا يوجد حساب مسجّل بهذا البريد',
+          'auth/wrong-password': 'كلمة المرور غير صحيحة',
+          'auth/invalid-credential': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+          'auth/email-already-in-use': 'هذا البريد الإلكتروني مستخدم مسبقاً',
+          'auth/weak-password': 'كلمة المرور ضعيفة (6 أحرف على الأقل)',
+          'auth/popup-closed-by-user': 'تم إغلاق نافذة تسجيل الدخول بجوجل',
+          'auth/unauthorized-domain': 'يرجى إضافة دومين الموقع في Firebase Authorized Domains'
+        };
+        return map[code] || 'حدث خطأ أثناء العملية، حاول مرة أخرى';
+      }
+
+      // Google Sign-In (Login & Register)
+      async function handleGoogleAuth() {
+        if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال بالخادم...');
+        const { auth, googleProvider, signInWithPopup, ensureUserProfile } = window.LaqaaFB;
+        try {
+          Laqaa.toast('جاري فتح حساب جوجل...');
+          const res = await signInWithPopup(auth, googleProvider);
+          await ensureUserProfile(res.user);
+          Laqaa.toast('أهلاً بك في لقاء العرب!');
+          setTimeout(() => { window.location.href = './index.html'; }, 700);
+        } catch (err) {
+          Laqaa.toast(mapAuthError(err.code));
+        }
+      }
+
+      document.getElementById('googleLoginBtn').addEventListener('click', handleGoogleAuth);
+      document.getElementById('googleRegisterBtn').addEventListener('click', handleGoogleAuth);
+
+      // Email Login
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال...');
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = loginPassword.value;
+        if (!email || !pass) return Laqaa.toast('يرجى إدخال البريد وكلمة المرور');
+
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.disabled = true;
+        try {
+          const { auth, signInWithEmailAndPassword, ensureUserProfile } = window.LaqaaFB;
+          const res = await signInWithEmailAndPassword(auth, email, pass);
+          await ensureUserProfile(res.user);
+          Laqaa.toast('تم تسجيل الدخول بنجاح');
+          setTimeout(() => { window.location.href = './index.html'; }, 600);
+        } catch (err) {
+          Laqaa.toast(mapAuthError(err.code));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Email Registration
+      document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال...');
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const pass = document.getElementById('regPassword').value;
+        const gender = document.getElementById('regGender').value;
+        const country = document.getElementById('regCountry').value;
+
+        if (!name || !email || pass.length < 6) {
+          return Laqaa.toast('يرجى إكمال البيانات (كلمة المرور 6 أحرف على الأقل)');
+        }
+
+        const btn = document.getElementById('regSubmitBtn');
+        btn.disabled = true;
+        try {
+          const { auth, createUserWithEmailAndPassword, updateProfile, ensureUserProfile } = window.LaqaaFB;
+          const res = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(res.user, { displayName: name });
+          await ensureUserProfile(res.user, { name, gender, country });
+          Laqaa.toast('تم إنشاء حسابك في لقاء العرب بنجاح!');
+          setTimeout(() => { window.location.href = './index.html'; }, 700);
+        } catch (err) {
+          Laqaa.toast(mapAuthError(err.code));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Forgot Password Reset
+      document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال...');
+        const email = document.getElementById('fpEmailInput').value.trim();
+        if (!email) return Laqaa.toast('يرجى إدخال البريد الإلكتروني');
+
+        const btn = document.getElementById('fpSendBtn');
+        btn.disabled = true;
+        try {
+          const { auth, sendPasswordResetEmail } = window.LaqaaFB;
+          await sendPasswordResetEmail(auth, email);
+          document.getElementById('fpSuccessBox').classList.remove('hidden');
+          Laqaa.toast('تم إرسال رابط الاستعادة لبريدك');
+        } catch (err) {
+          Laqaa.toast(mapAuthError(err.code));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
