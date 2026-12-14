@@ -1,1 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>منتديات لقاء العرب — قائمة المواضيع</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="forums">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3 pt-3 pb-6 space-y-3">
+
+      <!-- Top Header & Search Card -->
+      <section class="leqaa-card p-3 space-y-2.5">
+        <div class="rounded-xl py-2.5 px-3.5 flex items-center justify-between gap-2 text-white shadow-sm"
+             style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-newspaper text-[15px]"></i>
+            <h1 class="text-[14.5px] font-extrabold truncate">منتديات لقاء العرب</h1>
+          </div>
+          <span id="topicsCountPill" class="bg-white/20 border border-white/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">0 موضوع</span>
+        </div>
+
+        <div class="relative">
+          <input id="searchTopics" type="text" placeholder="ابحث بعنوان الموضوع أو اسم الكاتب..."
+            class="w-full rounded-xl py-2 pr-3 pl-9 text-[12.5px] border outline-none" />
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[13px]"></i>
+        </div>
+
+        <div id="forumTabs" class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-tab="latest" class="f-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer">الأحدث</button>
+          <button type="button" data-tab="popular" class="f-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">الأكثر مشاهدة</button>
+          <button type="button" data-tab="mine" class="f-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">مواضيعي</button>
+        </div>
+      </section>
+
+      <!-- Create Topic Button -->
+      <button id="openCreateBtn" type="button"
+        class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+        <i class="fa-solid fa-plus-circle"></i>
+        <span>إنشاء موضوع جديد</span>
+      </button>
+
+      <!-- Topics List -->
+      <section id="topicsList" class="space-y-2.5">
+        <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل المواضيع...</div>
+      </section>
+    </main>
+
+    <!-- Create Topic Modal -->
+    <div id="createTopicModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl max-h-[88%] overflow-y-auto no-scrollbar" style="background: var(--surface)">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
+            <span>إضافة موضوع جديد</span>
+          </h2>
+          <button type="button" onclick="closeModal('createTopicModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+
+        <form id="createTopicForm" class="space-y-3">
+          <input id="topicTitleInput" type="text" maxlength="100" required placeholder="عنوان الموضوع..."
+            class="w-full rounded-xl px-3 py-2.5 text-[13px] font-semibold border outline-none" />
+
+          <textarea id="topicBodyInput" rows="5" required placeholder="اكتب تفاصيل ومحتوى موضوعك هنا..."
+            class="w-full rounded-xl px-3 py-2.5 text-[13px] border outline-none resize-none"></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <label for="topicImgFile" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12px] font-bold cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
+              <i class="fa-regular fa-image"></i>
+              <span id="topicImgLabel">إرفاق صورة (اختياري)</span>
+            </label>
+            <input id="topicImgFile" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <button id="publishTopicBtn" type="submit"
+            class="w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>نشر الموضوع الآن</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let currentUser = null;
+    let currentProfile = null;
+    let allTopics = [];
+    let activeTab = 'latest';
+    let searchQ = '';
+    let pendingImgFile = null;
+
+    window.openModal = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
+    window.closeModal = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return 'الآن';
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return 'الآن';
+      if (diff < 3600) return `منذ ${Math.floor(diff / 60)} د`;
+      if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} س`;
+      return `منذ ${Math.floor(diff / 86400)} يوم`;
+    }
+
+    function renderTopics() {
+      const q = searchQ.trim().toLowerCase();
+      let list = allTopics.filter((t) => {
+        const matchQ = !q || (t.title || '').toLowerCase().includes(q) || (t.authorName || '').toLowerCase().includes(q);
+        const matchTab = activeTab === 'mine' ? (currentUser && t.authorUid === currentUser.uid) : true;
+        return matchQ && matchTab;
+      });
+
+      if (activeTab === 'popular') {
+        list.sort((a, b) => (b.views || 0) - (a.views || 0));
+      } else {
+        list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+      }
+
+      document.getElementById('topicsCountPill').textContent = `${list.length} موضوع`;
+      const box = document.getElementById('topicsList');
+
+      if (!list.length) {
+        box.innerHTML = `<div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد مواضيع مطابقة حالياً.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((t) => {
+        const repliesCount = t.replies ? Object.keys(t.replies).length : 0;
+        const likesCount = t.likes ? Object.keys(t.likes).length : 0;
+        const canDelete = currentUser && (t.authorUid === currentUser.uid || (currentProfile && currentProfile.role === 'admin'));
+
+        return `
+          <article class="leqaa-card p-3 border-r-4 border-r-[#2463eb]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <img src="${t.authorAvatar || './logo.png'}" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <a href="./topic_view.html?id=${encodeURIComponent(t.id)}" class="text-[13.5px] font-extrabold leading-snug block truncate no-underline" style="color: var(--text-main)">
+                    ${t.pinned ? '<i class="fa-solid fa-thumbtack text-[#2463eb] ml-1 text-[11px]"></i>' : ''}
+                    ${escapeHtml(t.title)}
+                  </a>
+                  <div class="text-[11px] font-semibold mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
+                    <span class="${t.authorRole === 'admin' ? 'text-red-600 font-bold' : ''}">${escapeHtml(t.authorName || 'عضو')}</span>
+                    <span>•</span>
+                    <span>${timeAgo(t.createdAt)}</span>
+                  </div>
+                </div>
+              </div>
+              ${canDelete ? `<button type="button" onclick="deleteTopic('${t.id}')" class="text-slate-400 hover:text-red-500 p-1 cursor-pointer"><i class="fa-solid fa-trash-can text-[13px]"></i></button>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between mt-3 pt-2 border-t" style="border-color: var(--border-soft)">
+              <div class="flex items-center gap-3 text-[11.5px] font-bold" style="color: var(--text-muted)">
+                <span><i class="fa-regular fa-comment text-[#2463eb] ml-1"></i>${repliesCount}</span>
+                <span><i class="fa-regular fa-heart text-rose-500 ml-1"></i>${likesCount}</span>
+                <span><i class="fa-regular fa-eye ml-1"></i>${t.views || 0}</span>
+              </div>
+              <a href="./topic_view.html?id=${encodeURIComponent(t.id)}"
+                class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11px] font-bold px-3 py-1 rounded-full no-underline">
+                قراءة الموضوع «
+              </a>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    window.deleteTopic = async (id) => {
+      if (!confirm('هل أنت متأكد من حذف هذا الموضوع؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `forums/${id}`));
+      Laqaa.toast('تم حذف الموضوع');
+    };
+
+    document.getElementById('openCreateBtn').addEventListener('click', () => {
+      if (!currentUser) {
+        Laqaa.toast('يرجى تسجيل الدخول أولاً لإنشاء موضوع');
+        setTimeout(() => { window.location.href = './auth.html'; }, 700);
+        return;
+      }
+      openModal('createTopicModal');
+    });
+
+    document.getElementById('topicImgFile').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingImgFile = f;
+      document.getElementById('topicImgLabel').textContent = `تم اختيار: ${f.name.slice(0, 18)}`;
+    });
+
+    document.getElementById('createTopicForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const title = document.getElementById('topicTitleInput').value.trim();
+      const body = document.getElementById('topicBodyInput').value.trim();
+      if (!title || !body) return;
+
+      const btn = document.getElementById('publishTopicBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
+
+      try {
+        let imageUrl = '';
+        if (pendingImgFile) {
+          const up = await window.LaqaaFB.uploadToImgBB(pendingImgFile);
+          imageUrl = up.url;
+        }
+        const { db, ref, push } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        await push(ref(db, 'forums'), {
+          title,
+          body,
+          image: imageUrl,
+          authorUid: currentUser.uid,
+          authorName: u.name || 'عضو',
+          authorAvatar: u.avatar || './logo.png',
+          authorRole: u.role || 'member',
+          views: 1,
+          pinned: false,
+          locked: false,
+          createdAt: Date.now()
+        });
+        document.getElementById('createTopicForm').reset();
+        pendingImgFile = null;
+        document.getElementById('topicImgLabel').textContent = 'إرفاق صورة (اختياري)';
+        closeModal('createTopicModal');
+        Laqaa.toast('تم نشر موضوعك في المنتدى!');
+      } catch {
+        Laqaa.toast('حدث خطأ أثناء النشر');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر الموضوع الآن';
+      }
+    });
+
+    document.getElementById('searchTopics').addEventListener('input', (e) => { searchQ = e.target.value; renderTopics(); });
+
+    document.getElementById('forumTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.f-tab');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.f-tab').forEach((b) => {
+        b.className = 'f-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer';
+        b.style.background = 'var(--surface-soft)';
+        b.style.borderColor = 'var(--border)';
+        b.style.color = 'var(--text-body)';
+      });
+      btn.className = 'f-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer';
+      btn.style.background = '#2463eb';
+      btn.style.color = '#ffffff';
+      renderTopics();
+    });
+
+    function initForums() {
+      if (!window.LaqaaFB) return;
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, 'forums'), (snap) => {
+        if (!snap.exists()) allTopics = [];
+        else {
+          const val = snap.val();
+          allTopics = Object.keys(val).map((k) => ({ id: k, ...val[k] }));
+        }
+        renderTopics();
+      });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => {
+      currentUser = e.detail?.user || null;
+      currentProfile = e.detail?.profile || null;
+      renderTopics();
+    });
+
+    if (window.LaqaaFB) initForums();
+    else window.addEventListener('laqaa:fb-ready', initForums);
+  </script>
+</body>
+</html>
