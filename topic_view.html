@@ -1,1 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>عرض الموضوع — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="forums">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3 pt-3 pb-6 space-y-3">
+
+      <!-- Breadcrumb -->
+      <div class="flex items-center justify-between">
+        <a href="./forums.html" class="inline-flex items-center gap-1.5 text-[12.5px] font-bold no-underline" style="color: var(--primary-title)">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>العودة للمنتديات</span>
+        </a>
+        <div id="ownerActions" class="hidden flex items-center gap-1.5">
+          <a id="editTopicLink" href="#" class="leqaa-icon-btn !w-8 !h-8" title="تعديل"><i class="fa-solid fa-pen text-[12px]"></i></a>
+          <button id="deleteTopicBtn" type="button" class="leqaa-icon-btn !w-8 !h-8 !text-red-500" title="حذف"><i class="fa-solid fa-trash text-[12px]"></i></button>
+        </div>
+      </div>
+
+      <div id="loadingBox" class="leqaa-card p-8 text-center text-[13px]" style="color: var(--text-muted)">جاري تحميل الموضوع...</div>
+
+      <!-- Topic Content -->
+      <div id="topicWrap" class="hidden space-y-3">
+        <article class="leqaa-card p-3.5 space-y-3">
+          <div class="rounded-xl py-2 px-3 text-center text-white font-extrabold text-[14.5px]"
+               style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);" id="tvTitle"></div>
+
+          <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-soft)">
+            <a id="tvAuthorLink" href="#" class="flex items-center gap-2.5 min-w-0 no-underline">
+              <img id="tvAuthorAvatar" src="./logo.png" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <div id="tvAuthorName" class="text-[13px] font-extrabold truncate" style="color: var(--text-main)"></div>
+                <div id="tvMeta" class="text-[10.5px] font-semibold" style="color: var(--text-muted)"></div>
+              </div>
+            </a>
+          </div>
+
+          <div id="tvBody" class="text-[13.5px] leading-relaxed whitespace-pre-line" style="color: var(--text-body)"></div>
+          <img id="tvImage" src="" class="hidden w-full rounded-xl max-h-[280px] object-cover cursor-pointer" onclick="window.open(this.src,'_blank')" />
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t" style="border-color: var(--border-soft)">
+            <button id="likeTopicBtn" type="button"
+              class="py-2 rounded-xl border text-[12px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+              <i class="fa-solid fa-heart"></i>
+              <span id="likeTopicText">إعجاب (0)</span>
+            </button>
+            <button id="shareTopicBtn" type="button"
+              class="py-2 rounded-xl border text-[12px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>مشاركة الرابط</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Replies Section -->
+        <section class="leqaa-card p-3.5 space-y-3">
+          <h2 class="text-[13.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-comments text-[#2463eb]"></i>
+            <span>الردود والتعليقات (<span id="repliesCount">0</span>)</span>
+          </h2>
+
+          <div id="repliesList" class="space-y-2"></div>
+
+          <form id="replyForm" class="pt-2 border-t space-y-2" style="border-color: var(--border-soft)">
+            <textarea id="replyInput" rows="2" required placeholder="اكتب ردك على الموضوع..."
+              class="w-full rounded-xl p-2.5 text-[12.5px] border outline-none resize-none"></textarea>
+            <button type="submit" class="w-full py-2 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold cursor-pointer">
+              نشر الرد
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const topicId = params.get('id');
+    let currentUser = null;
+    let currentProfile = null;
+    let topicData = null;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function updateOwnerControls() {
+      const box = document.getElementById('ownerActions');
+      if (!topicData || !currentUser) return box.classList.add('hidden');
+      const canManage = topicData.authorUid === currentUser.uid || (currentProfile && currentProfile.role === 'admin');
+      box.classList.toggle('hidden', !canManage);
+      document.getElementById('editTopicLink').href = `./topic_edit.html?id=${encodeURIComponent(topicId)}`;
+    }
+
+    function renderTopic() {
+      if (!topicData) return;
+      document.getElementById('loadingBox').classList.add('hidden');
+      document.getElementById('topicWrap').classList.remove('hidden');
+
+      document.getElementById('tvTitle').textContent = topicData.title || '';
+      document.getElementById('tvAuthorName').textContent = topicData.authorName || 'عضو';
+      document.getElementById('tvAuthorAvatar').src = topicData.authorAvatar || './logo.png';
+      document.getElementById('tvAuthorLink').href = `./profile.html?uid=${encodeURIComponent(topicData.authorUid || '')}`;
+      document.getElementById('tvMeta').textContent = `${topicData.views || 1} مشاهدة`;
+      document.getElementById('tvBody').textContent = topicData.body || '';
+
+      const imgEl = document.getElementById('tvImage');
+      if (topicData.image) {
+        imgEl.src = topicData.image;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+
+      const likesObj = topicData.likes || {};
+      document.getElementById('likeTopicText').textContent = `إعجاب (${Object.keys(likesObj).length})`;
+
+      const replies = topicData.replies ? Object.keys(topicData.replies).map((k) => ({ id: k, ...topicData.replies[k] })).sort((a, b) => a.createdAt - b.createdAt) : [];
+      document.getElementById('repliesCount').textContent = replies.length;
+
+      const rBox = document.getElementById('repliesList');
+      if (!replies.length) {
+        rBox.innerHTML = `<div class="text-center py-3 text-[12px]" style="color: var(--text-muted)">لا توجد ردود بعد، كن أول من يشارك!</div>`;
+      } else {
+        rBox.innerHTML = replies.map((r) => `
+          <div class="rounded-xl p-2.5 border" style="background: var(--surface-soft); border-color: var(--border-soft)">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <strong style="color: var(--primary-title)">${escapeHtml(r.authorName || 'عضو')}</strong>
+              <span style="color: var(--text-muted)">${new Date(r.createdAt).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <p class="text-[12.5px] leading-relaxed" style="color: var(--text-body)">${escapeHtml(r.text)}</p>
+          </div>`).join('');
+      }
+
+      updateOwnerControls();
+    }
+
+    document.getElementById('likeTopicBtn').addEventListener('click', async () => {
+      if (!currentUser || !topicId) return Laqaa.toast('سجّل الدخول أولاً');
+      const { db, ref, set, remove } = window.LaqaaFB;
+      const isLiked = topicData?.likes && topicData.likes[currentUser.uid];
+      const r = ref(db, `forums/${topicId}/likes/${currentUser.uid}`);
+      if (isLiked) await remove(r);
+      else await set(r, true);
+    });
+
+    document.getElementById('shareTopicBtn').addEventListener('click', () => {
+      Laqaa.copyText(window.location.href, 'تم نسخ رابط الموضوع');
+    });
+
+    document.getElementById('deleteTopicBtn').addEventListener('click', async () => {
+      if (!confirm('هل تريد حذف هذا الموضوع نهائياً؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `forums/${topicId}`));
+      Laqaa.toast('تم حذف الموضوع');
+      setTimeout(() => { window.location.href = './forums.html'; }, 600);
+    });
+
+    document.getElementById('replyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return Laqaa.toast('سجّل الدخول أولاً لإضافة رد');
+      const text = document.getElementById('replyInput').value.trim();
+      if (!text || !topicId) return;
+      const { db, ref, push } = window.LaqaaFB;
+      const u = Laqaa.getUser();
+      await push(ref(db, `forums/${topicId}/replies`), {
+        authorUid: currentUser.uid,
+        authorName: u.name || 'عضو',
+        text,
+        createdAt: Date.now()
+      });
+      document.getElementById('replyInput').value = '';
+      Laqaa.toast('تم نشر ردك بنجاح');
+    });
+
+    function initTopicView() {
+      if (!topicId) {
+        document.getElementById('loadingBox').textContent = 'لم يتم تحديد موضوع.';
+        return;
+      }
+      if (!window.LaqaaFB) return;
+      const { db, ref, onValue, update, get } = window.LaqaaFB;
+
+      // Increment view once
+      get(ref(db, `forums/${topicId}/views`)).then((s) => {
+        if (s.exists()) update(ref(db, `forums/${topicId}`), { views: (s.val() || 0) + 1 }).catch(() => {});
+      });
+
+      onValue(ref(db, `forums/${topicId}`), (snap) => {
+        if (!snap.exists()) {
+          document.getElementById('loadingBox').textContent = 'الموضوع غير موجود أو تم حذفه.';
+          document.getElementById('topicWrap').classList.add('hidden');
+          document.getElementById('loadingBox').classList.remove('hidden');
+          return;
+        }
+        topicData = snap.val();
+        renderTopic();
+      });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => {
+      currentUser = e.detail?.user || null;
+      currentProfile = e.detail?.profile || null;
+      updateOwnerControls();
+    });
+
+    if (window.LaqaaFB) initTopicView();
+    else window.addEventListener('laqaa:fb-ready', initTopicView);
+  </script>
+</body>
+</html>
