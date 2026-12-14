@@ -1,1 +1,360 @@
+/* =========================================================
+   لقاء العرب - ملف التنسيقات الموحد والوضع الليلي (theme.css)
+   ========================================================= */
 
+:root {
+  --bg-outer: #e9eff8;
+  --bg-app: #f4f7fc;
+  --surface: #ffffff;
+  --surface-soft: #f8fafd;
+  --surface-hover: #eef3fb;
+  --border: #e2e8f0;
+  --border-soft: #eef2f6;
+  --primary: #2463eb;
+  --primary-dark: #1d4ed8;
+  --primary-title: #264d8f;
+  --soft-blue-bg: #eef4ff;
+  --soft-blue-border: #d8e5ff;
+  --soft-blue-text: #2454b5;
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --danger: #ef4444;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.045);
+  --shadow-frame: 0 22px 55px rgba(15, 23, 42, 0.14);
+}
+
+/* الوضع الليلي Dark Mode */
+[data-theme="dark"] {
+  --bg-outer: #070b14;
+  --bg-app: #0f172a;
+  --surface: #1e293b;
+  --surface-soft: #162033;
+  --surface-hover: #263449;
+  --border: #334155;
+  --border-soft: #263348;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --primary-title: #93c5fd;
+  --soft-blue-bg: rgba(59, 130, 246, 0.16);
+  --soft-blue-border: rgba(59, 130, 246, 0.3);
+  --soft-blue-text: #93c5fd;
+  --text-main: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.28);
+  --shadow-frame: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-outer);
+  color: var(--text-main);
+  height: 100%;
+  overflow: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* إطار التطبيق المخصص للجوال */
+.app-shell {
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  background-color: var(--bg-app);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.25s ease;
+}
+
+@media (min-width: 480px) {
+  body {
+    padding: 14px;
+  }
+  .app-shell {
+    height: 850px;
+    max-height: 95dvh;
+    border-radius: 32px;
+    box-shadow: var(--shadow-frame), 0 0 0 1px var(--border);
+  }
+}
+
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.leqaa-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.leqaa-header {
+  height: 58px;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.leqaa-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: var(--surface-soft);
+  color: var(--primary-title);
+  border: 1px solid var(--border-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+  text-decoration: none;
+}
+
+.leqaa-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.leqaa-icon-btn:hover {
+  background-color: var(--surface-hover);
+}
+
+.leqaa-badge {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  line-height: 1;
+}
+
+.leqaa-badge.hidden {
+  display: none;
+}
+
+.leqaa-bottom-nav {
+  height: 64px;
+  background-color: var(--surface);
+  border-top: 1px solid var(--border-soft);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.leqaa-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 0;
+  border-radius: 12px;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.leqaa-nav-link i {
+  font-size: 18px;
+}
+
+.leqaa-nav-link.active {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.leqaa-nav-link:active {
+  transform: scale(0.94);
+}
+
+.leqaa-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.leqaa-drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.leqaa-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 286px;
+  max-width: 84%;
+  background-color: var(--surface);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: -12px 0 35px rgba(15, 23, 42, 0.22);
+}
+
+.leqaa-drawer.open {
+  transform: translateX(0);
+}
+
+.leqaa-drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--text-body);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-family: inherit;
+}
+
+.leqaa-drawer-item:hover {
+  background-color: var(--surface-hover);
+}
+
+.leqaa-drawer-item.active {
+  background-color: var(--soft-blue-bg);
+  color: var(--primary);
+}
+
+.leqaa-toast {
+  position: absolute;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 9px 18px;
+  border-radius: 999px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.25s ease;
+  z-index: 95;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-theme="dark"] .leqaa-toast {
+  background: #3b82f6;
+}
+
+.leqaa-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+[data-theme="dark"] .bg-white {
+  background-color: var(--surface) !important;
+}
+
+[data-theme="dark"] .bg-\[\#f5f7fb\],
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-slate-100 {
+  background-color: var(--surface-soft) !important;
+}
+
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-\[\#111827\] {
+  color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] .text-slate-700,
+[data-theme="dark"] .text-\[\#374151\] {
+  color: var(--text-body) !important;
+}
+
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-\[\#6b7280\] {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .border-slate-100,
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-gray-300 {
+  border-color: var(--border) !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: var(--surface-soft) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border) !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--text-muted) !important;
+}
