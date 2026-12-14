@@ -1,1 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>معرض ورفع الصور — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="photos">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3.5">
+
+      <!-- 1. Upload Box (منفذ رفع الصور) -->
+      <section class="leqaa-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h1 class="text-[15px] font-extrabold flex items-center gap-2" style="color: var(--primary-title)">
+            <i class="fa-solid fa-cloud-arrow-up text-[#2463eb]"></i>
+            <span>رفع صورة جديدة للمعرض</span>
+          </h1>
+          <span id="photosCountPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">0 صورة</span>
+        </div>
+
+        <form id="uploadPhotoForm" class="space-y-3">
+          <div id="dropZone" class="border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition" style="border-color: var(--border); background: var(--surface-soft)">
+            <input id="photoFile" type="file" accept="image/*" class="hidden" />
+            <div id="dropPrompt">
+              <div class="w-11 h-11 rounded-2xl mx-auto mb-2 flex items-center justify-center text-[#2463eb]" style="background: var(--soft-blue-bg)">
+                <i class="fa-regular fa-image text-[20px]"></i>
+              </div>
+              <p class="text-[12.5px] font-bold" style="color: var(--text-main)">اضغط لاختيار صورة من جهازك</p>
+              <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">JPG, PNG, WEBP — يتم رفعها مباشرة بأعلى جودة</p>
+            </div>
+            <div id="previewBox" class="hidden relative">
+              <img id="previewImg" src="" alt="معاينة" class="w-full h-[170px] object-cover rounded-xl" />
+              <span id="previewMeta" class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[10.5px] font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+          </div>
+
+          <input id="photoTitle" type="text" maxlength="60" placeholder="عنوان أو وصف مختصر للصورة (اختياري)..."
+            class="w-full rounded-xl px-3 py-2 text-[12.5px] border outline-none" />
+
+          <button id="uploadSubmitBtn" type="submit"
+            class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.25)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+            <i id="uploadBtnIcon" class="fa-solid fa-upload"></i>
+            <span id="uploadBtnText">رفع الصورة الآن</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. Uploaded Photos Grid (الصور المرفوعة تحت منفذ الرفع) -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h2 class="text-[14px] font-extrabold" style="color: var(--primary-title)">أحدث الصور المرفوعة</h2>
+          <span class="text-[11px] font-semibold" style="color: var(--text-muted)">اضغط «التفاصيل» للروابط والتنزيل</span>
+        </div>
+
+        <div id="photosGrid" class="grid grid-cols-2 gap-2.5">
+          <div class="col-span-2 leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل الصور...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let currentAuthUser = null;
+    let selectedFile = null;
+
+    const dropZone = document.getElementById('dropZone');
+    const photoFile = document.getElementById('photoFile');
+    const dropPrompt = document.getElementById('dropPrompt');
+    const previewBox = document.getElementById('previewBox');
+    const previewImg = document.getElementById('previewImg');
+    const previewMeta = document.getElementById('previewMeta');
+    const photosGrid = document.getElementById('photosGrid');
+    const photosCountPill = document.getElementById('photosCountPill');
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    dropZone.addEventListener('click', () => photoFile.click());
+
+    photoFile.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f || !f.type.startsWith('image/')) return Laqaa.toast('يرجى اختيار ملف صورة صالح');
+      selectedFile = f;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        previewImg.src = ev.target.result;
+        previewMeta.textContent = window.LaqaaFB ? window.LaqaaFB.formatFileSize(f.size) : '';
+        dropPrompt.classList.add('hidden');
+        previewBox.classList.remove('hidden');
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById('uploadPhotoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentAuthUser) {
+        Laqaa.toast('يرجى تسجيل الدخول أولاً لرفع الصور');
+        setTimeout(() => { window.location.href = './auth.html'; }, 700);
+        return;
+      }
+      if (!selectedFile) return Laqaa.toast('يرجى اختيار صورة أولاً');
+
+      const btn = document.getElementById('uploadSubmitBtn');
+      const icon = document.getElementById('uploadBtnIcon');
+      const txt = document.getElementById('uploadBtnText');
+      btn.disabled = true;
+      icon.className = 'fa-solid fa-spinner fa-spin';
+      txt.textContent = 'جاري رفع الصورة...';
+
+      try {
+        const uploaded = await window.LaqaaFB.uploadToImgBB(selectedFile);
+        const { db, ref, push } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        const title = document.getElementById('photoTitle').value.trim() || 'صورة من معرض لقاء العرب';
+
+        await push(ref(db, 'photos'), {
+          title,
+          url: uploaded.url,
+          thumb: uploaded.thumb,
+          sizeText: uploaded.sizeText,
+          dimensions: uploaded.width && uploaded.height ? `${uploaded.width} × ${uploaded.height}` : '',
+          uploaderUid: currentAuthUser.uid,
+          uploaderName: u.name || 'عضو',
+          createdAt: Date.now()
+        });
+
+        selectedFile = null;
+        photoFile.value = '';
+        document.getElementById('photoTitle').value = '';
+        dropPrompt.classList.remove('hidden');
+        previewBox.classList.add('hidden');
+        Laqaa.toast('تم رفع الصورة بنجاح!');
+      } catch (err) {
+        Laqaa.toast('فشل رفع الصورة: ' + (err.message || 'حاول مجدداً'));
+      } finally {
+        btn.disabled = false;
+        icon.className = 'fa-solid fa-upload';
+        txt.textContent = 'رفع الصورة الآن';
+      }
+    });
+
+    function initPhotosListener() {
+      if (!window.LaqaaFB) return;
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, 'photos'), (snap) => {
+        if (!snap.exists()) {
+          photosCountPill.textContent = '0 صورة';
+          photosGrid.innerHTML = `<div class="col-span-2 leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد صور مرفوعة بعد، ارفع أول صورة الآن!</div>`;
+          return;
+        }
+        const val = snap.val();
+        const list = Object.keys(val)
+          .map((k) => ({ id: k, ...val[k] }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        photosCountPill.textContent = `${list.length} صورة`;
+        photosGrid.innerHTML = list.map((ph) => `
+          <article class="leqaa-card p-2 flex flex-col gap-2">
+            <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}" class="block relative aspect-square rounded-xl overflow-hidden bg-slate-200">
+              <img src="${ph.thumb || ph.url}" alt="${escapeHtml(ph.title)}" class="w-full h-full object-cover" />
+              <span class="absolute top-1.5 left-1.5 bg-slate-900/65 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full">
+                ${escapeHtml(ph.sizeText || '')}
+              </span>
+            </a>
+            <div class="px-0.5">
+              <div class="text-[12px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة')}</div>
+              <div class="text-[10.5px] font-semibold truncate" style="color: var(--text-muted)">${escapeHtml(ph.uploaderName || 'عضو')}</div>
+            </div>
+            <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}"
+              class="w-full py-1.5 rounded-lg bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold text-center no-underline flex items-center justify-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-circle-info text-[11px]"></i>
+              <span>التفاصيل</span>
+            </a>
+          </article>`).join('');
+      });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => {
+      currentAuthUser = e.detail?.user || null;
+    });
+
+    if (window.LaqaaFB) initPhotosListener();
+    else window.addEventListener('laqaa:fb-ready', initPhotosListener);
+  </script>
+</body>
+</html>
