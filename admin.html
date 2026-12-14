@@ -1,1 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>لوحة تحكم المدير — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="admin">
+
+  <div id="appShell" class="app-shell">
+    <main id="adminGuardBox" class="app-main flex items-center justify-center p-6 text-center">
+      <div class="leqaa-card p-6 w-full">
+        <i class="fa-solid fa-shield-halved text-[#2463eb] text-[30px] mb-2"></i>
+        <p class="text-[13px] font-bold" style="color: var(--text-main)">جاري التحقق من صلاحيات المدير العام...</p>
+      </div>
+    </main>
+
+    <main id="adminDashboard" class="hidden app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3">
+      <!-- Stats -->
+      <section class="leqaa-card p-3 grid grid-cols-4 gap-1.5 text-center">
+        <div class="rounded-xl p-2" style="background: var(--surface-soft)">
+          <div id="stUsers" class="text-[15px] font-extrabold text-[#2463eb]">0</div>
+          <div class="text-[10px] font-bold" style="color: var(--text-muted)">الأعضاء</div>
+        </div>
+        <div class="rounded-xl p-2 bg-red-50">
+          <div id="stReports" class="text-[15px] font-extrabold text-red-600">0</div>
+          <div class="text-[10px] font-bold text-red-500">البلاغات</div>
+        </div>
+        <div class="rounded-xl p-2" style="background: var(--surface-soft)">
+          <div id="stTopics" class="text-[15px] font-extrabold text-indigo-500">0</div>
+          <div class="text-[10px] font-bold" style="color: var(--text-muted)">المواضيع</div>
+        </div>
+        <div class="rounded-xl p-2" style="background: var(--surface-soft)">
+          <div id="stPhotos" class="text-[15px] font-extrabold text-emerald-600">0</div>
+          <div class="text-[10px] font-bold" style="color: var(--text-muted)">الصور</div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div id="adminTabs" class="grid grid-cols-3 gap-1.5 leqaa-card p-1.5">
+        <button type="button" data-atab="users" class="a-tab py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer">الأعضاء</button>
+        <button type="button" data-atab="reports" class="a-tab py-2 rounded-xl text-[12px] font-semibold cursor-pointer" style="color: var(--text-body)">البلاغات</button>
+        <button type="button" data-atab="controls" class="a-tab py-2 rounded-xl text-[12px] font-semibold cursor-pointer" style="color: var(--text-body)">إعدادات</button>
+      </div>
+
+      <!-- Tab: Users -->
+      <section id="tab-users" class="a-panel space-y-2"></section>
+
+      <!-- Tab: Reports -->
+      <section id="tab-reports" class="a-panel hidden space-y-2"></section>
+
+      <!-- Tab: Controls -->
+      <section id="tab-controls" class="a-panel hidden space-y-2.5">
+        <div class="leqaa-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-[13px] font-extrabold">قفل غرفة الدردشة العامة</div>
+            <div class="text-[11px]" style="color: var(--text-muted)">منع الأعضاء العاديين من الكتابة مؤقتاً</div>
+          </div>
+          <input id="adminChatLock" type="checkbox" class="w-5 h-5 accent-red-600 cursor-pointer" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderUsers(users) {
+      document.getElementById('stUsers').textContent = users.length;
+      document.getElementById('tab-users').innerHTML = users.map((u) => `
+        <article class="leqaa-card p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="${u.avatar || './logo.png'}" class="w-10 h-10 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[13px] font-extrabold truncate">${escapeHtml(u.name)}</div>
+                <div class="text-[10.5px]" style="color: var(--text-muted)">${u.points || 0} نقطة • ${u.banned ? 'محظور' : 'نشط'}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'admin' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}">${u.role === 'admin' ? 'مدير' : 'عضو'}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1 border-t" style="border-color: var(--border-soft)">
+            <button type="button" onclick="addUserPoints('${u.uid}', ${u.points || 0})" class="py-1.5 rounded-lg bg-blue-50 text-[#2463eb] text-[11px] font-bold cursor-pointer">+100 نقطة</button>
+            <button type="button" onclick="toggleBan('${u.uid}', ${Boolean(u.banned)})" class="py-1.5 rounded-lg ${u.banned ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'} text-[11px] font-bold cursor-pointer">${u.banned ? 'فك الحظر' : 'حظر'}</button>
+            <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold text-center no-underline">الملف</a>
+          </div>
+        </article>`).join('');
+    }
+
+    function renderReports(reps) {
+      document.getElementById('stReports').textContent = reps.filter((r) => r.status === 'open').length;
+      const box = document.getElementById('tab-reports');
+      if (!reps.length) {
+        box.innerHTML = `<div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد بلاغات حالياً.</div>`;
+        return;
+      }
+      box.innerHTML = reps.map((r) => `
+        <article class="leqaa-card p-3 space-y-2 border-r-4 ${r.status === 'open' ? 'border-r-red-500' : 'border-r-emerald-500'}">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-[#2463eb]">${escapeHtml(r.source || 'بلاغ')}</span>
+            <span class="font-bold ${r.status === 'open' ? 'text-red-600' : 'text-emerald-600'}">${r.status === 'open' ? 'جديد' : 'مغلق'}</span>
+          </div>
+          <div class="text-[12px]">المُبلَّغ عنه: <strong>${escapeHtml(r.reportedName)}</strong> — السبب: <span class="text-red-600 font-bold">${escapeHtml(r.reason)}</span></div>
+          <div class="text-[11.5px] p-2 rounded-lg" style="background: var(--surface-soft)">${escapeHtml(r.snippet)}</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${r.status === 'open' ? `<button type="button" onclick="closeReport('${r.id}')" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">إغلاق البلاغ</button>` : '<span></span>'}
+            <button type="button" onclick="deleteReport('${r.id}')" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold cursor-pointer">حذف</button>
+          </div>
+        </article>`).join('');
+    }
+
+    window.addUserPoints = async (uid, cur) => {
+      const { db, ref, update } = window.LaqaaFB;
+      const next = cur + 100;
+      await update(ref(db, `users/${uid}`), { points: next, level: Math.min(100, Math.floor(next / 100)) });
+      Laqaa.toast('تمت إضافة 100 نقطة للعضو');
+    };
+
+    window.toggleBan = async (uid, isBanned) => {
+      const { db, ref, update } = window.LaqaaFB;
+      await update(ref(db, `users/${uid}`), { banned: !isBanned });
+      Laqaa.toast(!isBanned ? 'تم حظر العضو' : 'تم فك الحظر');
+    };
+
+    window.closeReport = async (id) => {
+      const { db, ref, update } = window.LaqaaFB;
+      await update(ref(db, `reports/${id}`), { status: 'resolved' });
+      Laqaa.toast('تم إغلاق البلاغ');
+    };
+
+    window.deleteReport = async (id) => {
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `reports/${id}`));
+      Laqaa.toast('تم حذف البلاغ');
+    };
+
+    document.getElementById('adminTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.a-tab');
+      if (!btn) return;
+      const t = btn.dataset.atab;
+      document.querySelectorAll('.a-tab').forEach((b) => {
+        b.className = 'a-tab py-2 rounded-xl text-[12px] font-semibold cursor-pointer';
+        b.style.color = 'var(--text-body)';
+      });
+      btn.className = 'a-tab py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer';
+      btn.style.color = '#ffffff';
+      document.querySelectorAll('.a-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${t}`).classList.remove('hidden');
+    });
+
+    document.getElementById('adminChatLock').addEventListener('change', async (e) => {
+      const { db, ref, set } = window.LaqaaFB;
+      await set(ref(db, 'settings/chatLocked'), e.target.checked);
+      Laqaa.toast(e.target.checked ? 'تم قفل الدردشة العامة' : 'تم فتح الدردشة العامة');
+    });
+
+    window.addEventListener('laqaa:auth', (e) => {
+      const { user, profile } = e.detail || {};
+      const isAdm = user && (user.uid === window.LaqaaFB.ADMIN_UID || profile?.role === 'admin');
+      if (!isAdm) {
+        document.getElementById('adminGuardBox').innerHTML = `
+          <div class="leqaa-card p-6 w-full space-y-3">
+            <i class="fa-solid fa-lock text-red-500 text-[32px]"></i>
+            <h1 class="text-[15px] font-extrabold text-red-600">هذه الصفحة للمدير العام فقط</h1>
+            <a href="./index.html" class="inline-block px-5 py-2 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold no-underline">العودة للرئيسية</a>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('adminGuardBox').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, 'users'), (s) => renderUsers(s.exists() ? Object.values(s.val()) : []));
+      onValue(ref(db, 'reports'), (s) => {
+        const list = s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+        renderReports(list);
+      });
+      onValue(ref(db, 'forums'), (s) => { document.getElementById('stTopics').textContent = s.exists() ? Object.keys(s.val()).length : 0; });
+      onValue(ref(db, 'photos'), (s) => { document.getElementById('stPhotos').textContent = s.exists() ? Object.keys(s.val()).length : 0; });
+      onValue(ref(db, 'settings/chatLocked'), (s) => { document.getElementById('adminChatLock').checked = Boolean(s.val()); });
+    });
+  </script>
+</body>
+</html>
