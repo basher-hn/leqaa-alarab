@@ -61,7 +61,7 @@
           </div>
         </div>
 
-        <!-- Admin-Only 2 Buttons (Lock & Clear All) -->
+        <!-- Admin-Only 2 Buttons -->
         <div id="adminActions" class="hidden flex items-center gap-2 shrink-0">
           <button id="lockRoomBtn" type="button" title="قفل / فتح الغرفة" class="admin-glass-btn">
             <i id="lockRoomIcon" class="fa-solid fa-lock-open text-[15px]"></i>
@@ -91,7 +91,6 @@
 
     <!-- 4. BOTTOM MESSAGE INPUT BAR -->
     <div class="border-t px-3 py-2.5 shrink-0 relative" style="background: var(--surface); border-color: var(--border-soft)">
-      <!-- Emoji Popover -->
       <div id="emojiPopover" class="hidden absolute bottom-[66px] right-3 left-3 leqaa-card p-3 z-30 animate-pop">
         <div class="flex items-center justify-between pb-2 mb-2 border-b" style="border-color: var(--border-soft)">
           <span class="text-[12px] font-extrabold" style="color: var(--primary-title)">اختر رمزاً تعبيرياً</span>
@@ -100,7 +99,6 @@
         <div id="emojiGrid" class="grid grid-cols-8 gap-1 max-h-[150px] overflow-y-auto no-scrollbar"></div>
       </div>
 
-      <!-- Image Attachment Preview Strip -->
       <div id="imagePreviewStrip" class="hidden mb-2 rounded-xl p-2 border flex items-center justify-between gap-2.5 animate-pop" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
         <div class="flex items-center gap-2.5 min-w-0">
           <img id="previewThumb" src="" alt="معاينة" class="w-11 h-11 rounded-lg object-cover border border-white shrink-0" />
@@ -112,7 +110,6 @@
         <button id="cancelImageBtn" type="button" class="leqaa-icon-btn !w-7 !h-7 !rounded-full shrink-0">&times;</button>
       </div>
 
-      <!-- Composer Form -->
       <form id="chatForm" class="flex items-center gap-2">
         <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
         <div class="flex-1 h-[46px] border rounded-full px-1.5 flex items-center gap-1 transition" style="background: var(--surface-soft); border-color: var(--border)">
@@ -235,7 +232,10 @@
       const adm = isAdmin();
       document.getElementById('adminActions').classList.toggle('hidden', !adm);
       document.getElementById('roomLockedBanner').classList.toggle('hidden', !isRoomLocked);
-      document.getElementById('headerStatusText').textContent = isRoomLocked ? 'الغرفة مقفلة 🔒' : 'متصل الآن • بث مباشر';
+      const onCnt = Laqaa._onlineCount || 0;
+      document.getElementById('headerStatusText').textContent = isRoomLocked
+        ? 'الغرفة مقفلة 🔒'
+        : `${onCnt} متصل الآن • بث مباشر`;
 
       const lockBtn = document.getElementById('lockRoomBtn');
       const lockIcon = document.getElementById('lockRoomIcon');
@@ -250,7 +250,10 @@
       messageInput.placeholder = blocked ? 'الغرفة مقفلة حالياً...' : 'اكتب رسالة...';
     }
 
-    function renderMessages() {
+    function renderMessages(scrollToBottom = true) {
+      const prevScrollTop = chatMessages.scrollTop;
+      const wasNearBottom = (chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight) < 80;
+
       chatMessages.innerHTML = '';
       const hint = document.createElement('div');
       hint.className = 'self-center border text-[10.5px] font-semibold px-3 py-1 rounded-full mb-1 text-center';
@@ -269,7 +272,7 @@
 
       messages.forEach((msg) => {
         const isSent = currentUser && msg.uid === currentUser.uid;
-        const isSenderAdmin = msg.role === 'admin';
+        const liveSender = Laqaa.getLiveUser(msg.uid, { name: msg.name, avatar: msg.avatar, role: msg.role });
         const row = document.createElement('div');
         row.className = `flex ${isSent ? 'justify-start' : 'justify-end'} animate-pop`;
 
@@ -282,13 +285,11 @@
 
         bubble.innerHTML = `
           <div class="flex items-center gap-1.5 mb-1.5 pb-1 border-b" style="border-color: var(--border-soft)">
-            <img src="${msg.avatar || './logo.png'}" class="w-[22px] h-[22px] rounded-full object-cover shrink-0 border border-white" />
-            <a href="./profile.html?uid=${encodeURIComponent(msg.uid || '')}" onclick="event.stopPropagation()"
-               class="text-[12px] font-extrabold leading-none truncate no-underline ${isSenderAdmin ? 'text-red-600' : ''}"
-               style="${isSenderAdmin ? '' : 'color: var(--primary-title)'}">
-              ${escapeHtml(msg.name || 'عضو')}
+            <a href="./profile.html?uid=${encodeURIComponent(msg.uid || '')}" onclick="event.stopPropagation()" class="shrink-0 no-underline">
+              ${Laqaa.renderAvatarHtml(msg.uid, { name: msg.name, avatar: msg.avatar, role: msg.role }, { sizeClass: 'w-7 h-7', lvlSize: 'xs', imgClass: 'border border-white' })}
             </a>
-            ${isSenderAdmin ? '<span class="text-[9px] font-bold px-1.5 rounded-full bg-red-50 text-red-600 border border-red-200">مدير</span>' : ''}
+            ${Laqaa.renderNameHtml(msg.uid, { name: msg.name, role: msg.role }, { href: `./profile.html?uid=${encodeURIComponent(msg.uid || '')}`, stopPropagation: true, className: 'text-[12px] font-extrabold leading-none', style: 'color: var(--primary-title)' })}
+            ${liveSender.rank.isAdmin ? '<span class="text-[9px] font-bold px-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 shrink-0">مدير</span>' : ''}
           </div>
           ${msg.image ? `<img src="${msg.image}" data-caption="${escapeHtml(msg.text || '')}" class="js-msg-img w-full max-w-[230px] max-h-[195px] object-cover rounded-xl mb-1.5 cursor-pointer" />` : ''}
           ${msg.text ? `<p class="text-[13px] font-semibold leading-relaxed break-words" style="color: var(--text-main)">${escapeHtml(msg.text)}</p>` : ''}
@@ -301,7 +302,11 @@
         chatMessages.appendChild(row);
       });
 
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      if (scrollToBottom || wasNearBottom) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      } else {
+        chatMessages.scrollTop = prevScrollTop;
+      }
     }
 
     // Long-press & right-click to Report / Admin Delete
@@ -348,9 +353,10 @@
       if (!msg) return;
       activeReportMsg = msg;
       selectedReportReason = REPORT_REASONS[0];
+      const liveSender = Laqaa.getLiveUser(msg.uid, { name: msg.name, avatar: msg.avatar });
       document.getElementById('reportExtraInput').value = '';
-      document.getElementById('reportPreviewAvatar').src = msg.avatar || './logo.png';
-      document.getElementById('reportPreviewSender').textContent = msg.name || 'عضو';
+      document.getElementById('reportPreviewAvatar').src = liveSender.avatar;
+      document.getElementById('reportPreviewSender').textContent = liveSender.name;
       document.getElementById('reportPreviewTime').textContent = formatTime(msg.createdAt);
       document.getElementById('reportPreviewText').textContent = msg.text || '[صورة مرفقة]';
       renderReportReasons();
@@ -443,7 +449,7 @@
     });
     document.getElementById('closeLightboxBtn').addEventListener('click', () => { lightboxModal.classList.add('hidden'); lightboxModal.classList.remove('flex'); });
 
-    // Send Message
+    // Send Message + Auto Points
     document.getElementById('chatForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) {
@@ -465,7 +471,7 @@
           const up = await window.LaqaaFB.uploadToImgBB(pendingFile);
           imageUrl = up.url;
         }
-        const { db, ref, push } = window.LaqaaFB;
+        const { db, ref, push, awardPoints } = window.LaqaaFB;
         const u = Laqaa.getUser();
         await push(ref(db, 'public_chat'), {
           uid: currentUser.uid,
@@ -476,6 +482,7 @@
           image: imageUrl,
           createdAt: Date.now()
         });
+        awardPoints(currentUser.uid, 'chat');
         messageInput.value = '';
         pendingFile = null;
         document.getElementById('imageFileInput').value = '';
@@ -489,25 +496,37 @@
       }
     });
 
+    let chatStarted = false;
     function initChat() {
-      if (!window.LaqaaFB) return;
+      if (chatStarted || !window.LaqaaFB) return;
+      chatStarted = true;
       const { db, ref, onValue, query, limitToLast } = window.LaqaaFB;
       onValue(ref(db, 'settings/chatLocked'), (s) => { isRoomLocked = Boolean(s.val()); updateLockUI(); });
       onValue(query(ref(db, 'public_chat'), limitToLast(60)), (s) => {
         messages = s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
-        renderMessages();
+        renderMessages(true);
       });
     }
 
-    window.addEventListener('laqaa:auth', (e) => {
-      currentUser = e.detail?.user || null;
-      currentProfile = e.detail?.profile || null;
+    function applyAuth(user, profile) {
+      currentUser = user || null;
+      currentProfile = profile || null;
       updateLockUI();
-      renderMessages();
+      renderMessages(false);
+    }
+
+    window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
+    window.addEventListener('laqaa:users-updated', () => {
+      updateLockUI();
+      renderMessages(false);
     });
 
-    if (window.LaqaaFB) initChat();
-    else window.addEventListener('laqaa:fb-ready', initChat);
+    if (window.LaqaaFB) {
+      if (window.LaqaaFB.authReady) applyAuth(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+      initChat();
+    } else {
+      window.addEventListener('laqaa:fb-ready', initChat);
+    }
   </script>
 </body>
 </html>
