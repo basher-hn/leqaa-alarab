@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2463eb" />
-  <title>عرض الموضوع — لقاء العرب</title>
+  <title>عرض الموضوع والردود — منتديات لقاء العرب</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
@@ -14,80 +14,260 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
+
+  <style>
+    .blue-grad { background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 100%); }
+    .reply-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #9ca3af;
+      pointer-events: none;
+      display: block;
+    }
+    .reply-editor:focus {
+      border-color: #2463eb;
+      background-color: var(--surface);
+    }
+    .quote-block {
+      background-color: var(--soft-blue-bg);
+      border-right: 3px solid #2463eb;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--text-body);
+    }
+    .quote-block .quote-author {
+      font-weight: 700;
+      color: var(--primary-title);
+      font-size: 10.5px;
+      margin-bottom: 2px;
+      display: block;
+    }
+    .toolbar-btn.active-tool {
+      background-color: #2463eb !important;
+      color: #ffffff !important;
+      border-color: #2463eb !important;
+    }
+    .topic-body-render img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      margin-top: 8px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out; }
+  </style>
 </head>
 <body data-page="forums">
 
   <div id="appShell" class="app-shell">
-    <main class="app-main no-scrollbar px-3 pt-3 pb-6 space-y-3">
+    <main id="mainScroll" class="app-main no-scrollbar px-3 pt-3 pb-6 flex flex-col gap-3">
 
-      <!-- Breadcrumb -->
-      <div class="flex items-center justify-between">
-        <a href="./forums.html" class="inline-flex items-center gap-1.5 text-[12.5px] font-bold no-underline" style="color: var(--primary-title)">
-          <i class="fa-solid fa-arrow-right"></i>
-          <span>العودة للمنتديات</span>
-        </a>
-        <div id="ownerActions" class="hidden flex items-center gap-1.5">
-          <a id="editTopicLink" href="#" class="leqaa-icon-btn !w-8 !h-8" title="تعديل"><i class="fa-solid fa-pen text-[12px]"></i></a>
-          <button id="deleteTopicBtn" type="button" class="leqaa-icon-btn !w-8 !h-8 !text-red-500" title="حذف"><i class="fa-solid fa-trash text-[12px]"></i></button>
+      <!-- 1. TOP BREADCRUMB CARD -->
+      <section class="leqaa-card !rounded-[16px] p-2">
+        <div class="blue-grad rounded-[11px] py-2 px-3 flex items-center gap-1.5 text-white text-[12px] font-bold shadow-[0_3px_10px_rgba(36,99,235,0.2)] overflow-hidden">
+          <i class="fa-solid fa-house text-[12px] shrink-0"></i>
+          <span class="opacity-80 shrink-0">»</span>
+          <a href="./forums.html" class="hover:underline text-white no-underline shrink-0">المنتديات</a>
+          <span class="opacity-80 shrink-0">»</span>
+          <span id="breadcrumbTitle" class="truncate">عرض الموضوع</span>
         </div>
+      </section>
+
+      <!-- Loading / Error Box -->
+      <div id="loadingBox" class="leqaa-card p-8 text-center text-[13px]" style="color: var(--text-muted)">
+        جاري تحميل الموضوع...
       </div>
 
-      <div id="loadingBox" class="leqaa-card p-8 text-center text-[13px]" style="color: var(--text-muted)">جاري تحميل الموضوع...</div>
+      <!-- Topic Wrapper -->
+      <div id="topicWrapper" class="hidden flex-col gap-3">
 
-      <!-- Topic Content -->
-      <div id="topicWrap" class="hidden space-y-3">
-        <article class="leqaa-card p-3.5 space-y-3">
-          <div class="rounded-xl py-2 px-3 text-center text-white font-extrabold text-[14.5px]"
-               style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);" id="tvTitle"></div>
-
-          <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-soft)">
-            <a id="tvAuthorLink" href="#" class="flex items-center gap-2.5 min-w-0 no-underline">
-              <img id="tvAuthorAvatar" src="./logo.png" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
-              <div class="min-w-0">
-                <div id="tvAuthorName" class="text-[13px] font-extrabold truncate" style="color: var(--text-main)"></div>
-                <div id="tvMeta" class="text-[10.5px] font-semibold" style="color: var(--text-muted)"></div>
-              </div>
-            </a>
+        <!-- 2. MAIN TOPIC CARD -->
+        <article class="leqaa-card !rounded-[18px] p-3 flex flex-col gap-2.5 animate-fade-up">
+          <!-- Slim Centered Blue Title Bar -->
+          <div class="blue-grad rounded-[11px] py-2 px-3 text-center shadow-[0_3px_10px_rgba(36,99,235,0.18)]">
+            <h1 id="topicTitleText" class="text-white text-[14px] font-bold leading-snug"></h1>
           </div>
 
-          <div id="tvBody" class="text-[13.5px] leading-relaxed whitespace-pre-line" style="color: var(--text-body)"></div>
-          <img id="tvImage" src="" class="hidden w-full rounded-xl max-h-[280px] object-cover cursor-pointer" onclick="window.open(this.src,'_blank')" />
+          <!-- Author Info Inner Box (with 3px right blue accent border) -->
+          <div class="rounded-[13px] p-2.5 border border-r-[3px] border-r-[#2463eb] flex items-center justify-between gap-2"
+               style="background: var(--surface-soft); border-color: var(--border)">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <a id="tvAuthorLink" href="#" class="relative w-[44px] h-[44px] shrink-0 block">
+                <img id="tvAuthorAvatar" src="./logo.png" class="w-[44px] h-[44px] rounded-[11px] object-cover border border-slate-200 bg-slate-100" />
+                <span id="tvAuthorLevel" class="absolute -top-[6px] -right-[4px] bg-[#2463eb] text-white text-[8.5px] font-extrabold px-1.5 py-[1px] rounded-full ring-[1.5px] ring-white leading-none">
+                  Lv.1
+                </span>
+              </a>
 
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t" style="border-color: var(--border-soft)">
-            <button id="likeTopicBtn" type="button"
-              class="py-2 rounded-xl border text-[12px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-              style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              <i class="fa-solid fa-heart"></i>
-              <span id="likeTopicText">إعجاب (0)</span>
-            </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                  <span id="tvAuthorName" class="text-[12.5px] font-extrabold leading-none"></span>
+                  <span id="tvAuthorBadge" class="text-[10px] font-bold px-2 py-[2px] rounded-full border leading-none"
+                        style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                    عضو
+                  </span>
+                </div>
+
+                <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10.5px] font-medium" style="color: var(--text-muted)">
+                  <span class="inline-flex items-center gap-1">
+                    <i class="fa-regular fa-clock text-[10px]"></i>
+                    <span id="tvDate">—</span>
+                  </span>
+                  <span class="opacity-60">•</span>
+                  <span class="inline-flex items-center gap-1">
+                    <i class="fa-regular fa-eye text-[10px]"></i>
+                    <span><span id="viewsCount">1</span> مشاهدة</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edit & Delete Circular Action Buttons (Owner / Admin Only) -->
+            <div id="ownerActions" class="hidden flex items-center gap-1.5 shrink-0">
+              <a id="editTopicBtn" href="#" title="تعديل الموضوع"
+                class="w-[28px] h-[28px] rounded-full bg-blue-50 hover:bg-blue-100 text-[#2463eb] border border-blue-200 flex items-center justify-center active:scale-90 transition no-underline">
+                <i class="fa-solid fa-pen text-[11px]"></i>
+              </a>
+              <button id="deleteTopicBtn" type="button" title="حذف الموضوع"
+                class="w-[28px] h-[28px] rounded-full bg-red-50 hover:bg-red-100 text-[#ef4444] border border-red-200 flex items-center justify-center active:scale-90 transition cursor-pointer">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Topic Body Container -->
+          <div id="topicBodyText" class="topic-body-render rounded-[13px] py-3.5 px-3.5 border text-[13px] leading-[1.7] font-medium break-words"
+               style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-body)"></div>
+
+          <img id="tvMainImage" src="" class="hidden w-full max-h-[280px] object-cover rounded-[12px] border cursor-pointer" onclick="openLightbox(this.src)" />
+
+          <!-- 3 Action Buttons Row (Share, Quote, Like) -->
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
             <button id="shareTopicBtn" type="button"
-              class="py-2 rounded-xl border text-[12px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              class="h-[34px] rounded-[10px] border text-[11.5px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer whitespace-nowrap"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-              <i class="fa-solid fa-share-nodes"></i>
-              <span>مشاركة الرابط</span>
+              <i class="fa-solid fa-share-nodes text-[12px]"></i>
+              <span>مشاركة</span>
+            </button>
+
+            <button id="quoteTopicBtn" type="button"
+              class="h-[34px] rounded-[10px] border text-[11.5px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer whitespace-nowrap"
+              style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+              <i class="fa-solid fa-quote-right text-[12px]"></i>
+              <span>اقتباس</span>
+            </button>
+
+            <button id="likeTopicBtn" type="button"
+              class="h-[34px] rounded-[10px] blue-grad text-white text-[11.5px] font-bold shadow-[0_3px_10px_rgba(36,99,235,0.22)] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer whitespace-nowrap">
+              <i id="likeTopicIcon" class="fa-regular fa-heart text-[12px]"></i>
+              <span id="likeTopicLabel">إعجاب (0)</span>
             </button>
           </div>
         </article>
 
-        <!-- Replies Section -->
-        <section class="leqaa-card p-3.5 space-y-3">
-          <h2 class="text-[13.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-            <i class="fa-solid fa-comments text-[#2463eb]"></i>
-            <span>الردود والتعليقات (<span id="repliesCount">0</span>)</span>
-          </h2>
+        <!-- 3. ADD REPLY CARD ("إضافة رد أو مشاركة") -->
+        <section id="replyComposerCard" class="leqaa-card !rounded-[18px] p-3 flex flex-col gap-2.5">
+          <div class="blue-grad rounded-[11px] py-2 px-3 flex items-center gap-1.5 text-white shadow-[0_3px_10px_rgba(36,99,235,0.18)]">
+            <i class="fa-solid fa-reply text-[12px]"></i>
+            <h2 class="text-[13px] font-bold leading-none">إضافة رد أو مشاركة</h2>
+          </div>
 
-          <div id="repliesList" class="space-y-2"></div>
+          <div id="lockedNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-[12px] font-bold text-center">
+            <i class="fa-solid fa-lock ml-1"></i> تم إغلاق الردود على هذا الموضوع من قِبل الإدارة.
+          </div>
 
-          <form id="replyForm" class="pt-2 border-t space-y-2" style="border-color: var(--border-soft)">
-            <textarea id="replyInput" rows="2" required placeholder="اكتب ردك على الموضوع..."
-              class="w-full rounded-xl p-2.5 text-[12.5px] border outline-none resize-none"></textarea>
-            <button type="submit" class="w-full py-2 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold cursor-pointer">
-              نشر الرد
+          <div id="replyFormBox" class="flex flex-col gap-2.5">
+            <!-- 7-Tool Rich Text Formatting Toolbar -->
+            <div class="rounded-[11px] p-1.5 border flex flex-col gap-1.5" style="background: var(--surface-soft); border-color: var(--border)">
+              <div class="grid grid-cols-7 gap-1">
+                <button type="button" id="toolBold" title="خط عريض" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] font-bold text-[13px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">B</button>
+                <button type="button" id="toolItalic" title="خط مائل" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] font-serif italic font-bold text-[14px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">I</button>
+                <button type="button" id="toolUnderline" title="تسطير" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] font-bold underline text-[13px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">U</button>
+                <button type="button" id="toolAlign" title="محاذاة النص" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-align-right text-[12px]"></i></button>
+                <button type="button" id="toolColor" title="لون النص" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-palette text-[12px]"></i></button>
+                <button type="button" id="toolEmoji" title="إضافة سمايل" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-regular fa-face-smile text-[13px]"></i></button>
+                <button type="button" id="toolImage" title="إرفاق صورة" class="toolbar-btn h-[32px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-camera text-[12px]"></i></button>
+                <input id="replyImageInput" type="file" accept="image/*" class="hidden" />
+              </div>
+
+              <div id="colorPaletteBar" class="hidden rounded-[9px] p-1.5 border flex items-center justify-between gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)">
+                <span class="text-[10.5px] font-bold px-1" style="color: var(--text-muted)">اللون:</span>
+                <div id="colorDotsList" class="flex items-center gap-1.5"></div>
+              </div>
+
+              <div id="emojiPickerBar" class="hidden rounded-[9px] p-1.5 border grid grid-cols-8 gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)"></div>
+            </div>
+
+            <!-- Contenteditable Reply Editor -->
+            <div id="replyEditor" contenteditable="true"
+                 data-placeholder="اكتب ردك أو مشاركتك هنا..."
+                 class="reply-editor w-full min-h-[96px] max-h-[180px] overflow-y-auto no-scrollbar border rounded-[12px] py-2.5 px-3 text-[12.5px] leading-[1.65] outline-none transition"
+                 style="background: var(--surface-soft); border-color: var(--border); color: var(--text-main)"></div>
+
+            <!-- Attached Image Thumbnail Preview -->
+            <div id="replyImagePreviewWrap" class="hidden rounded-[11px] p-2 border flex items-center justify-between gap-2 animate-fade-up"
+                 style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+              <div class="flex items-center gap-2 min-w-0">
+                <img id="replyImageThumb" src="" alt="معاينة" class="w-11 h-11 rounded-[8px] object-cover border border-white shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-[11.5px] font-bold truncate" style="color: var(--primary-title)">صورة مرفقة بالرد</div>
+                  <div id="replyImageName" class="text-[10.5px] truncate" style="color: var(--text-muted)">جاهزة للنشر</div>
+                </div>
+              </div>
+              <button id="removeReplyImageBtn" type="button" class="leqaa-icon-btn !w-6 !h-6 !rounded-full">&times;</button>
+            </div>
+
+            <button id="submitReplyBtn" type="button"
+              class="w-full h-[38px] rounded-[11px] blue-grad text-white text-[12.5px] font-bold shadow-[0_4px_12px_rgba(36,99,235,0.24)] flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane text-[12px]"></i>
+              <span>نشر الرد الآن</span>
             </button>
-          </form>
+          </div>
+        </section>
+
+        <!-- 4. REPLIES & COMMENTS SECTION -->
+        <section class="leqaa-card !rounded-[18px] p-3 flex flex-col gap-2.5">
+          <div class="blue-grad rounded-[11px] py-2 px-3 flex items-center gap-1.5 text-white shadow-[0_3px_10px_rgba(36,99,235,0.18)]">
+            <i class="fa-solid fa-comments text-[12px]"></i>
+            <h2 class="text-[13px] font-bold leading-none">الردود والتعليقات (<span id="repliesCount">0</span>)</h2>
+          </div>
+
+          <div id="emptyRepliesBox" class="border rounded-[12px] py-5 px-3 text-center text-[12.5px] font-medium"
+               style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-muted)">
+            لا يوجد رد حتى الآن، كن أول من يشارك!
+          </div>
+
+          <div id="repliesList" class="hidden flex-col gap-2.5"></div>
         </section>
       </div>
     </main>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div id="deleteModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-5 z-50">
+      <div class="w-full max-w-[300px] rounded-[16px] p-4 shadow-2xl text-center animate-fade-up" style="background: var(--surface)">
+        <div class="w-10 h-10 rounded-full bg-red-50 text-[#ef4444] border border-red-100 flex items-center justify-center mx-auto mb-2.5">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <h3 id="deleteModalTitle" class="text-[13.5px] font-bold mb-1" style="color: var(--text-main)">تأكيد الحذف</h3>
+        <p id="deleteModalDesc" class="text-[11.5px] leading-relaxed mb-3.5" style="color: var(--text-muted)">هل أنت متأكد من الحذف نهائياً؟</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmDeleteBtn" type="button" class="bg-[#ef4444] text-white text-[11.5px] font-bold py-2 rounded-[10px] cursor-pointer">نعم، احذف</button>
+          <button id="cancelDeleteBtn" type="button" class="bg-slate-100 text-slate-700 text-[11.5px] font-bold py-2 rounded-[10px] cursor-pointer">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULLSCREEN IMAGE LIGHTBOX -->
+    <div id="lightboxModal" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex-col items-center justify-center p-4 z-50">
+      <button id="closeLightboxBtn" type="button" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-xl font-bold cursor-pointer">&times;</button>
+      <img id="lightboxImg" src="" alt="عرض الصورة" class="max-w-full max-h-[80%] rounded-[16px] object-contain shadow-2xl animate-fade-up" />
+    </div>
   </div>
 
   <script type="module" src="./firebase-config.js"></script>
@@ -95,101 +275,324 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const topicId = params.get('id');
+
+    const COLOR_DOTS = ['#111827', '#2463eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
+    const EMOJIS = ['😊', '😂', '❤️', '🔥', '👍', '🎉', '🌹', '✨', '🙏', '😍', '🤝', '💡', '👏', '⭐', '🏆', '💬'];
+
     let currentUser = null;
     let currentProfile = null;
     let topicData = null;
+    let repliesArr = [];
+    let alignIndex = 0;
+    let pendingReplyFile = null;
+    let deleteTarget = null;
+
+    const replyEditor = document.getElementById('replyEditor');
+    const colorPaletteBar = document.getElementById('colorPaletteBar');
+    const emojiPickerBar = document.getElementById('emojiPickerBar');
+    const replyImageInput = document.getElementById('replyImageInput');
+    const replyImagePreviewWrap = document.getElementById('replyImagePreviewWrap');
+    const deleteModal = document.getElementById('deleteModal');
+    const lightboxModal = document.getElementById('lightboxModal');
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    function updateOwnerControls() {
-      const box = document.getElementById('ownerActions');
-      if (!topicData || !currentUser) return box.classList.add('hidden');
-      const canManage = topicData.authorUid === currentUser.uid || (currentProfile && currentProfile.role === 'admin');
-      box.classList.toggle('hidden', !canManage);
-      document.getElementById('editTopicLink').href = `./topic_edit.html?id=${encodeURIComponent(topicId)}`;
+    function timeAgo(ts) {
+      if (!ts) return 'الآن';
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return 'الآن';
+      if (diff < 3600) return `منذ ${Math.floor(diff / 60)} د`;
+      if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} س`;
+      return new Date(ts).toLocaleDateString('ar-IQ', { month: 'short', day: 'numeric' });
+    }
+
+    function isAdmin() {
+      return currentProfile && (currentProfile.role === 'admin' || currentUser?.uid === window.LaqaaFB?.ADMIN_UID);
+    }
+
+    window.openLightbox = (src) => {
+      document.getElementById('lightboxImg').src = src;
+      lightboxModal.classList.remove('hidden'); lightboxModal.classList.add('flex');
+    };
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => { lightboxModal.classList.add('hidden'); lightboxModal.classList.remove('flex'); });
+    lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) { lightboxModal.classList.add('hidden'); lightboxModal.classList.remove('flex'); } });
+
+    function insertQuoteIntoEditor(authorName, quoteText) {
+      const clean = escapeHtml(String(quoteText || '').trim().slice(0, 180));
+      const quoteHtml = `<div class="quote-block" contenteditable="false"><span class="quote-author">اقتباس من ${escapeHtml(authorName)}:</span><div>${clean}</div></div><div><br></div>`;
+      replyEditor.innerHTML = quoteHtml + replyEditor.innerHTML;
+      document.getElementById('replyComposerCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => replyEditor.focus(), 250);
     }
 
     function renderTopic() {
       if (!topicData) return;
       document.getElementById('loadingBox').classList.add('hidden');
-      document.getElementById('topicWrap').classList.remove('hidden');
+      const wrap = document.getElementById('topicWrapper');
+      wrap.classList.remove('hidden'); wrap.classList.add('flex');
 
-      document.getElementById('tvTitle').textContent = topicData.title || '';
-      document.getElementById('tvAuthorName').textContent = topicData.authorName || 'عضو';
+      document.getElementById('breadcrumbTitle').textContent = topicData.title || 'عرض الموضوع';
+      document.getElementById('topicTitleText').textContent = topicData.title || '';
+
+      const isAuthorAdmin = topicData.authorRole === 'admin';
+      const nameEl = document.getElementById('tvAuthorName');
+      nameEl.textContent = topicData.authorName || 'عضو';
+      nameEl.className = `text-[12.5px] font-extrabold leading-none ${isAuthorAdmin ? 'text-red-600' : ''}`;
+      if (!isAuthorAdmin) nameEl.style.color = 'var(--text-main)';
+
       document.getElementById('tvAuthorAvatar').src = topicData.authorAvatar || './logo.png';
       document.getElementById('tvAuthorLink').href = `./profile.html?uid=${encodeURIComponent(topicData.authorUid || '')}`;
-      document.getElementById('tvMeta').textContent = `${topicData.views || 1} مشاهدة`;
-      document.getElementById('tvBody').textContent = topicData.body || '';
+      document.getElementById('tvAuthorLevel').textContent = `Lv.${topicData.authorLevel || 1}`;
+      document.getElementById('tvAuthorBadge').textContent = topicData.authorBadge || (isAuthorAdmin ? 'مدير' : 'عضو');
+      document.getElementById('tvDate').textContent = timeAgo(topicData.createdAt);
+      document.getElementById('viewsCount').textContent = topicData.views || 1;
 
-      const imgEl = document.getElementById('tvImage');
-      if (topicData.image) {
-        imgEl.src = topicData.image;
-        imgEl.classList.remove('hidden');
-      } else {
-        imgEl.classList.add('hidden');
-      }
+      const bodyEl = document.getElementById('topicBodyText');
+      if (topicData.bodyHtml) bodyEl.innerHTML = topicData.bodyHtml;
+      else bodyEl.textContent = topicData.body || '';
 
+      const imgEl = document.getElementById('tvMainImage');
+      if (topicData.image) { imgEl.src = topicData.image; imgEl.classList.remove('hidden'); }
+      else imgEl.classList.add('hidden');
+
+      // Owner / Admin controls
+      const canManage = currentUser && (topicData.authorUid === currentUser.uid || isAdmin());
+      document.getElementById('ownerActions').classList.toggle('hidden', !canManage);
+      document.getElementById('editTopicBtn').href = `./topic_edit.html?id=${encodeURIComponent(topicId)}`;
+
+      // Locked topic state
+      const locked = Boolean(topicData.locked) && !isAdmin();
+      document.getElementById('lockedNotice').classList.toggle('hidden', !locked);
+      document.getElementById('replyFormBox').classList.toggle('hidden', locked);
+
+      // Like Button
       const likesObj = topicData.likes || {};
-      document.getElementById('likeTopicText').textContent = `إعجاب (${Object.keys(likesObj).length})`;
+      const likesCount = Object.keys(likesObj).length;
+      const liked = currentUser && likesObj[currentUser.uid];
+      document.getElementById('likeTopicLabel').textContent = `إعجاب (${likesCount})`;
+      document.getElementById('likeTopicIcon').className = liked ? 'fa-solid fa-heart text-[12px]' : 'fa-regular fa-heart text-[12px]';
 
-      const replies = topicData.replies ? Object.keys(topicData.replies).map((k) => ({ id: k, ...topicData.replies[k] })).sort((a, b) => a.createdAt - b.createdAt) : [];
-      document.getElementById('repliesCount').textContent = replies.length;
-
-      const rBox = document.getElementById('repliesList');
-      if (!replies.length) {
-        rBox.innerHTML = `<div class="text-center py-3 text-[12px]" style="color: var(--text-muted)">لا توجد ردود بعد، كن أول من يشارك!</div>`;
-      } else {
-        rBox.innerHTML = replies.map((r) => `
-          <div class="rounded-xl p-2.5 border" style="background: var(--surface-soft); border-color: var(--border-soft)">
-            <div class="flex items-center justify-between text-[11px] mb-1">
-              <strong style="color: var(--primary-title)">${escapeHtml(r.authorName || 'عضو')}</strong>
-              <span style="color: var(--text-muted)">${new Date(r.createdAt).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })}</span>
-            </div>
-            <p class="text-[12.5px] leading-relaxed" style="color: var(--text-body)">${escapeHtml(r.text)}</p>
-          </div>`).join('');
-      }
-
-      updateOwnerControls();
+      // Replies
+      repliesArr = topicData.replies
+        ? Object.keys(topicData.replies).map((k) => ({ id: k, ...topicData.replies[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+        : [];
+      renderReplies();
     }
 
+    function renderReplies() {
+      document.getElementById('repliesCount').textContent = repliesArr.length;
+      const emptyBox = document.getElementById('emptyRepliesBox');
+      const listEl = document.getElementById('repliesList');
+
+      if (!repliesArr.length) {
+        emptyBox.classList.remove('hidden');
+        listEl.classList.add('hidden'); listEl.classList.remove('flex');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      listEl.classList.remove('hidden'); listEl.classList.add('flex');
+
+      const adm = isAdmin();
+      listEl.innerHTML = repliesArr.map((r) => {
+        const likesObj = r.likes || {};
+        const likesCount = Object.keys(likesObj).length;
+        const isLiked = currentUser && likesObj[currentUser.uid];
+        const canDel = currentUser && (r.authorUid === currentUser.uid || adm);
+        const contentHtml = r.html ? r.html : escapeHtml(r.text || '');
+
+        return `
+          <div class="border rounded-[13px] p-2.5 flex flex-col gap-2 animate-fade-up" style="background: var(--surface-soft); border-color: var(--border)">
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b" style="border-color: var(--border-soft)">
+              <a href="./profile.html?uid=${encodeURIComponent(r.authorUid || '')}" class="flex items-center gap-2 min-w-0 no-underline">
+                <div class="relative w-[34px] h-[34px] shrink-0">
+                  <img src="${r.authorAvatar || './logo.png'}" class="w-[34px] h-[34px] rounded-[9px] object-cover border border-slate-200" />
+                  <span class="absolute -top-[5px] -right-[4px] bg-[#2463eb] text-white text-[8px] font-bold px-1 py-[0.5px] rounded-full ring-1 ring-white leading-none">
+                    Lv.${r.authorLevel || 1}
+                  </span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[12px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(r.authorName || 'عضو')}</span>
+                    <span class="text-[9.5px] font-bold px-1.5 py-[1px] rounded-full border leading-none shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                      ${escapeHtml(r.authorBadge || 'عضو')}
+                    </span>
+                  </div>
+                  <span class="text-[10px] font-medium block mt-0.5" style="color: var(--text-muted)">${timeAgo(r.createdAt)}</span>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="quoteReply('${r.id}')" title="اقتباس الرد"
+                  class="w-[26px] h-[26px] rounded-full border flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border); color: var(--text-muted)">
+                  <i class="fa-solid fa-quote-right text-[10px]"></i>
+                </button>
+                ${canDel ? `
+                  <button type="button" onclick="openDeleteModal({type:'reply', id:'${r.id}'})" title="حذف الرد"
+                    class="w-[26px] h-[26px] rounded-full bg-red-50 text-red-500 border border-red-200 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                  </button>` : ''}
+              </div>
+            </div>
+
+            <div class="text-[12.5px] leading-[1.65] break-words" style="color: var(--text-body)">
+              ${contentHtml}
+              ${r.image ? `<img src="${r.image}" onclick="openLightbox('${r.image}')" class="w-full max-h-[190px] object-cover rounded-[10px] border cursor-pointer mt-1.5" />` : ''}
+            </div>
+
+            <div class="flex items-center justify-end pt-1">
+              <button type="button" onclick="toggleReplyLike('${r.id}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${isLiked ? 'bg-blue-50 border-blue-200 text-[#2463eb]' : ''}"
+                style="${isLiked ? '' : 'background: var(--surface); border-color: var(--border); color: var(--text-muted)'}">
+                <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-[10.5px]"></i>
+                <span>إعجاب (${likesCount})</span>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Topic Actions
+    document.getElementById('shareTopicBtn').addEventListener('click', () => Laqaa.copyText(window.location.href, 'تم نسخ رابط الموضوع'));
+    document.getElementById('quoteTopicBtn').addEventListener('click', () => {
+      if (!topicData) return;
+      insertQuoteIntoEditor(topicData.authorName || 'الكاتب', document.getElementById('topicBodyText').innerText);
+      Laqaa.toast('تم اقتباس نص الموضوع');
+    });
     document.getElementById('likeTopicBtn').addEventListener('click', async () => {
-      if (!currentUser || !topicId) return Laqaa.toast('سجّل الدخول أولاً');
+      if (!currentUser || !topicId) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
       const { db, ref, set, remove } = window.LaqaaFB;
       const isLiked = topicData?.likes && topicData.likes[currentUser.uid];
       const r = ref(db, `forums/${topicId}/likes/${currentUser.uid}`);
       if (isLiked) await remove(r);
       else await set(r, true);
     });
+    document.getElementById('deleteTopicBtn').addEventListener('click', () => openDeleteModal({ type: 'topic' }));
 
-    document.getElementById('shareTopicBtn').addEventListener('click', () => {
-      Laqaa.copyText(window.location.href, 'تم نسخ رابط الموضوع');
+    // Reply Actions
+    window.quoteReply = (id) => {
+      const r = repliesArr.find((x) => x.id === id);
+      if (r) { insertQuoteIntoEditor(r.authorName || 'عضو', r.text || 'صورة مرفقة'); Laqaa.toast('تم اقتباس الرد'); }
+    };
+    window.toggleReplyLike = async (id) => {
+      if (!currentUser || !topicId) return Laqaa.toast('سجّل الدخول أولاً');
+      const { db, ref, set, remove } = window.LaqaaFB;
+      const r = repliesArr.find((x) => x.id === id);
+      const liked = r && r.likes && r.likes[currentUser.uid];
+      const refPath = ref(db, `forums/${topicId}/replies/${id}/likes/${currentUser.uid}`);
+      if (liked) await remove(refPath);
+      else await set(refPath, true);
+    };
+
+    // 7-Tool Reply Toolbar
+    document.getElementById('colorDotsList').innerHTML = COLOR_DOTS.map((c) => `<button type="button" data-color="${c}" style="background-color:${c}" class="w-[19px] h-[19px] rounded-full border-2 border-white shadow-xs cursor-pointer"></button>`).join('');
+    emojiPickerBar.innerHTML = EMOJIS.map((em) => `<button type="button" data-emoji="${em}" class="h-[27px] rounded-[7px] hover:bg-blue-50 text-[15px] flex items-center justify-center cursor-pointer">${em}</button>`).join('');
+
+    function execReplyCmd(cmd, val = null) { replyEditor.focus(); document.execCommand(cmd, false, val); }
+    document.getElementById('toolBold').addEventListener('click', () => execReplyCmd('bold'));
+    document.getElementById('toolItalic').addEventListener('click', () => execReplyCmd('italic'));
+    document.getElementById('toolUnderline').addEventListener('click', () => execReplyCmd('underline'));
+    document.getElementById('toolAlign').addEventListener('click', () => {
+      alignIndex = (alignIndex + 1) % 3;
+      execReplyCmd(['justifyRight', 'justifyCenter', 'justifyLeft'][alignIndex]);
+    });
+    document.getElementById('toolColor').addEventListener('click', () => { emojiPickerBar.classList.add('hidden'); colorPaletteBar.classList.toggle('hidden'); });
+    document.getElementById('colorDotsList').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-color]');
+      if (b) { execReplyCmd('foreColor', b.dataset.color); colorPaletteBar.classList.add('hidden'); }
+    });
+    document.getElementById('toolEmoji').addEventListener('click', () => { colorPaletteBar.classList.add('hidden'); emojiPickerBar.classList.toggle('hidden'); });
+    emojiPickerBar.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-emoji]');
+      if (b) execReplyCmd('insertText', b.dataset.emoji);
+    });
+    document.getElementById('toolImage').addEventListener('click', () => replyImageInput.click());
+    replyImageInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f || !f.type.startsWith('image/')) return;
+      pendingReplyFile = f;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        document.getElementById('replyImageThumb').src = ev.target.result;
+        document.getElementById('replyImageName').textContent = f.name;
+        replyImagePreviewWrap.classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('removeReplyImageBtn').addEventListener('click', () => {
+      pendingReplyFile = null; replyImageInput.value = ''; replyImagePreviewWrap.classList.add('hidden');
     });
 
-    document.getElementById('deleteTopicBtn').addEventListener('click', async () => {
-      if (!confirm('هل تريد حذف هذا الموضوع نهائياً؟')) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `forums/${topicId}`));
-      Laqaa.toast('تم حذف الموضوع');
-      setTimeout(() => { window.location.href = './forums.html'; }, 600);
-    });
-
-    document.getElementById('replyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    // Submit Reply
+    document.getElementById('submitReplyBtn').addEventListener('click', async () => {
       if (!currentUser) return Laqaa.toast('سجّل الدخول أولاً لإضافة رد');
-      const text = document.getElementById('replyInput').value.trim();
-      if (!text || !topicId) return;
-      const { db, ref, push } = window.LaqaaFB;
-      const u = Laqaa.getUser();
-      await push(ref(db, `forums/${topicId}/replies`), {
-        authorUid: currentUser.uid,
-        authorName: u.name || 'عضو',
-        text,
-        createdAt: Date.now()
-      });
-      document.getElementById('replyInput').value = '';
-      Laqaa.toast('تم نشر ردك بنجاح');
+      const plain = replyEditor.textContent.trim();
+      const html = replyEditor.innerHTML.trim();
+      if (!plain && !pendingReplyFile) return Laqaa.toast('اكتب ردك أو أرفق صورة أولاً');
+
+      const btn = document.getElementById('submitReplyBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
+
+      try {
+        let imgUrl = '';
+        if (pendingReplyFile) {
+          const up = await window.LaqaaFB.uploadToImgBB(pendingReplyFile);
+          imgUrl = up.url;
+        }
+        const { db, ref, push } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        await push(ref(db, `forums/${topicId}/replies`), {
+          authorUid: currentUser.uid,
+          authorName: u.name || 'عضو',
+          authorAvatar: u.avatar || './logo.png',
+          authorBadge: u.badge || 'عضو',
+          authorLevel: u.level || 1,
+          text: plain || 'صورة مرفقة',
+          html,
+          image: imgUrl,
+          createdAt: Date.now()
+        });
+        replyEditor.innerHTML = '';
+        pendingReplyFile = null;
+        replyImageInput.value = '';
+        replyImagePreviewWrap.classList.add('hidden');
+        colorPaletteBar.classList.add('hidden');
+        emojiPickerBar.classList.add('hidden');
+        Laqaa.toast('تم نشر ردك بنجاح');
+      } catch {
+        Laqaa.toast('حدث خطأ أثناء نشر الرد');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane text-[12px]"></i><span>نشر الرد الآن</span>';
+      }
+    });
+
+    // Delete Modal
+    window.openDeleteModal = (target) => {
+      deleteTarget = target;
+      document.getElementById('deleteModalTitle').textContent = target.type === 'topic' ? 'تأكيد حذف الموضوع' : 'تأكيد حذف الرد';
+      document.getElementById('deleteModalDesc').textContent = target.type === 'topic' ? 'هل أنت متأكد من حذف هذا الموضوع وجميع ردوده نهائياً؟' : 'هل أنت متأكد من حذف هذا الرد نهائياً؟';
+      deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
+    };
+    function closeDel() { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); deleteTarget = null; }
+    document.getElementById('cancelDeleteBtn').addEventListener('click', closeDel);
+    deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDel(); });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!deleteTarget || !topicId) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      if (deleteTarget.type === 'topic') {
+        await remove(ref(db, `forums/${topicId}`));
+        closeDel();
+        Laqaa.toast('تم حذف الموضوع');
+        setTimeout(() => { window.location.href = './forums.html'; }, 600);
+      } else {
+        await remove(ref(db, `forums/${topicId}/replies/${deleteTarget.id}`));
+        closeDel();
+        Laqaa.toast('تم حذف الرد بنجاح');
+      }
     });
 
     function initTopicView() {
@@ -199,17 +602,14 @@
       }
       if (!window.LaqaaFB) return;
       const { db, ref, onValue, update, get } = window.LaqaaFB;
-
-      // Increment view once
       get(ref(db, `forums/${topicId}/views`)).then((s) => {
         if (s.exists()) update(ref(db, `forums/${topicId}`), { views: (s.val() || 0) + 1 }).catch(() => {});
       });
-
       onValue(ref(db, `forums/${topicId}`), (snap) => {
         if (!snap.exists()) {
           document.getElementById('loadingBox').textContent = 'الموضوع غير موجود أو تم حذفه.';
-          document.getElementById('topicWrap').classList.add('hidden');
           document.getElementById('loadingBox').classList.remove('hidden');
+          document.getElementById('topicWrapper').classList.add('hidden');
           return;
         }
         topicData = snap.val();
@@ -220,7 +620,7 @@
     window.addEventListener('laqaa:auth', (e) => {
       currentUser = e.detail?.user || null;
       currentProfile = e.detail?.profile || null;
-      updateOwnerControls();
+      if (topicData) renderTopic();
     });
 
     if (window.LaqaaFB) initTopicView();
