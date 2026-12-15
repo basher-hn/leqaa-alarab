@@ -8,13 +8,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
-  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
 
@@ -24,7 +21,6 @@
       --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* Swipeable RTL Photo Carousel */
     .carousel-viewport {
       overflow: hidden;
       position: relative;
@@ -58,7 +54,6 @@
       background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 60%, #60a5fa 100%);
     }
 
-    /* Frosted Glass Like Button */
     .glass-like-btn {
       width: 34px;
       height: 34px;
@@ -117,7 +112,6 @@
       background: #2463eb;
     }
 
-    /* Full-Screen Lightbox */
     .lightbox-overlay {
       position: fixed;
       inset: 0;
@@ -210,7 +204,7 @@
         </div>
       </section>
 
-      <!-- B) Swipeable Photo Carousel ("لقطات مميزة من المعرض") -->
+      <!-- B) Swipeable Photo Carousel -->
       <section class="mt-2 mb-4">
         <div class="px-3.5 mb-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -424,7 +418,7 @@
     </div>
   </div>
 
-  <!-- TRUE FULL-SCREEN SWIPEABLE LIGHTBOX -->
+  <!-- FULL-SCREEN SWIPEABLE LIGHTBOX -->
   <div id="lightboxOverlay" class="lightbox-overlay" aria-hidden="true">
     <div class="px-5 pt-5 pb-3 flex items-center justify-between z-20">
       <button id="closeLightboxBtn" type="button" aria-label="إغلاق"
@@ -580,7 +574,10 @@
               <div class="pt-2.5 px-1 pb-0.5 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <h3 class="text-[13.5px] font-extrabold leading-snug truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة من المعرض')}</h3>
-                  <p class="text-[11px] font-medium mt-0.5 truncate" style="color: var(--text-muted)">بواسطة: ${escapeHtml(ph.uploaderName || 'عضو')}</p>
+                  <div class="text-[11px] font-medium mt-0.5 flex items-center gap-1 min-w-0" style="color: var(--text-muted)">
+                    <span class="shrink-0">بواسطة:</span>
+                    ${Laqaa.renderNameHtml(ph.uploaderUid, { name: ph.uploaderName }, { className: 'font-semibold' })}
+                  </div>
                 </div>
                 <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}"
                   class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 no-underline"
@@ -601,23 +598,22 @@
 
     async function togglePhotoLike(photoId, btnEl) {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
       const ph = allPhotos.find((x) => x.id === photoId);
       const isLiked = ph && ph.likes && ph.likes[currentAuthUser.uid];
       if (btnEl) { btnEl.classList.remove('heart-pop'); void btnEl.offsetWidth; btnEl.classList.add('heart-pop'); }
       const r = ref(db, `photos/${photoId}/likes/${currentAuthUser.uid}`);
-      if (isLiked) await remove(r);
-      else {
+      if (isLiked) {
+        await remove(r);
+      } else {
         await set(r, true);
         if (ph && ph.uploaderUid && ph.uploaderUid !== currentAuthUser.uid) {
           const me = Laqaa.getUser();
-          const { push } = window.LaqaaFB;
-          await push(ref(db, `notifications/${ph.uploaderUid}`), {
+          await awardLikeOnce(`photos/${photoId}`, ph.uploaderUid);
+          await sendNotification(ph.uploaderUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بصورتك في المعرض`,
-            link: `./photo_view.html?id=${encodeURIComponent(photoId)}`,
-            read: false,
-            createdAt: Date.now()
+            link: `./photo_view.html?id=${encodeURIComponent(photoId)}`
           });
         }
       }
@@ -681,9 +677,10 @@
       if (!allPhotos.length) return;
       lightboxIndex = (lightboxIndex + allPhotos.length) % allPhotos.length;
       const ph = allPhotos[lightboxIndex];
+      const u = Laqaa.getLiveUser(ph.uploaderUid, { name: ph.uploaderName });
       lightboxImg.src = ph.url;
       lightboxTitle.textContent = ph.title || 'صورة من المعرض';
-      lightboxSub.textContent = `بواسطة ${ph.uploaderName || 'عضو'} • ${ph.sizeText || ''}`;
+      lightboxSub.textContent = `بواسطة ${u.name} • ${ph.sizeText || ''}`;
       lightboxCounter.textContent = `${lightboxIndex + 1} / ${allPhotos.length}`;
       lightboxDetailsLink.href = `./photo_view.html?id=${encodeURIComponent(ph.id)}`;
       isLightboxZoomed = false;
@@ -762,10 +759,10 @@
           <article class="leqaa-card p-4 animate-fade-in">
             <div class="flex items-start justify-between gap-2 mb-3">
               <a href="./profile.html?uid=${encodeURIComponent(p.authorUid || '')}" class="flex items-center gap-2.5 min-w-0 no-underline">
-                <img src="${p.authorAvatar || './logo.png'}" alt="" class="w-[42px] h-[42px] rounded-full object-cover shrink-0 border border-slate-200" />
+                ${Laqaa.renderAvatarHtml(p.authorUid, { name: p.authorName, avatar: p.authorAvatar }, { sizeClass: 'w-[42px] h-[42px]' })}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[14px] font-extrabold leading-tight truncate" style="color: var(--text-main)">${escapeHtml(p.authorName || 'عضو')}</span>
+                    ${Laqaa.renderNameHtml(p.authorUid, { name: p.authorName }, { className: 'text-[14px] font-extrabold leading-tight', style: 'color: var(--text-main)' })}
                     ${editedTag}
                   </div>
                   <div class="text-[11px] mt-0.5 truncate" style="color: var(--text-muted)">${escapeHtml(p.category || 'عام')} · ${timeAgo(p.createdAt)}</div>
@@ -942,22 +939,21 @@
     // Likes & Comments
     window.togglePostLike = async (postId) => {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
       const p = allPosts.find((x) => x.id === postId);
       const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
       const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
-      if (isLiked) await remove(r);
-      else {
+      if (isLiked) {
+        await remove(r);
+      } else {
         await set(r, true);
         if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
           const me = Laqaa.getUser();
-          const { push } = window.LaqaaFB;
-          await push(ref(db, `notifications/${p.authorUid}`), {
+          await awardLikeOnce(`posts/${postId}`, p.authorUid);
+          await sendNotification(p.authorUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بمنشورك في المجتمع`,
-            link: './index.html',
-            read: false,
-            createdAt: Date.now()
+            link: './index.html'
           });
         }
       }
@@ -979,12 +975,15 @@
         return;
       }
       box.innerHTML = comments.map((c) => `
-        <div class="rounded-xl p-2.5 border" style="background: var(--surface-soft); border-color: var(--border-soft)">
-          <div class="flex items-center justify-between text-[11px] mb-0.5">
-            <strong style="color: var(--text-main)">${escapeHtml(c.authorName)}</strong>
-            <span style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
+        <div class="rounded-xl p-2.5 border flex items-start gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
+          ${Laqaa.renderAvatarHtml(c.authorUid, { name: c.authorName, avatar: c.authorAvatar }, { sizeClass: 'w-7 h-7', lvlSize: 'xs' })}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between text-[11px] mb-0.5 gap-1">
+              ${Laqaa.renderNameHtml(c.authorUid, { name: c.authorName }, { href: `./profile.html?uid=${encodeURIComponent(c.authorUid || '')}`, className: 'font-extrabold', style: 'color: var(--text-main)' })}
+              <span class="shrink-0" style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
+            </div>
+            <p class="text-[12.5px] break-words" style="color: var(--text-body)">${escapeHtml(c.text)}</p>
           </div>
-          <p class="text-[12.5px]" style="color: var(--text-body)">${escapeHtml(c.text)}</p>
         </div>`).join('');
     }
 
@@ -993,26 +992,26 @@
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للتعليق');
       const text = document.getElementById('commentInput').value.trim();
       if (!text || !activeCommentPostId) return;
-      const { db, ref, push } = window.LaqaaFB;
+      const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
       const u = Laqaa.getUser();
       await push(ref(db, `posts/${activeCommentPostId}/comments`), {
         authorUid: currentAuthUser.uid,
         authorName: u.name || 'عضو',
+        authorAvatar: u.avatar || './logo.png',
         text,
         createdAt: Date.now()
       });
+      const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
       const targetPost = allPosts.find((x) => x.id === activeCommentPostId);
       if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
-        await push(ref(db, `notifications/${targetPost.authorUid}`), {
+        await sendNotification(targetPost.authorUid, {
           type: 'comment',
           text: `علّق ${u.name || 'عضو'} على منشورك في المجتمع`,
-          link: './index.html',
-          read: false,
-          createdAt: Date.now()
+          link: './index.html'
         });
       }
       document.getElementById('commentInput').value = '';
-      Laqaa.toast('تم نشر تعليقك بنجاح');
+      Laqaa.toast(ptRes?.delta ? `تم نشر تعليقك (+${ptRes.delta} نقطة)` : 'تم نشر تعليقك بنجاح');
     });
 
     // Create New Post
@@ -1091,7 +1090,7 @@
         }
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
 
-        const { db, ref, push } = window.LaqaaFB;
+        const { db, ref, push, awardPoints } = window.LaqaaFB;
         const u = Laqaa.getUser();
         await push(ref(db, 'posts'), {
           authorUid: currentAuthUser.uid,
@@ -1104,11 +1103,12 @@
           edited: false,
           createdAt: Date.now()
         });
+        const ptRes = await awardPoints(currentAuthUser.uid, 'post');
         document.getElementById('newPostForm').reset();
         pendingPostFiles = [];
         renderNewPostPreviews();
         closeSheet('newPostModal');
-        Laqaa.toast('تم نشر منشورك في لقاء العرب!');
+        Laqaa.toast(ptRes?.delta ? `تم نشر منشورك (+${ptRes.delta} نقطة)!` : 'تم نشر منشورك في لقاء العرب!');
       } catch {
         Laqaa.toast('حدث خطأ أثناء رفع الصور أو النشر');
       } finally {
@@ -1117,7 +1117,6 @@
       }
     });
 
-    // Tabs & Promo
     document.getElementById('tabsBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.tab-btn');
       if (!btn) return;
@@ -1136,8 +1135,10 @@
     });
 
     // Realtime Firebase Listeners
+    let realtimeStarted = false;
     function initRealtime() {
-      if (!window.LaqaaFB) return;
+      if (realtimeStarted || !window.LaqaaFB) return;
+      realtimeStarted = true;
       const { db, ref, onValue } = window.LaqaaFB;
 
       onValue(ref(db, 'photos'), (snap) => {
@@ -1160,15 +1161,26 @@
       });
     }
 
-    window.addEventListener('laqaa:auth', (e) => {
-      currentAuthUser = e.detail?.user || null;
-      currentProfile = e.detail?.profile || null;
+    function applyAuth(user, profile) {
+      currentAuthUser = user || null;
+      currentProfile = profile || null;
       renderCarousel();
       renderPosts();
+    }
+
+    window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
+    window.addEventListener('laqaa:users-updated', () => {
+      renderCarousel();
+      renderPosts();
+      if (activeCommentPostId) renderCommentsModal();
     });
 
-    if (window.LaqaaFB) initRealtime();
-    else window.addEventListener('laqaa:fb-ready', initRealtime);
+    if (window.LaqaaFB) {
+      if (window.LaqaaFB.authReady) applyAuth(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+      initRealtime();
+    } else {
+      window.addEventListener('laqaa:fb-ready', initRealtime);
+    }
   </script>
 </body>
 </html>
