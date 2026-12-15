@@ -1,10 +1,12 @@
 /* =========================================================
    لقاء العرب - الهيكل الموحد والقائمة الجانبية (layout.js)
-   مطابق للترتيب الأصلي 100% مع فصل الإشعارات عن الرسائل الخاصة
+   المستوى داخل الصورة + التوثيق بكل الصفحات + فصل الإشعارات + حظر المحظورين
    ========================================================= */
 (function () {
   const savedTheme = localStorage.getItem('leqaa_theme') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
+
+  const ADMIN_UID_FALLBACK = 'otdlWaB35AS5cNtnAo2VuUebadz2';
 
   const GUEST_USER = {
     uid: null,
@@ -12,13 +14,23 @@
     level: 1,
     points: 0,
     role: 'guest',
+    verified: false,
     avatar: './logo.png'
   };
 
   let deferredPrompt = null;
   let activeUnsubs = [];
-  let onlineUnsub = null;
+  let usersUnsub = null;
+  let onlineRecheckTimer = null;
   let attachedUid = null;
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function getBlockedSet() {
     try {
@@ -31,6 +43,7 @@
   const Laqaa = {
     _counts: { messages: 0, friends: 0, notifications: 0 },
     _onlineCount: 0,
+    usersMap: {},
 
     getTheme() {
       return document.documentElement.getAttribute('data-theme') || 'light';
@@ -60,6 +73,100 @@
       if (drawerIcon) drawerIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 w-4 text-center text-[13.5px]' : 'fa-solid fa-moon text-indigo-500 w-4 text-center text-[13.5px]';
     },
 
+    // حساب الرتبة والمستوى والأشياف والبرتقال بدقة (موحّد لكل الصفحات)
+    calcRank(rawPoints, userObj = {}) {
+      if (window.LaqaaFB?.calcRank) {
+        return window.LaqaaFB.calcRank(rawPoints, userObj);
+      }
+      const pts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Math.floor(Number(rawPoints))) : 0;
+      const level = Math.min(100, Math.floor(pts / 100) + 1);
+      const pointsIntoLevel = level >= 100 ? 100 : (pts % 100);
+      const pointsToNext = level >= 100 ? 0 : (100 - pointsIntoLevel);
+      const vOranges = Math.floor(level / 36);
+      const wholeOranges = Math.floor((level % 36) / 6);
+      const slices = level % 6;
+      const isAdmin = Boolean(userObj?.role === 'admin' || userObj?.uid === ADMIN_UID_FALLBACK);
+      const isVip = Boolean(isAdmin || userObj?.isVip === true || vOranges >= 1);
+      const isVerified = Boolean(
+        userObj?.verified === true ||
+        (userObj?.verified !== false && (userObj?.badge === 'عضو موثق' || isAdmin))
+      );
+      const parts = [];
+      if (vOranges > 0) parts.push(`${vOranges} برتقالة V`);
+      if (wholeOranges > 0) parts.push(`${wholeOranges} برتقالة`);
+      if (slices > 0) parts.push(`${slices} شيف`);
+      return {
+        pts, level, pointsIntoLevel, pointsToNext,
+        vOranges, wholeOranges, slices,
+        isAdmin, isVip, isVerified,
+        tierText: parts.join(' + ') || '1 شيف'
+      };
+    },
+
+    // جلب بيانات العضو الحية (مستواه، توثيقه، صورته، اسمه) لحظياً من القاعدة
+    getLiveUser(uid, fallback = {}) {
+      const live = uid && this.usersMap[uid] ? { uid, ...this.usersMap[uid] } : null;
+      const merged = live
+        ? { ...fallback, ...live, uid }
+        : { uid: uid || fallback.uid || '', ...fallback };
+      const rank = this.calcRank(
+        merged.points !== undefined ? merged.points : ((Number(merged.level) || 1) - 1) * 100,
+        merged
+      );
+      return {
+        ...merged,
+        name: merged.name || 'عضو',
+        avatar: merged.avatar || './logo.png',
+        level: rank.level,
+        points: rank.pts,
+        rank,
+        isOnline: window.LaqaaFB?.isUserOnline ? window.LaqaaFB.isUserOnline(merged) : false
+      };
+    },
+
+    // رسم صورة العضو مع رقم المستوى صغير جداً وواضح داخل الصورة + نقطة الاتصال الاختيارية
+    renderAvatarHtml(uid, fallback = {}, opts = {}) {
+      const u = this.getLiveUser(uid, fallback);
+      const sizeClass = opts.sizeClass || 'w-11 h-11';
+      const radiusClass = opts.radiusClass || 'rounded-full';
+      const imgClass = opts.imgClass || 'border border-slate-200 bg-slate-100';
+      const lvlSize = opts.lvlSize || ''; // '', 'xs', 'lg'
+      const showLevel = opts.showLevel !== false;
+      const showOnline = opts.showOnline === true;
+      const dotStatus = opts.isBlocked ? 'blocked' : (u.isOnline ? 'online' : 'offline');
+
+      const lvlHtml = showLevel
+        ? `<span class="leqaa-av-lvl ${u.rank.isVip ? 'vip' : ''} ${lvlSize}" title="المستوى ${u.level}">Lv.${u.level}</span>`
+        : '';
+      const dotHtml = showOnline
+        ? `<span class="leqaa-av-dot ${dotStatus}" title="${opts.isBlocked ? 'محظور' : u.isOnline ? 'متصل الآن' : 'غير متصل'}"></span>`
+        : '';
+
+      return `
+        <span class="leqaa-av-box ${sizeClass}">
+          <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" class="w-full h-full ${radiusClass} object-cover ${imgClass}" onerror="this.src='./logo.png'" />
+          ${lvlHtml}
+          ${dotHtml}
+        </span>`;
+    },
+
+    // رسم اسم العضو مع اللون الأحمر للـ VIP/برتقالة V + شارة التوثيق الزرقاء بجانبه
+    renderNameHtml(uid, fallback = {}, opts = {}) {
+      const u = this.getLiveUser(uid, fallback);
+      const cls = `${opts.className || ''} ${u.rank.isVip ? 'leqaa-vip-name' : ''}`.trim();
+      const style = u.rank.isVip ? (opts.vipStyle || '') : (opts.style || '');
+      const verifiedHtml = u.rank.isVerified
+        ? `<i class="fa-solid fa-circle-check leqaa-verified-badge" title="حساب موثق"></i>`
+        : '';
+
+      const inner = `<span class="truncate">${escapeHtml(u.name)}</span>${verifiedHtml}`;
+      if (opts.href) {
+        const stopAttr = opts.stopPropagation ? 'onclick="event.stopPropagation()"' : '';
+        return `<a href="${escapeHtml(opts.href)}" ${stopAttr} class="leqaa-name-wrap no-underline ${cls}" ${style ? `style="${style}"` : ''}>${inner}</a>`;
+      }
+      return `<span class="leqaa-name-wrap ${cls}" ${style ? `style="${style}"` : ''}>${inner}</span>`;
+    },
+
     getUser() {
       try {
         return JSON.parse(localStorage.getItem('leqaa_user')) || GUEST_USER;
@@ -80,27 +187,32 @@
     syncDrawerUser() {
       const u = this.getUser();
       const nameEl = document.getElementById('leqaaDrawerName');
+      const verifiedEl = document.getElementById('leqaaDrawerVerified');
       const roleEl = document.getElementById('leqaaDrawerRoleBadge');
       const lvlEl = document.getElementById('leqaaDrawerLevel');
+      const avLvlEl = document.getElementById('leqaaDrawerAvatarLvl');
       const ptsEl = document.getElementById('leqaaDrawerPoints');
       const avEl = document.getElementById('leqaaDrawerAvatar');
       const vipBadge = document.getElementById('leqaaDrawerVipV');
       const adminLink = document.getElementById('leqaaAdminLink');
       const authLinkText = document.getElementById('leqaaAuthLinkText');
 
-      const pts = Number(u.points) || 0;
-      const lvl = Math.max(1, Math.min(100, Math.floor(pts / 100)));
-      const isAdm = u.role === 'admin';
-      const isVip = isAdm || u.isVip === true || lvl >= 36;
+      const rank = this.calcRank(u.points || 0, u);
 
       if (nameEl) nameEl.textContent = u.name || 'زائر لقاء العرب';
+      if (verifiedEl) verifiedEl.classList.toggle('hidden', !(u.uid && rank.isVerified));
       if (avEl) avEl.src = u.avatar || './logo.png';
-      if (lvlEl) lvlEl.textContent = `Lv.${lvl}`;
-      if (ptsEl) ptsEl.textContent = u.uid ? `${pts.toLocaleString('en-US')} نقطة` : 'سجّل الدخول للمشاركة';
-      if (vipBadge) vipBadge.classList.toggle('hidden', !isVip);
+      if (lvlEl) lvlEl.textContent = `Lv.${rank.level}`;
+      if (avLvlEl) {
+        avLvlEl.textContent = `Lv.${rank.level}`;
+        avLvlEl.classList.toggle('vip', rank.isVip);
+        avLvlEl.classList.toggle('hidden', !u.uid);
+      }
+      if (ptsEl) ptsEl.textContent = u.uid ? `${rank.pts.toLocaleString('en-US')} نقطة` : 'سجّل الدخول للمشاركة';
+      if (vipBadge) vipBadge.classList.toggle('hidden', !(u.uid && rank.vOranges >= 1));
 
       if (roleEl) {
-        if (isAdm) {
+        if (rank.isAdmin) {
           roleEl.textContent = 'مدير الموقع';
           roleEl.className = 'bg-amber-400 text-slate-900 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0';
         } else {
@@ -109,7 +221,7 @@
         }
       }
 
-      if (adminLink) adminLink.classList.toggle('hidden', !isAdm);
+      if (adminLink) adminLink.classList.toggle('hidden', !rank.isAdmin);
       if (authLinkText) authLinkText.textContent = u.uid ? 'تسجيل الخروج' : 'تسجيل الدخول / حساب جديد';
     },
 
@@ -143,6 +255,35 @@
       this._onlineCount = Number(count) || 0;
       const el = document.getElementById('drawerOnlineCount');
       if (el) el.textContent = `${this._onlineCount} متصل`;
+    },
+
+    showBanOverlay(banInfo = '') {
+      if (document.getElementById('leqaaBanOverlay')) return;
+      const overlay = document.createElement('div');
+      overlay.id = 'leqaaBanOverlay';
+      overlay.className = 'absolute inset-0 z-[99] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-5 text-center';
+      overlay.innerHTML = `
+        <div class="leqaa-card p-6 max-w-[330px] w-full space-y-3">
+          <div class="w-14 h-14 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center mx-auto text-[24px]">
+            <i class="fa-solid fa-ban"></i>
+          </div>
+          <h2 class="text-[16px] font-extrabold text-red-600">تم حظر حسابك من الموقع</h2>
+          <p class="text-[12.5px] leading-relaxed" style="color: var(--text-body)">
+            ${escapeHtml(banInfo || 'تم تقييد هذا الحساب من قِبل إدارة لقاء العرب لمخالفة القوانين.')}
+          </p>
+          <button id="leqaaBanLogoutBtn" type="button" class="w-full py-2.5 rounded-xl bg-red-600 text-white text-[13px] font-bold cursor-pointer">
+            تسجيل الخروج
+          </button>
+        </div>`;
+      (document.getElementById('appShell') || document.body).appendChild(overlay);
+      document.getElementById('leqaaBanLogoutBtn').addEventListener('click', async () => {
+        if (window.LaqaaFB) {
+          await window.LaqaaFB.setOffline();
+          await window.LaqaaFB.signOut(window.LaqaaFB.auth);
+        }
+        Laqaa.setUser(null);
+        window.location.href = './auth.html';
+      });
     },
 
     toast(msg) {
@@ -214,25 +355,43 @@
     if (installBtn) installBtn.classList.add('ring-2', 'ring-blue-400');
   });
 
-  // عداد المتواجدين الآن يعمل للجميع (أعضاء وزوار)
-  function startOnlineListener() {
-    if (onlineUnsub || !window.LaqaaFB) return;
+  // مراقبة جميع الأعضاء لحظياً (لتحديث المستوى، التوثيق، والمتصلين بكل الصفحات)
+  function recomputeOnlineCount() {
+    if (!window.LaqaaFB?.isUserOnline) return;
+    let onlineCount = 0;
+    Object.values(Laqaa.usersMap).forEach((u) => {
+      if (window.LaqaaFB.isUserOnline(u)) onlineCount++;
+    });
+    Laqaa.updateOnlineCount(onlineCount);
+  }
+
+  function startGlobalUsersListener() {
+    if (usersUnsub || !window.LaqaaFB) return;
     const { db, ref, onValue } = window.LaqaaFB;
-    onlineUnsub = onValue(
+    usersUnsub = onValue(
       ref(db, 'users'),
       (snap) => {
-        let onlineCount = 0;
-        if (snap.exists()) {
-          Object.values(snap.val()).forEach((u) => {
-            if (u && u.online === true && u.appearOnline !== false && !u.banned) {
-              onlineCount++;
-            }
-          });
+        Laqaa.usersMap = snap.exists() ? snap.val() : {};
+        recomputeOnlineCount();
+
+        // تحديث بيانات العضو الحالي لحظياً إذا عدّل المدير نقاطه أو وثّق حسابه أو حظره
+        const curUid = window.LaqaaFB.currentUser?.uid;
+        if (curUid && Laqaa.usersMap[curUid]) {
+          const liveMe = { uid: curUid, ...Laqaa.usersMap[curUid] };
+          Laqaa.setUser(liveMe);
+          window.LaqaaFB.currentProfile = liveMe;
+          if (liveMe.banned && curUid !== window.LaqaaFB.ADMIN_UID) {
+            Laqaa.showBanOverlay(liveMe.banInfo);
+          }
         }
-        Laqaa.updateOnlineCount(onlineCount);
+
+        window.dispatchEvent(new CustomEvent('laqaa:users-updated', { detail: Laqaa.usersMap }));
       },
       () => {}
     );
+    if (!onlineRecheckTimer) {
+      onlineRecheckTimer = setInterval(recomputeOnlineCount, 30000);
+    }
   }
 
   // فصل كامل بين: (1) الإشعارات العامة، (2) طلبات الصداقة، (3) عداد الرسائل الخاصة
@@ -251,8 +410,7 @@
       }
     });
 
-    const cur = { ...Laqaa._counts, messages: total };
-    Laqaa.updateBadges(cur);
+    Laqaa.updateBadges({ ...Laqaa._counts, messages: total });
 
     const page = document.body?.dataset?.page || '';
     const u = Laqaa.getUser();
@@ -281,7 +439,7 @@
   }
 
   function bindAuthListeners(user, profile) {
-    startOnlineListener();
+    startGlobalUsersListener();
 
     if (!user) {
       clearUserListeners();
@@ -290,7 +448,14 @@
       return;
     }
 
-    if (profile) Laqaa.setUser(profile);
+    if (profile) {
+      Laqaa.setUser(profile);
+      if (profile.banned && user.uid !== window.LaqaaFB?.ADMIN_UID) {
+        Laqaa.showBanOverlay(profile.banInfo);
+        return;
+      }
+    }
+
     if (!window.LaqaaFB || attachedUid === user.uid) return;
 
     clearUserListeners();
@@ -298,110 +463,112 @@
 
     const { db, ref, onValue } = window.LaqaaFB;
 
-    // 1. الإشعارات العامة فقط (مستثنى منها تماماً أي نوع message)
+    // 1. الإشعارات العامة فقط (مفصولة تماماً عن الرسائل الخاصة)
     let notifReady = false;
-    let seenNotifIds = new Set();
-    const unsubNotif = onValue(
-      ref(db, `notifications/${user.uid}`),
-      (snap) => {
-        let unread = 0;
-        let newestUnreadText = '';
-        if (snap.exists()) {
-          const val = snap.val();
-          Object.keys(val).forEach((id) => {
-            const n = val[id];
-            if (!n || n.type === 'message') return; // فصل الإشعارات عن الرسائل الخاصة
-            if (!n.read) {
-              unread++;
-              if (notifReady && !seenNotifIds.has(id)) {
-                newestUnreadText = n.text || 'لديك إشعار جديد';
+    const seenNotifIds = new Set();
+    activeUnsubs.push(
+      onValue(
+        ref(db, `notifications/${user.uid}`),
+        (snap) => {
+          let unread = 0;
+          let newestUnreadText = '';
+          if (snap.exists()) {
+            const val = snap.val();
+            Object.keys(val).forEach((id) => {
+              const n = val[id];
+              if (!n || n.type === 'message') return;
+              if (!n.read) {
+                unread++;
+                if (notifReady && !seenNotifIds.has(id)) {
+                  newestUnreadText = n.text || 'لديك إشعار جديد';
+                }
               }
-            }
-            seenNotifIds.add(id);
-          });
-        }
-        notifReady = true;
-        Laqaa.updateBadges({ ...Laqaa._counts, notifications: unread });
+              seenNotifIds.add(id);
+            });
+          }
+          notifReady = true;
+          Laqaa.updateBadges({ ...Laqaa._counts, notifications: unread });
 
-        const page = document.body?.dataset?.page || '';
-        const u = Laqaa.getUser();
-        if (newestUnreadText && page !== 'notifications' && u.enableNotifications !== false) {
-          Laqaa.toast(`🔔 ${newestUnreadText}`);
-        }
-      },
-      () => {}
+          const page = document.body?.dataset?.page || '';
+          const u = Laqaa.getUser();
+          if (newestUnreadText && page !== 'notifications' && u.enableNotifications !== false) {
+            Laqaa.toast(`🔔 ${newestUnreadText}`);
+          }
+        },
+        () => {}
+      )
     );
-    activeUnsubs.push(unsubNotif);
 
     // 2. عداد طلبات الصداقة الواردة
-    const unsubFriends = onValue(
-      ref(db, `friends/${user.uid}/requests`),
-      (snap) => {
-        const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-        Laqaa.updateBadges({ ...Laqaa._counts, friends: count });
-      },
-      () => {}
+    activeUnsubs.push(
+      onValue(
+        ref(db, `friends/${user.uid}/requests`),
+        (snap) => {
+          const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+          Laqaa.updateBadges({ ...Laqaa._counts, friends: count });
+        },
+        () => {}
+      )
     );
-    activeUnsubs.push(unsubFriends);
 
-    // 3A. عداد الرسائل الخاصة من فهرس محادثات العضو (سريع وآمن حتى مع تقييد قواعد Firebase)
+    // 3A. عداد الرسائل الخاصة من فهرس محادثات العضو
     let chatsReady = false;
-    const unsubUserChats = onValue(
-      ref(db, `user_chats/${user.uid}`),
-      (snap) => {
-        const map = {};
-        if (snap.exists()) {
-          const val = snap.val();
-          Object.keys(val).forEach((peerUid) => {
-            const c = val[peerUid];
-            if (c && c.unreadIds && typeof c.unreadIds === 'object') {
-              const cnt = Object.keys(c.unreadIds).length;
-              if (cnt > 0) map[peerUid] = cnt;
-            }
-          });
-        }
-        unreadByPeerIndex = map;
-        if (!hasRawPmAccess) {
-          recomputeUnreadMessages(chatsReady);
-        }
-        chatsReady = true;
-      },
-      () => {}
-    );
-    activeUnsubs.push(unsubUserChats);
-
-    // 3B. قراءة احتياطية دقيقة للرسائل الخاصة غير المقروءة (تشمل الرسائل القديمة أيضاً)
-    let rawPmReady = false;
-    const unsubRawPm = onValue(
-      ref(db, 'private_messages'),
-      (snap) => {
-        hasRawPmAccess = true;
-        const map = {};
-        if (snap.exists()) {
-          const allChats = snap.val();
-          Object.keys(allChats).forEach((chatId) => {
-            const parts = chatId.split('_');
-            if (parts.length !== 2 || !parts.includes(user.uid)) return;
-            const peerUid = parts[0] === user.uid ? parts[1] : parts[0];
-            const chatObj = allChats[chatId];
-            if (!chatObj) return;
-            let cnt = 0;
-            Object.values(chatObj).forEach((m) => {
-              if (m && m.to === user.uid && m.read !== true) cnt++;
+    activeUnsubs.push(
+      onValue(
+        ref(db, `user_chats/${user.uid}`),
+        (snap) => {
+          const map = {};
+          if (snap.exists()) {
+            const val = snap.val();
+            Object.keys(val).forEach((peerUid) => {
+              const c = val[peerUid];
+              if (c && c.unreadIds && typeof c.unreadIds === 'object') {
+                const cnt = Object.keys(c.unreadIds).length;
+                if (cnt > 0) map[peerUid] = cnt;
+              }
             });
-            if (cnt > 0) map[peerUid] = cnt;
-          });
-        }
-        unreadByPeerRaw = map;
-        recomputeUnreadMessages(rawPmReady);
-        rawPmReady = true;
-      },
-      () => {
-        hasRawPmAccess = false;
-        recomputeUnreadMessages(false);
-      }
+          }
+          unreadByPeerIndex = map;
+          if (!hasRawPmAccess) recomputeUnreadMessages(chatsReady);
+          chatsReady = true;
+        },
+        () => {}
+      )
     );
-    activeUnsubs.push(unsubRawPm);
+
+    // 3B. قراءة احتياطية دقيقة للرسائل الخاصة غير المقروءة
+    let rawPmReady = false;
+    activeUnsubs.push(
+      onValue(
+        ref(db, 'private_messages'),
+        (snap) => {
+          hasRawPmAccess = true;
+          const map = {};
+          if (snap.exists()) {
+            const allChats = snap.val();
+            Object.keys(allChats).forEach((chatId) => {
+              const parts = chatId.split('_');
+              if (parts.length !== 2 || !parts.includes(user.uid)) return;
+              const peerUid = parts[0] === user.uid ? parts[1] : parts[0];
+              const chatObj = allChats[chatId];
+              if (!chatObj) return;
+              let cnt = 0;
+              Object.values(chatObj).forEach((m) => {
+                if (m && m.to === user.uid && m.read !== true) cnt++;
+              });
+              if (cnt > 0) map[peerUid] = cnt;
+            });
+          }
+          unreadByPeerRaw = map;
+          recomputeUnreadMessages(rawPmReady);
+          rawPmReady = true;
+        },
+        () => {
+          hasRawPmAccess = false;
+          recomputeUnreadMessages(false);
+        }
+      )
+    );
   }
 
   window.addEventListener('laqaa:auth', (e) => {
@@ -410,7 +577,7 @@
   });
 
   window.addEventListener('laqaa:fb-ready', () => {
-    startOnlineListener();
+    startGlobalUsersListener();
     if (window.LaqaaFB?.authReady) {
       bindAuthListeners(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
     }
@@ -518,18 +685,20 @@
         </button>
 
         <a href="./profile.html" class="flex items-center gap-3 mt-1 no-underline text-white">
-          <div class="relative shrink-0">
+          <div class="leqaa-av-box w-12 h-12 shrink-0">
             <img id="leqaaDrawerAvatar" src="${user.avatar || './logo.png'}" alt="الصورة الشخصية"
               class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm bg-white/20" />
+            <span id="leqaaDrawerAvatarLvl" class="leqaa-av-lvl">Lv.1</span>
             <span id="leqaaDrawerVipV" title="برتقالة V الذهبية"
-              class="hidden absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white text-[10px] font-extrabold border-2 border-white flex items-center justify-center shadow-sm">
+              class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white text-[9px] font-extrabold border border-white flex items-center justify-center shadow-sm z-10">
               V
             </span>
           </div>
 
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span id="leqaaDrawerName" class="text-[14.5px] font-extrabold leading-tight truncate">${user.name}</span>
+              <span id="leqaaDrawerName" class="text-[14.5px] font-extrabold leading-tight truncate">${escapeHtml(user.name)}</span>
+              <i id="leqaaDrawerVerified" class="hidden fa-solid fa-circle-check text-sky-200 text-[13px] shrink-0" title="حساب موثق"></i>
               <span id="leqaaDrawerRoleBadge" class="bg-white/20 border border-white/30 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full leading-none shrink-0">عضو</span>
             </div>
             <div class="text-[11px] text-white/90 font-semibold mt-1 flex items-center gap-1.5">
@@ -685,6 +854,7 @@
       authActionBtn.addEventListener('click', async () => {
         const u = Laqaa.getUser();
         if (u.uid && window.LaqaaFB) {
+          await window.LaqaaFB.setOffline(u.uid);
           await window.LaqaaFB.signOut(window.LaqaaFB.auth);
           clearUserListeners();
           Laqaa.setUser(null);
@@ -696,14 +866,13 @@
       });
     }
 
-    // مزامنة فورية بعد بناء الهيدر والقائمة لمنع سباق التحميل
     Laqaa.syncThemeIcons();
     Laqaa.syncDrawerUser();
     Laqaa.updateBadges(Laqaa._counts);
     Laqaa.updateOnlineCount(Laqaa._onlineCount);
 
     if (window.LaqaaFB) {
-      startOnlineListener();
+      startGlobalUsersListener();
       if (window.LaqaaFB.authReady) {
         bindAuthListeners(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
       }
