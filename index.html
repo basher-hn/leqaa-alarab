@@ -607,7 +607,20 @@
       if (btnEl) { btnEl.classList.remove('heart-pop'); void btnEl.offsetWidth; btnEl.classList.add('heart-pop'); }
       const r = ref(db, `photos/${photoId}/likes/${currentAuthUser.uid}`);
       if (isLiked) await remove(r);
-      else await set(r, true);
+      else {
+        await set(r, true);
+        if (ph && ph.uploaderUid && ph.uploaderUid !== currentAuthUser.uid) {
+          const me = Laqaa.getUser();
+          const { push } = window.LaqaaFB;
+          await push(ref(db, `notifications/${ph.uploaderUid}`), {
+            type: 'like',
+            text: `أعجب ${me.name || 'عضو'} بصورتك في المعرض`,
+            link: `./photo_view.html?id=${encodeURIComponent(photoId)}`,
+            read: false,
+            createdAt: Date.now()
+          });
+        }
+      }
     }
 
     let cDrag = false, cStartX = 0, cDeltaX = 0, cMoved = false;
@@ -934,7 +947,20 @@
       const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
       const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
       if (isLiked) await remove(r);
-      else await set(r, true);
+      else {
+        await set(r, true);
+        if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
+          const me = Laqaa.getUser();
+          const { push } = window.LaqaaFB;
+          await push(ref(db, `notifications/${p.authorUid}`), {
+            type: 'like',
+            text: `أعجب ${me.name || 'عضو'} بمنشورك في المجتمع`,
+            link: './index.html',
+            read: false,
+            createdAt: Date.now()
+          });
+        }
+      }
     };
 
     window.openComments = (postId) => {
@@ -975,6 +1001,16 @@
         text,
         createdAt: Date.now()
       });
+      const targetPost = allPosts.find((x) => x.id === activeCommentPostId);
+      if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
+        await push(ref(db, `notifications/${targetPost.authorUid}`), {
+          type: 'comment',
+          text: `علّق ${u.name || 'عضو'} على منشورك في المجتمع`,
+          link: './index.html',
+          read: false,
+          createdAt: Date.now()
+        });
+      }
       document.getElementById('commentInput').value = '';
       Laqaa.toast('تم نشر تعليقك بنجاح');
     });
