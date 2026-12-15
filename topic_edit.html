@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2463eb" />
-  <title>تعديل الموضوع — لقاء العرب</title>
+  <title>تعديل الموضوع — منتديات لقاء العرب</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
@@ -14,36 +14,142 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
+
+  <style>
+    .blue-grad { background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%); }
+    .rich-editor:empty:before { content: attr(data-placeholder); color: #9ca3af; pointer-events: none; display: block; }
+    .rich-editor:focus { border-color: #2463eb; background-color: var(--surface); }
+    .toolbar-btn.active-tool { background-color: #2463eb !important; color: #ffffff !important; border-color: #2463eb !important; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out; }
+    .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
 </head>
 <body data-page="forums">
 
   <div id="appShell" class="app-shell">
-    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3">
-      <div class="leqaa-card p-4 space-y-3">
-        <div class="rounded-xl py-2.5 px-3.5 flex items-center justify-between text-white"
-             style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
-          <span class="text-[13.5px] font-extrabold"><i class="fa-solid fa-pen-to-square ml-1.5"></i>تعديل الموضوع</span>
-          <a id="backToTopicLink" href="./forums.html" class="text-[11.5px] font-bold text-white/90 no-underline">رجوع «</a>
+    <main class="app-main no-scrollbar px-3 pt-3 pb-6 flex flex-col gap-3">
+
+      <!-- 1. TOP QUICK TABS CARD -->
+      <section class="leqaa-card !rounded-[16px] p-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          <a href="./chat.html" class="flex items-center justify-center gap-1.5 py-2 px-1 rounded-[11px] text-[11.5px] font-semibold no-underline" style="background: var(--surface-soft); color: var(--text-body)">
+            <i class="fa-solid fa-comments text-[12px]"></i><span>الدردشة</span>
+          </a>
+          <a href="./forums.html" class="flex items-center justify-center gap-1.5 py-2 px-1 rounded-[11px] bg-[#2463eb] text-white text-[11.5px] font-bold shadow-sm no-underline">
+            <i class="fa-solid fa-newspaper text-[12px]"></i><span>المنتديات</span>
+          </a>
+          <a href="./friends.html" class="flex items-center justify-center gap-1.5 py-2 px-1 rounded-[11px] text-[11.5px] font-semibold no-underline" style="background: var(--surface-soft); color: var(--text-body)">
+            <i class="fa-solid fa-user-group text-[12px]"></i><span>الأصدقاء</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. MAIN EDIT TOPIC CARD -->
+      <section class="leqaa-card !rounded-[18px] p-3.5 flex flex-col gap-3">
+        <div class="blue-grad rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2 shadow-[0_4px_12px_rgba(36,99,235,0.22)]">
+          <div class="flex items-center gap-2 text-white">
+            <i class="fa-solid fa-pen-to-square text-[14px]"></i>
+            <h1 class="text-[13.5px] font-bold leading-none">تعديل الموضوع</h1>
+          </div>
+          <button id="headerBackBtn" type="button" class="bg-white/20 hover:bg-white/30 border border-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer leading-none">رجوع «</button>
         </div>
 
-        <form id="editTopicForm" class="space-y-3">
-          <div>
-            <label for="editTitle" class="block text-[12px] font-bold mb-1" style="color: var(--primary-title)">عنوان الموضوع</label>
-            <input id="editTitle" type="text" maxlength="100" required class="w-full rounded-xl px-3 py-2.5 text-[13px] border outline-none" />
+        <!-- EDIT MODE CONTAINER -->
+        <div id="editModeContainer" class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-[19px] h-[19px] rounded-[6px] text-[11px] font-extrabold flex items-center justify-center border shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">H</span>
+                <label for="topicTitleInput" class="text-[12.5px] font-bold" style="color: var(--primary-title)">عنوان الموضوع:</label>
+                <span id="unsavedBadge" class="hidden inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold px-2 py-[1px] rounded-full">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>غير محفوظ</span>
+                </span>
+              </div>
+              <span id="titleCharCounter" class="text-[10.5px] font-semibold shrink-0" style="color: var(--text-muted)" dir="ltr">0 / 100</span>
+            </div>
+
+            <input id="topicTitleInput" type="text" maxlength="100" autocomplete="off" placeholder="اكتب عنوان الموضوع..."
+                   class="w-full border rounded-[12px] py-2.5 px-3 text-[13px] font-semibold outline-none transition" />
           </div>
 
-          <div>
-            <label for="editBody" class="block text-[12px] font-bold mb-1" style="color: var(--primary-title)">نص الموضوع</label>
-            <textarea id="editBody" rows="7" required class="w-full rounded-xl px-3 py-2.5 text-[13px] border outline-none resize-none"></textarea>
+          <!-- 7-Tool Formatting Toolbar -->
+          <div class="rounded-[12px] p-1.5 border flex flex-col gap-1.5" style="background: var(--surface-soft); border-color: var(--border)">
+            <div class="grid grid-cols-7 gap-1">
+              <button type="button" id="toolBold" title="خط عريض" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] font-bold text-[13.5px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">B</button>
+              <button type="button" id="toolItalic" title="خط مائل" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] font-serif italic font-bold text-[14.5px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">I</button>
+              <button type="button" id="toolUnderline" title="تسطير" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] font-bold underline text-[13.5px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">U</button>
+              <button type="button" id="toolAlign" title="محاذاة" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-align-right text-[12px]"></i></button>
+              <button type="button" id="toolColor" title="لون النص" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-palette text-[12px]"></i></button>
+              <button type="button" id="toolEmoji" title="سمايل" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-regular fa-face-smile text-[13px]"></i></button>
+              <button type="button" id="toolImage" title="إرفاق صورة" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-camera text-[12px]"></i></button>
+              <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div id="colorPopover" class="hidden rounded-[10px] p-1.5 border flex items-center justify-between gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)">
+              <span class="text-[10.5px] font-bold px-1" style="color: var(--text-muted)">لون النص:</span>
+              <div id="colorSwatches" class="flex items-center gap-1.5"></div>
+            </div>
+            <div id="emojiPopover" class="hidden rounded-[10px] p-1.5 border grid grid-cols-8 gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)"></div>
           </div>
 
-          <button id="saveEditBtn" type="submit"
-            class="w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold cursor-pointer">
-            حفظ التعديلات
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12.5px] font-bold" style="color: var(--primary-title)">نص الموضوع:</span>
+              <button id="togglePreviewBtn" type="button"
+                class="inline-flex items-center gap-1 border text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer leading-none"
+                style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">
+                <i class="fa-regular fa-eye text-[11px]"></i><span>معاينة</span>
+              </button>
+            </div>
+
+            <div id="topicEditor" contenteditable="true" data-placeholder="اكتب نص الموضوع هنا..."
+                 class="rich-editor w-full min-h-[155px] max-h-[240px] overflow-y-auto no-scrollbar border rounded-[12px] p-3 text-[13px] leading-[1.65] outline-none transition"
+                 style="background: var(--surface-soft); border-color: var(--border); color: var(--text-main)"></div>
+          </div>
+        </div>
+
+        <!-- LIVE PREVIEW MODE CONTAINER -->
+        <div id="livePreviewContainer" class="hidden flex-col gap-2.5 animate-fade-up">
+          <div class="flex items-center justify-between rounded-[11px] px-3 py-2 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+            <span class="text-[11.5px] font-bold" style="color: var(--primary-title)">معاينة شكل الموضوع للقراء</span>
+            <button id="exitPreviewBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary)">العودة للتعديل</button>
+          </div>
+          <article class="border border-r-[3px] border-r-[#2463eb] rounded-[13px] p-3.5 flex flex-col gap-2" style="background: var(--surface-soft); border-color: var(--border)">
+            <h2 id="previewTitleEl" class="text-[14px] font-bold pb-2 border-b" style="color: var(--text-main); border-color: var(--border-soft)"></h2>
+            <div id="previewContentEl" class="text-[13px] leading-[1.65] break-words" style="color: var(--text-body)"></div>
+          </article>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="flex flex-col gap-2 mt-1">
+          <button id="saveChangesBtn" type="button"
+            class="w-full h-[42px] rounded-[12px] bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-circle-check"></i><span>حفظ التعديلات</span>
           </button>
-        </form>
-      </div>
+
+          <button id="cancelEditBtn" type="button"
+            class="w-full h-[40px] rounded-[12px] border text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
+            <i class="fa-solid fa-arrow-right"></i><span>إلغاء والعودة للموضوع</span>
+          </button>
+        </div>
+      </section>
     </main>
+
+    <!-- DISCARD UNSAVED CHANGES SHEET -->
+    <div id="discardConfirmModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet text-center" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <h2 class="text-[14.5px] font-bold mb-1" style="color: var(--text-main)">هل تريد تجاهل التعديلات غير المحفوظة؟</h2>
+        <p class="text-[12px] mb-4" style="color: var(--text-muted)">سيتم فقدان التغييرات التي قمت بها ولم تحفظها بعد.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmDiscardBtn" type="button" class="bg-red-600 text-white text-[12px] font-bold py-2.5 rounded-[11px] cursor-pointer">نعم، تجاهل</button>
+          <button id="stayEditingBtn" type="button" class="bg-slate-100 text-slate-700 text-[12px] font-bold py-2.5 rounded-[11px] cursor-pointer">البقاء</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./firebase-config.js"></script>
@@ -51,30 +157,102 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const topicId = params.get('id');
-    if (topicId) document.getElementById('backToTopicLink').href = `./topic_view.html?id=${encodeURIComponent(topicId)}`;
+    const CALM_COLORS = ['#111827', '#2463eb', '#2f5597', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0d9488'];
+    const EMOJIS = ['😊', '😂', '❤️', '🔥', '👍', '🎉', '🌹', '✨', '🙏', '😍', '🤝', '💡', '👏', '⭐', '🏆', '💬'];
 
-    async function loadTopicForEdit() {
-      if (!topicId || !window.LaqaaFB) return;
-      const { db, ref, get } = window.LaqaaFB;
-      const snap = await get(ref(db, `forums/${topicId}`));
-      if (!snap.exists()) return Laqaa.toast('الموضوع غير موجود');
-      const d = snap.val();
-      document.getElementById('editTitle').value = d.title || '';
-      document.getElementById('editBody').value = d.body || '';
+    let savedSnapshot = { title: '', html: '' };
+    let alignIndex = 0;
+
+    const topicTitleInput = document.getElementById('topicTitleInput');
+    const titleCharCounter = document.getElementById('titleCharCounter');
+    const unsavedBadge = document.getElementById('unsavedBadge');
+    const topicEditor = document.getElementById('topicEditor');
+    const colorPopover = document.getElementById('colorPopover');
+    const emojiPopover = document.getElementById('emojiPopover');
+    const photoFileInput = document.getElementById('photoFileInput');
+
+    function hasUnsaved() {
+      return topicTitleInput.value !== savedSnapshot.title || topicEditor.innerHTML !== savedSnapshot.html;
+    }
+    function refreshIndicators() {
+      titleCharCounter.textContent = `${topicTitleInput.value.length} / 100`;
+      unsavedBadge.classList.toggle('hidden', !hasUnsaved());
     }
 
-    document.getElementById('editTopicForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!topicId || !window.LaqaaFB) return;
-      const title = document.getElementById('editTitle').value.trim();
-      const body = document.getElementById('editBody').value.trim();
-      if (!title || !body) return;
+    document.getElementById('colorSwatches').innerHTML = CALM_COLORS.map((c) => `<button type="button" data-color="${c}" style="background-color:${c}" class="w-[19px] h-[19px] rounded-full border-2 border-white shadow-xs cursor-pointer"></button>`).join('');
+    emojiPopover.innerHTML = EMOJIS.map((em) => `<button type="button" data-emoji="${em}" class="h-[27px] rounded-[7px] hover:bg-blue-50 text-[15px] flex items-center justify-center cursor-pointer">${em}</button>`).join('');
 
-      const btn = document.getElementById('saveEditBtn');
+    function execCmd(cmd, val = null) {
+      topicEditor.focus();
+      document.execCommand(cmd, false, val);
+      refreshIndicators();
+    }
+
+    document.getElementById('toolBold').addEventListener('click', () => execCmd('bold'));
+    document.getElementById('toolItalic').addEventListener('click', () => execCmd('italic'));
+    document.getElementById('toolUnderline').addEventListener('click', () => execCmd('underline'));
+    document.getElementById('toolAlign').addEventListener('click', () => {
+      alignIndex = (alignIndex + 1) % 3;
+      execCmd(['justifyRight', 'justifyCenter', 'justifyLeft'][alignIndex]);
+    });
+    document.getElementById('toolColor').addEventListener('click', () => { emojiPopover.classList.add('hidden'); colorPopover.classList.toggle('hidden'); });
+    document.getElementById('colorSwatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-color]');
+      if (b) { execCmd('foreColor', b.dataset.color); colorPopover.classList.add('hidden'); }
+    });
+    document.getElementById('toolEmoji').addEventListener('click', () => { colorPopover.classList.add('hidden'); emojiPopover.classList.toggle('hidden'); });
+    emojiPopover.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-emoji]');
+      if (b) execCmd('insertText', b.dataset.emoji);
+    });
+    document.getElementById('toolImage').addEventListener('click', () => photoFileInput.click());
+    photoFileInput.addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      Laqaa.toast('جاري رفع الصورة...');
+      try {
+        const up = await window.LaqaaFB.uploadToImgBB(f);
+        topicEditor.focus();
+        document.execCommand('insertHTML', false, `<img src="${up.url}" style="max-width:100%;border-radius:10px;margin-top:8px;" />`);
+        refreshIndicators();
+        Laqaa.toast('تم إدراج الصورة');
+      } catch {
+        Laqaa.toast('فشل رفع الصورة');
+      } finally {
+        photoFileInput.value = '';
+      }
+    });
+
+    topicTitleInput.addEventListener('input', refreshIndicators);
+    topicEditor.addEventListener('input', refreshIndicators);
+
+    document.getElementById('togglePreviewBtn').addEventListener('click', () => {
+      document.getElementById('previewTitleEl').textContent = topicTitleInput.value.trim() || '(بدون عنوان)';
+      document.getElementById('previewContentEl').innerHTML = topicEditor.innerHTML;
+      document.getElementById('editModeContainer').classList.add('hidden');
+      document.getElementById('livePreviewContainer').classList.remove('hidden');
+      document.getElementById('livePreviewContainer').classList.add('flex');
+    });
+    document.getElementById('exitPreviewBtn').addEventListener('click', () => {
+      document.getElementById('livePreviewContainer').classList.add('hidden');
+      document.getElementById('livePreviewContainer').classList.remove('flex');
+      document.getElementById('editModeContainer').classList.remove('hidden');
+    });
+
+    document.getElementById('saveChangesBtn').addEventListener('click', async () => {
+      if (!topicId || !window.LaqaaFB) return;
+      const title = topicTitleInput.value.trim();
+      const plain = topicEditor.textContent.trim();
+      const html = topicEditor.innerHTML.trim();
+      if (!title || (!plain && !topicEditor.querySelector('img'))) return Laqaa.toast('أكمل العنوان والمحتوى');
+
+      const btn = document.getElementById('saveChangesBtn');
       btn.disabled = true;
       try {
         const { db, ref, update } = window.LaqaaFB;
-        await update(ref(db, `forums/${topicId}`), { title, body, updatedAt: Date.now() });
+        await update(ref(db, `forums/${topicId}`), { title, body: plain, bodyHtml: html, updatedAt: Date.now() });
+        savedSnapshot = { title, html };
+        refreshIndicators();
         Laqaa.toast('تم حفظ التعديلات بنجاح');
         setTimeout(() => { window.location.href = `./topic_view.html?id=${encodeURIComponent(topicId)}`; }, 600);
       } catch {
@@ -84,8 +262,38 @@
       }
     });
 
-    if (window.LaqaaFB) loadTopicForEdit();
-    else window.addEventListener('laqaa:fb-ready', loadTopicForEdit);
+    function handleBack() {
+      if (hasUnsaved()) {
+        const m = document.getElementById('discardConfirmModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      } else {
+        window.location.href = topicId ? `./topic_view.html?id=${encodeURIComponent(topicId)}` : './forums.html';
+      }
+    }
+    document.getElementById('headerBackBtn').addEventListener('click', handleBack);
+    document.getElementById('cancelEditBtn').addEventListener('click', handleBack);
+    document.getElementById('stayEditingBtn').addEventListener('click', () => {
+      const m = document.getElementById('discardConfirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    });
+    document.getElementById('confirmDiscardBtn').addEventListener('click', () => {
+      window.location.href = topicId ? `./topic_view.html?id=${encodeURIComponent(topicId)}` : './forums.html';
+    });
+
+    async function loadTopic() {
+      if (!topicId || !window.LaqaaFB) return;
+      const { db, ref, get } = window.LaqaaFB;
+      const snap = await get(ref(db, `forums/${topicId}`));
+      if (!snap.exists()) return Laqaa.toast('الموضوع غير موجود');
+      const d = snap.val();
+      topicTitleInput.value = d.title || '';
+      topicEditor.innerHTML = d.bodyHtml || (d.body || '').replace(/\n/g, '<br>');
+      savedSnapshot = { title: topicTitleInput.value, html: topicEditor.innerHTML };
+      refreshIndicators();
+    }
+
+    if (window.LaqaaFB) loadTopic();
+    else window.addEventListener('laqaa:fb-ready', loadTopic);
   </script>
 </body>
 </html>
