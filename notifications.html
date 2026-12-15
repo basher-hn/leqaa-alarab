@@ -66,6 +66,8 @@
           return { icon: 'fa-comment-dots', bg: 'var(--soft-blue-bg)', color: 'var(--primary)' };
         case 'friend':
           return { icon: 'fa-user-check', bg: 'rgba(16, 185, 129, 0.14)', color: '#10b981' };
+        case 'levelup':
+          return { icon: 'fa-trophy', bg: 'rgba(249, 115, 22, 0.16)', color: '#ea580c' };
         case 'admin':
         case 'points':
         case 'badge':
@@ -82,7 +84,7 @@
           <div class="leqaa-card p-8 text-center">
             <i class="fa-regular fa-bell-slash text-[28px] text-slate-400 mb-2 block"></i>
             <div class="text-[13px] font-bold" style="color: var(--text-main)">لا توجد إشعارات جديدة</div>
-            <div class="text-[11.5px] mt-1" style="color: var(--text-muted)">ستظهر هنا تنبيهات الإعجابات والتعليقات والردود وقبول الصداقة وإشعارات الإدارة</div>
+            <div class="text-[11.5px] mt-1" style="color: var(--text-muted)">ستظهر هنا تنبيهات الإعجابات والتعليقات والردود والترقيات وإشعارات الإدارة</div>
           </div>`;
         return;
       }
@@ -171,7 +173,6 @@
           Object.keys(val).forEach((k) => {
             const item = val[k];
             if (!item) return;
-            // تنظيف تلقائي لأي إشعار قديم من نوع message لضمان الفصل التام
             if (item.type === 'message') {
               remove(ref(db, `notifications/${myUid}/${k}`)).catch(() => {});
               return;
