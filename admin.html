@@ -190,7 +190,8 @@
               <button type="button" data-mfilter="online" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">متصل الآن</button>
               <button type="button" data-mfilter="staff" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">الطاقم الإداري</button>
               <button type="button" data-mfilter="verified" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">موثّقون</button>
-              <button type="button" data-mfilter="max" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">نخبة الماكس V</button>
+              <button type="button" data-mfilter="vip" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">مشتركو VIP</button>
+              <button type="button" data-mfilter="max" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">نخبة الماكس</button>
               <button type="button" data-mfilter="banned" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">محظورون</button>
             </div>
           </div>
@@ -271,6 +272,22 @@
         </div>
         <p class="text-[11px] mb-3" style="color: var(--text-muted)">اختر المجموعة الرسمية للعضو (يتغير لون اسمه وصلاحياته تلقائياً في كل صفحات الموقع):</p>
         <div id="roleOptionsGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- 2B. VIP Subscription Modal (Owner Only) -->
+    <div id="vipModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="vipModalTitle" class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--vip-gold)">
+            <i class="fa-solid fa-gem"></i>
+            <span>إدارة اشتراك VIP</span>
+          </h2>
+          <button type="button" onclick="closeModal('vipModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+        </div>
+        <div id="vipCurrentStatus" class="rounded-[11px] p-2.5 mb-3 text-[11.5px] font-bold border" style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-body)"></div>
+        <div id="vipPlanOptionsGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </div>
 
@@ -429,6 +446,8 @@
       { key: 'like', label: 'استلام إعجاب', max: 10 },
       { key: 'friend', label: 'قبول صداقة', max: 10 },
       { key: 'daily', label: 'الدخول اليومي', max: 25 },
+      { key: 'referral', label: 'دعوة صديق جديد', max: 10 },
+      { key: 'taskBonus', label: 'إكمال مهام اليوم', max: 25 },
       { key: 'dailyCap', label: 'السقف اليومي (24س)', max: 1000 }
     ];
 
@@ -501,6 +520,7 @@
           (memberFilter === 'online' && isOnline) ||
           (memberFilter === 'staff' && rank.isStaff) ||
           (memberFilter === 'verified' && rank.isVerified) ||
+          (memberFilter === 'vip' && rank.isVip) ||
           (memberFilter === 'max' && rank.isMax) ||
           (memberFilter === 'banned' && m.banned);
         const matchQ = !q || (m.name || '').toLowerCase().includes(q) || (m.email || '').toLowerCase().includes(q);
@@ -531,12 +551,13 @@
         let actionsHtml = '';
         if (isOwner) {
           actionsHtml = `
-            <div class="grid grid-cols-5 gap-1 pt-1.5 border-t" style="border-color: var(--border-soft)">
-              <button type="button" onclick="openPointsModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[10.5px] font-bold cursor-pointer">النقاط</button>
-              <button type="button" onclick="openRoleModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-purple-50 text-purple-700 text-[10.5px] font-bold cursor-pointer">الرتبة</button>
-              <button type="button" onclick="toggleVerify('${m.uid}')" class="py-1.5 rounded-[9px] ${rank.isVerified ? 'bg-sky-500 text-white' : 'bg-sky-50 text-sky-700'} text-[10.5px] font-bold cursor-pointer">${rank.isVerified ? 'موثّق ✓' : 'توثيق'}</button>
-              <button type="button" onclick="handleBanClick('${m.uid}')" class="py-1.5 rounded-[9px] ${m.banned ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'} text-[10.5px] font-bold cursor-pointer">${m.banned ? 'فك حظر' : 'حظر'}</button>
-              <button type="button" onclick="requestDeleteMember('${m.uid}')" class="py-1.5 rounded-[9px] bg-slate-100 text-slate-600 hover:text-red-600 text-[10.5px] font-bold cursor-pointer">حذف</button>
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t" style="border-color: var(--border-soft)">
+              <button type="button" onclick="openPointsModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"><i class="fa-solid fa-coins text-[10px]"></i><span>النقاط</span></button>
+              <button type="button" onclick="openRoleModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-purple-50 text-purple-700 text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"><i class="fa-solid fa-user-tag text-[10px]"></i><span>الرتبة</span></button>
+              <button type="button" onclick="openVipModal('${m.uid}')" class="py-1.5 rounded-[9px] ${rank.isVip ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700'} text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"><i class="fa-solid fa-gem text-[10px]"></i><span>${rank.isVip ? rank.vip.shortLabel : 'VIP'}</span></button>
+              <button type="button" onclick="toggleVerify('${m.uid}')" class="py-1.5 rounded-[9px] ${rank.isVerified ? 'bg-sky-500 text-white' : 'bg-sky-50 text-sky-700'} text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check text-[10px]"></i><span>${rank.isVerified ? 'موثّق' : 'توثيق'}</span></button>
+              <button type="button" onclick="handleBanClick('${m.uid}')" class="py-1.5 rounded-[9px] ${m.banned ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'} text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"><i class="fa-solid ${m.banned ? 'fa-unlock' : 'fa-ban'} text-[10px]"></i><span>${m.banned ? 'فك حظر' : 'حظر'}</span></button>
+              <button type="button" onclick="requestDeleteMember('${m.uid}')" class="py-1.5 rounded-[9px] bg-slate-100 text-slate-600 hover:text-red-600 text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"><i class="fa-solid fa-trash-can text-[10px]"></i><span>حذف</span></button>
             </div>`;
         } else if (canBanTarget) {
           actionsHtml = `
@@ -547,7 +568,7 @@
         }
 
         return `
-          <article class="leqaa-card !rounded-[15px] p-3 flex flex-col gap-2.5 animate-fade-up">
+          <article class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} !rounded-[15px] p-3 flex flex-col gap-2.5 animate-fade-up">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 ${Laqaa.renderAvatarHtml(m.uid, m, { sizeClass: 'w-[42px] h-[42px]', showOnline: true, isBlocked: m.banned })}
@@ -555,7 +576,7 @@
                   <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                     ${Laqaa.renderNameHtml(m.uid, m, { href: `./profile.html?uid=${encodeURIComponent(m.uid)}`, className: 'text-[13px] font-extrabold', style: 'color: var(--text-main)' })}
                     ${Laqaa.renderRolePillHtml(m.uid, m)}
-                    ${rank.isMax ? '<span class="leqaa-role-pill leqaa-pill-max">MAX V</span>' : ''}
+                    ${rank.isVip ? Laqaa.renderVipPillHtml(m.uid, m, true) : ''}${rank.isMax ? '<span class="leqaa-role-pill leqaa-pill-max">MAX V</span>' : ''}
                   </div>
                   <div class="text-[11px] font-medium mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
                     <span class="font-bold" style="color: var(--primary-title)">${rank.pts.toLocaleString('en-US')} نقطة</span>
@@ -592,12 +613,12 @@
         await sendNotification(m.uid, {
           type: 'badge',
           text: nextVerified
-            ? '✅ مبروك! قامت إدارة لقاء العرب بتوثيق حسابك بالشارة الزرقاء'
+            ? 'مبروك! قامت إدارة لقاء العرب بتوثيق حسابك بالشارة الزرقاء'
             : 'قامت إدارة لقاء العرب بإلغاء شارة التوثيق عن حسابك',
           link: './profile.html'
         });
       }
-      Laqaa.toast(nextVerified ? `تم توثيق حساب ${m.name} ✓` : `تم إلغاء توثيق ${m.name}`);
+      Laqaa.toast(nextVerified ? `تم توثيق حساب ${m.name} ` : `تم إلغاء توثيق ${m.name}`);
     };
 
     // Owner: Points Modal (مع قفل/فك قفل الماكس تلقائياً)
@@ -702,7 +723,78 @@
         link: './profile.html'
       });
       closeModal('roleModal');
-      Laqaa.toast(`تم تعيين ${m.name} برتبة "${r.label}" ✓`);
+      Laqaa.toast(`تم تعيين ${m.name} برتبة "${r.label}" `);
+    };
+
+
+    // Owner: VIP Subscription Manager (الدائم حصري للمدير العام فقط)
+    window.openVipModal = (uid) => {
+      if (!myRoleMeta?.isOwner) return;
+      const m = members.find((x) => x.uid === uid);
+      if (!m) return;
+      targetMemberUid = uid;
+      const vip = Laqaa.getVipInfo(m);
+      document.getElementById('vipModalTitle').innerHTML = `<i class="fa-solid fa-gem"></i><span>اشتراك VIP: ${escapeHtml(m.name)}</span>`;
+      document.getElementById('vipCurrentStatus').textContent = vip.active
+        ? `الحالة الحالية: ${vip.label} (${vip.remainingText})`
+        : 'الحالة الحالية: غير مشترك في VIP';
+
+      const plans = [
+        { id: 'daily',   label: 'VIP يومي',    desc: 'لمدة 24 ساعة',  icon: 'fa-bolt' },
+        { id: 'weekly',  label: 'VIP أسبوعي',  desc: 'لمدة 7 أيام',   icon: 'fa-calendar-week' },
+        { id: 'monthly', label: 'VIP شهري',    desc: 'لمدة 30 يوماً', icon: 'fa-gem' },
+        { id: 'yearly',  label: 'VIP سنوي',    desc: 'لمدة 365 يوماً', icon: 'fa-crown' }
+      ];
+      if (m.uid === window.LaqaaFB.ADMIN_UID) {
+        plans.push({ id: 'permanent', label: 'VIP دائم', desc: 'حصري للمدير العام فقط', icon: 'fa-infinity' });
+      }
+      plans.push({ id: 'none', label: 'إلغاء VIP', desc: 'إرجاع الحساب عادي', icon: 'fa-xmark', danger: true });
+
+      document.getElementById('vipPlanOptionsGrid').innerHTML = plans.map((p) => `
+        <button type="button" onclick="applyVipPlan('${p.id}')"
+          class="p-2.5 rounded-[12px] border text-right flex flex-col gap-1 cursor-pointer active:scale-95 transition ${p.danger ? 'bg-red-50 border-red-200 text-red-600' : ''}"
+          style="${p.danger ? '' : `background: var(--surface-soft); border-color: ${vip.plan === p.id ? '#f59e0b' : 'var(--border)'}`}">
+          <span class="text-[12px] font-extrabold flex items-center gap-1.5" style="${p.danger ? '' : 'color: var(--text-main)'}">
+            <i class="fa-solid ${p.icon} ${p.danger ? 'text-red-500' : 'text-amber-500'} text-[11px]"></i>
+            <span>${p.label}</span>
+          </span>
+          <span class="text-[10.5px]" style="${p.danger ? 'color: #dc2626' : 'color: var(--text-muted)'}">${p.desc}</span>
+        </button>`).join('');
+
+      openModal('vipModal');
+    };
+
+    window.applyVipPlan = async (planId) => {
+      if (!myRoleMeta?.isOwner) return;
+      const m = members.find((x) => x.uid === targetMemberUid);
+      if (!m) return;
+      if (planId === 'permanent' && m.uid !== window.LaqaaFB.ADMIN_UID) {
+        return Laqaa.toast('اشتراك VIP الدائم حصري للمدير العام فقط', 'fa-lock');
+      }
+
+      const planMeta = window.LaqaaFB.VIP_PLANS[planId];
+      if (!planMeta) return;
+
+      const now = window.LaqaaFB.getServerNow();
+      const vipUntil = (planId === 'none' || planId === 'permanent') ? 0 : (now + planMeta.durationMs);
+      const { db, ref, update, sendNotification } = window.LaqaaFB;
+
+      await update(ref(db, `users/${m.uid}`), {
+        vipPlan: planId,
+        vipUntil
+      });
+      await addLog(planId === 'none' ? `إلغاء اشتراك VIP عن ${m.name}` : `تفعيل ${planMeta.label} للعضو ${m.name}`);
+      if (m.uid !== window.LaqaaFB.ADMIN_UID) {
+        await sendNotification(m.uid, {
+          type: 'vip',
+          text: planId === 'none'
+            ? 'تم إنهاء اشتراك VIP الخاص بحسابك من قِبل الإدارة'
+            : `مبروك! تم تفعيل ${planMeta.label} على حسابك بجميع المزايا الذهبية`,
+          link: './profile.html'
+        });
+      }
+      closeModal('vipModal');
+      Laqaa.toast(planId === 'none' ? `تم إلغاء VIP عن ${m.name}` : `تم تفعيل ${planMeta.label} لـ ${m.name}`, 'fa-gem');
     };
 
     // Admin/Owner: Ban / Unban
@@ -788,7 +880,7 @@
       await set(ref(db, 'settings/points_config'), nextCfg);
       await addLog('تحديث إعدادات نقاط التفاعل والسقف اليومي');
       closeModal('pointsConfigModal');
-      Laqaa.toast('تم حفظ إعدادات النقاط بنجاح ✓');
+      Laqaa.toast('تم حفظ إعدادات النقاط بنجاح ');
     });
 
     document.getElementById('openBroadcastBtn').addEventListener('click', () => {
@@ -891,13 +983,13 @@
               </div>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
-              ${t.pinned ? '<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#2463eb]">مثبت 📌</span>' : ''}
-              ${t.locked ? '<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">مغلق 🔒</span>' : ''}
+              ${t.pinned ? '<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#2463eb]"><i class="fa-solid fa-thumbtack ml-1"></i>مثبت</span>' : ''}
+              ${t.locked ? '<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-lock ml-1"></i>مغلق</span>' : ''}
             </div>
           </div>
           <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t" style="border-color: var(--border-soft)">
             <button type="button" onclick="previewTopic('${t.id}')" class="py-1.5 rounded-[9px] border text-[11px] font-bold cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">معاينة</button>
-            <button type="button" onclick="togglePinTopic('${t.id}', ${Boolean(t.pinned)})" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[11px] font-bold cursor-pointer">${t.pinned ? 'إلغاء' : 'تثبيت'}</button>
+            ${myRoleMeta?.isAdmin ? `<button type="button" onclick="togglePinTopic('${t.id}', ${Boolean(t.pinned)})" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[11px] font-bold cursor-pointer">${t.pinned ? 'إلغاء' : 'تثبيت'}</button>` : '<span class="py-1.5 rounded-[9px] bg-slate-100 text-slate-400 text-[10.5px] font-bold text-center">للإدارة</span>'}
             <button type="button" onclick="toggleLockTopic('${t.id}', ${Boolean(t.locked)})" class="py-1.5 rounded-[9px] bg-amber-50 text-amber-800 text-[11px] font-bold cursor-pointer">${t.locked ? 'فتح' : 'قفل'}</button>
             <button type="button" onclick="requestDeleteTopic('${t.id}')" class="py-1.5 rounded-[9px] bg-red-50 text-red-600 text-[11px] font-bold cursor-pointer">حذف</button>
           </div>
@@ -1055,7 +1147,7 @@
       const { db, ref, set } = window.LaqaaFB;
       await set(ref(db, 'settings/chatLocked'), e.target.checked);
       await addLog(e.target.checked ? 'قفل الدردشة العامة' : 'فتح الدردشة العامة');
-      Laqaa.toast(e.target.checked ? 'تم قفل الدردشة العامة 🔒' : 'تم فتح الدردشة العامة 🔓');
+      Laqaa.toast(e.target.checked ? 'تم قفل الدردشة العامة' : 'تم فتح الدردشة العامة');
     });
 
     document.getElementById('toggleRegistration').addEventListener('change', async (e) => {

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>المهام اليومية والدعوات — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="tasks">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3.5">
+
+      <!-- Banner -->
+      <section class="rounded-[18px] p-4 text-white shadow-md flex items-center justify-between gap-3"
+               style="background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 100%);">
+        <div>
+          <h1 class="text-[16px] font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-list-check"></i>
+            <span>المهام اليومية والدعوات</span>
+          </h1>
+          <p class="text-[11.5px] text-white/90 mt-0.5">أكمل مهامك اليومية وادعُ أصدقاءك لزيادة نقاطك</p>
+        </div>
+        <span id="tasksProgressPill" class="bg-white/20 border border-white/30 px-3 py-1 rounded-full text-[12px] font-extrabold shrink-0">0 / 4</span>
+      </section>
+
+      <!-- Daily Tasks Card -->
+      <section class="leqaa-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[13.5px] font-extrabold" style="color: var(--primary-title)">تحديات اليوم</h2>
+          <span id="dailyBonusHint" class="text-[11px] font-bold text-emerald-600">+15 نقطة عند الإكمال</span>
+        </div>
+
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-soft)">
+          <div id="tasksBar" class="h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div id="tasksList" class="space-y-2">
+          <div class="text-center py-5 text-[12px]" style="color: var(--text-muted)">جاري تحميل مهام اليوم...</div>
+        </div>
+
+        <button id="claimDailyBonusBtn" type="button" disabled
+          class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 text-[12.5px] font-bold flex items-center justify-center gap-2 transition cursor-not-allowed">
+          <i class="fa-solid fa-gift"></i>
+          <span id="claimDailyBonusText">أكمل المهام الأربع لاستلام المكافأة</span>
+        </button>
+      </section>
+
+      <!-- Real Referral Invite Card -->
+      <section class="leqaa-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[13.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-user-plus text-[#2463eb]"></i>
+            <span>رابط الدعوة الخاص بك</span>
+          </h2>
+          <span id="refCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">0 مدعو</span>
+        </div>
+
+        <p class="text-[11.5px] leading-relaxed" style="color: var(--text-muted)">
+          شارك رابطك الخاص مع أصدقائك؛ عند تسجيل أي صديق جديد عبر رابطك تصلك مكافأة نقاط تلقائياً وإشعار فوري.
+        </p>
+
+        <div class="flex items-center gap-1.5">
+          <input id="myRefLinkInput" type="text" readonly dir="ltr" value="—"
+            class="flex-1 rounded-xl px-3 py-2 text-[11.5px] border outline-none" />
+          <button id="copyRefLinkBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition">
+            <i class="fa-regular fa-copy"></i>
+            <span>نسخ</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    const TASKS_DEF = [
+      { key: 'login',   title: 'تسجيل الحضور اليومي',     target: 1, icon: 'fa-calendar-check', link: './index.html' },
+      { key: 'post',    title: 'نشر منشور في المجتمع',    target: 1, icon: 'fa-pen-to-square',  link: './index.html' },
+      { key: 'comment', title: 'إضافة تعليقين على المنشورات', target: 2, icon: 'fa-comment-dots',   link: './index.html' },
+      { key: 'chat',    title: 'إرسال 3 رسائل بالدردشة',  target: 3, icon: 'fa-comments',       link: './chat.html' }
+    ];
+
+    let myUid = null;
+    let todayData = {};
+    let taskUnsub = null;
+
+    function renderTasks() {
+      let doneCount = 0;
+      const html = TASKS_DEF.map((t) => {
+        const cur = Math.min(t.target, Number(todayData[t.key]) || 0);
+        const done = cur >= t.target;
+        if (done) doneCount++;
+        return `
+          <a href="${t.link}" class="flex items-center justify-between gap-2.5 p-3 rounded-xl border no-underline transition"
+             style="background: ${done ? 'var(--soft-blue-bg)' : 'var(--surface-soft)'}; border-color: ${done ? 'var(--soft-blue-border)' : 'var(--border-soft)'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500 text-white' : ''}"
+                    style="${done ? '' : 'background: var(--surface); color: var(--primary)'}">
+                <i class="fa-solid ${done ? 'fa-check' : t.icon} text-[14px]"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[12.5px] font-bold truncate" style="color: var(--text-main)">${t.title}</div>
+                <div class="text-[10.5px] font-semibold" style="color: ${done ? '#16a34a' : 'var(--text-muted)'}">
+                  ${done ? 'مكتملة' : `التقدم: ${cur} / ${t.target}`}
+                </div>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${done ? 'bg-emerald-100 text-emerald-700' : ''}"
+                  style="${done ? '' : 'background: var(--surface); color: var(--primary-title)'}">
+              ${cur}/${t.target}
+            </span>
+          </a>`;
+      }).join('');
+
+      document.getElementById('tasksList').innerHTML = html;
+      document.getElementById('tasksProgressPill').textContent = `${doneCount} / ${TASKS_DEF.length}`;
+      document.getElementById('tasksBar').style.width = `${Math.round((doneCount / TASKS_DEF.length) * 100)}%`;
+
+      const claimBtn = document.getElementById('claimDailyBonusBtn');
+      const claimText = document.getElementById('claimDailyBonusText');
+      const claimed = todayData.claimed === true;
+
+      if (claimed) {
+        claimBtn.disabled = true;
+        claimBtn.className = 'w-full py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[12.5px] font-bold flex items-center justify-center gap-2 cursor-default';
+        claimText.textContent = 'تم استلام مكافأة مهام اليوم بنجاح';
+      } else if (doneCount === TASKS_DEF.length) {
+        claimBtn.disabled = false;
+        claimBtn.className = 'w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition cursor-pointer';
+        claimText.textContent = 'استلام مكافأة إكمال المهام (+15 نقطة)';
+      } else {
+        claimBtn.disabled = true;
+        claimBtn.className = 'w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 text-[12.5px] font-bold flex items-center justify-center gap-2 cursor-not-allowed';
+        claimText.textContent = `أكمل المهام المتبقية (${TASKS_DEF.length - doneCount}) لاستلام المكافأة`;
+      }
+    }
+
+    document.getElementById('claimDailyBonusBtn').addEventListener('click', async () => {
+      if (!myUid || todayData.claimed === true) return;
+      const btn = document.getElementById('claimDailyBonusBtn');
+      btn.disabled = true;
+      try {
+        const { db, ref, set, getTodayKey, awardPoints } = window.LaqaaFB;
+        await set(ref(db, `daily_tasks/${myUid}/${getTodayKey()}/claimed`), true);
+        const res = await awardPoints(myUid, 'taskBonus');
+        Laqaa.toast(res?.delta ? `تم استلام مكافأة المهام (+${res.delta} نقطة)` : 'تم تسجيل إكمال مهام اليوم', 'fa-gift');
+      } catch {
+        Laqaa.toast('تعذر استلام المكافأة حالياً');
+      }
+    });
+
+    document.getElementById('copyRefLinkBtn').addEventListener('click', () => {
+      const val = document.getElementById('myRefLinkInput').value;
+      if (val && val !== '—') Laqaa.copyText(val, 'تم نسخ رابط الدعوة الخاص بك');
+    });
+
+    function countMyReferrals() {
+      if (!myUid) return;
+      const map = Laqaa.usersMap || {};
+      let cnt = 0;
+      Object.values(map).forEach((u) => { if (u && u.referredBy === myUid) cnt++; });
+      document.getElementById('refCountBadge').textContent = `${cnt} مدعو`;
+    }
+
+    function initTasks(user) {
+      if (!user) { window.location.href = './auth.html'; return; }
+      if (myUid === user.uid && taskUnsub) return;
+      if (taskUnsub) taskUnsub();
+      myUid = user.uid;
+
+      const base = window.location.href.replace(/tasks\.html.*$/, 'auth.html');
+      document.getElementById('myRefLinkInput').value = `${base}?ref=${encodeURIComponent(myUid)}`;
+      countMyReferrals();
+
+      const { db, ref, onValue, getTodayKey } = window.LaqaaFB;
+      const bonusVal = window.LaqaaFB.pointsConfig?.taskBonus ?? 15;
+      document.getElementById('dailyBonusHint').textContent = `+${bonusVal} نقطة عند الإكمال`;
+
+      taskUnsub = onValue(ref(db, `daily_tasks/${myUid}/${getTodayKey()}`), (snap) => {
+        todayData = snap.exists() ? snap.val() : { login: 1 };
+        renderTasks();
+      });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => initTasks(e.detail?.user || null));
+    window.addEventListener('laqaa:users-updated', countMyReferrals);
+    if (window.LaqaaFB?.authReady) initTasks(window.LaqaaFB.currentUser);
+  </script>
+</body>
+</html>

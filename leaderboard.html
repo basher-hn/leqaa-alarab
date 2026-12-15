@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>لوحة المتصدرين — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="leaderboard">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3">
+
+      <!-- Header Banner -->
+      <section class="rounded-[18px] p-4 text-white shadow-md flex items-center justify-between gap-3"
+               style="background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 100%);">
+        <div>
+          <h1 class="text-[16px] font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-300"></i>
+            <span>لوحة المتصدرين</span>
+          </h1>
+          <p class="text-[11.5px] text-white/90 mt-0.5">أكثر الأعضاء تفاعلاً وتميزاً في لقاء العرب</p>
+        </div>
+        <span id="lbCountPill" class="bg-white/20 border border-white/30 px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0">أفضل 20</span>
+      </section>
+
+      <!-- Filter Tabs -->
+      <div id="lbTabs" class="leqaa-card p-1.5 grid grid-cols-3 gap-1.5">
+        <button type="button" data-f="points" class="lb-tab py-1.5 rounded-xl text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer">الأعلى نقاطاً</button>
+        <button type="button" data-f="vip" class="lb-tab py-1.5 rounded-xl text-[11.5px] font-semibold cursor-pointer" style="color: var(--text-body)">نخبة VIP</button>
+        <button type="button" data-f="verified" class="lb-tab py-1.5 rounded-xl text-[11.5px] font-semibold cursor-pointer" style="color: var(--text-body)">الموثّقون</button>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <section id="podiumBox" class="hidden grid grid-cols-3 gap-2 items-end pt-2"></section>
+
+      <!-- Ranked List -->
+      <section id="lbList" class="space-y-2">
+        <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل المتصدرين...</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    let allUsers = [];
+    let activeFilter = 'points';
+
+    function renderLeaderboard() {
+      let list = allUsers.filter((u) => !u.banned);
+      if (activeFilter === 'vip') {
+        list = list.filter((u) => Laqaa.getVipInfo(u).active);
+      } else if (activeFilter === 'verified') {
+        list = list.filter((u) => u.verified === true);
+      }
+      list.sort((a, b) => (b.points || 0) - (a.points || 0));
+      const top = list.slice(0, 20);
+      document.getElementById('lbCountPill').textContent = `${top.length} عضو`;
+
+      const podiumBox = document.getElementById('podiumBox');
+      const listBox = document.getElementById('lbList');
+
+      if (!top.length) {
+        podiumBox.classList.add('hidden');
+        listBox.innerHTML = `<div class="leqaa-card p-7 text-center text-[12.5px]" style="color: var(--text-muted)">لا يوجد أعضاء في هذا التصنيف حالياً.</div>`;
+        return;
+      }
+
+      if (top.length >= 3) {
+        podiumBox.classList.remove('hidden');
+        const order = [
+          { u: top[1], pos: 2, medalCls: 'text-slate-400', hCls: 'pt-3', badgeBg: 'bg-slate-400' },
+          { u: top[0], pos: 1, medalCls: 'text-amber-400', hCls: 'pt-4 pb-3.5 border-amber-300', badgeBg: 'bg-amber-500' },
+          { u: top[2], pos: 3, medalCls: 'text-orange-500', hCls: 'pt-3', badgeBg: 'bg-orange-500' }
+        ];
+        podiumBox.innerHTML = order.map(({ u, pos, medalCls, hCls, badgeBg }) => {
+          const rank = Laqaa.calcRank(u.points || 0, u);
+          return `
+            <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} p-2.5 ${hCls} flex flex-col items-center text-center no-underline">
+              <i class="fa-solid ${pos === 1 ? 'fa-crown' : 'fa-medal'} ${medalCls} text-[15px] mb-1.5"></i>
+              ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: pos === 1 ? 'w-14 h-14' : 'w-11 h-11', showOnline: true })}
+              <div class="mt-2 w-full flex justify-center">
+                ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[11.5px] font-extrabold', style: 'color: var(--text-main)' })}
+              </div>
+              <div class="text-[10.5px] font-bold mt-0.5" style="color: var(--primary)">${rank.pts.toLocaleString('en-US')} نقطة</div>
+              <span class="mt-1 ${badgeBg} text-white text-[9.5px] font-extrabold px-2 py-0.5 rounded-full">#${pos}</span>
+            </a>`;
+        }).join('');
+      } else {
+        podiumBox.classList.add('hidden');
+      }
+
+      const rest = top.length >= 3 ? top.slice(3) : top;
+      const startRank = top.length >= 3 ? 4 : 1;
+
+      if (!rest.length) {
+        listBox.innerHTML = '';
+        return;
+      }
+
+      listBox.innerHTML = rest.map((u, idx) => {
+        const num = startRank + idx;
+        const rank = Laqaa.calcRank(u.points || 0, u);
+        return `
+          <a href="./profile.html?uid=${encodeURIComponent(u.uid)}"
+             class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} p-3 flex items-center justify-between gap-2.5 no-underline">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[11.5px] font-extrabold shrink-0"
+                    style="background: var(--surface-soft); color: var(--primary-title)">#${num}</span>
+              ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: 'w-10 h-10', showOnline: true })}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13px] font-extrabold', style: 'color: var(--text-main)' })}
+                  ${rank.isStaff ? Laqaa.renderRolePillHtml(u.uid, u) : ''}
+                </div>
+                <div class="text-[11px] font-semibold mt-0.5 truncate" style="color: var(--text-muted)">
+                  المستوى ${rank.level} • ${rank.tierText}
+                </div>
+              </div>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="text-[13px] font-extrabold" style="color: var(--primary)">${rank.pts.toLocaleString('en-US')}</div>
+              <div class="text-[9.5px] font-semibold" style="color: var(--text-muted)">نقطة</div>
+            </div>
+          </a>`;
+      }).join('');
+    }
+
+    document.getElementById('lbTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('.lb-tab');
+      if (!b) return;
+      activeFilter = b.dataset.f;
+      document.querySelectorAll('.lb-tab').forEach((x) => {
+        x.className = 'lb-tab py-1.5 rounded-xl text-[11.5px] font-semibold cursor-pointer';
+        x.style.background = 'transparent';
+        x.style.color = 'var(--text-body)';
+      });
+      b.className = 'lb-tab py-1.5 rounded-xl text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer';
+      b.style.background = '#2463eb';
+      b.style.color = '#ffffff';
+      renderLeaderboard();
+    });
+
+    function syncUsers() {
+      const map = Laqaa.usersMap || {};
+      allUsers = Object.keys(map).map((k) => ({ uid: k, ...map[k] }));
+      renderLeaderboard();
+    }
+
+    window.addEventListener('laqaa:users-updated', syncUsers);
+    if (Object.keys(Laqaa.usersMap || {}).length) syncUsers();
+    else {
+      const boot = () => {
+        if (!window.LaqaaFB) return;
+        const { db, ref, get } = window.LaqaaFB;
+        get(ref(db, 'users')).then((s) => {
+          if (s.exists()) {
+            const val = s.val();
+            allUsers = Object.keys(val).map((k) => ({ uid: k, ...val[k] }));
+            renderLeaderboard();
+          }
+        }).catch(() => {});
+      };
+      if (window.LaqaaFB) boot();
+      else window.addEventListener('laqaa:fb-ready', boot);
+    }
+  </script>
+</body>
+</html>

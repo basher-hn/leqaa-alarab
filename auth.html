@@ -202,14 +202,14 @@
                 <div>
                   <label for="regCountry" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الدولة</label>
                   <select id="regCountry" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
-                    <option value="العراق 🇮🇶">العراق 🇮🇶</option>
-                    <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
-                    <option value="مصر 🇪🇬">مصر 🇪🇬</option>
-                    <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
-                    <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
-                    <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
-                    <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
-                    <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
+                    <option value="العراق">العراق</option>
+                    <option value="السعودية">السعودية</option>
+                    <option value="مصر">مصر</option>
+                    <option value="الإمارات">الإمارات</option>
+                    <option value="الأردن">الأردن</option>
+                    <option value="الكويت">الكويت</option>
+                    <option value="سوريا">سوريا</option>
+                    <option value="المغرب">المغرب</option>
                   </select>
                 </div>
               </div>
@@ -343,7 +343,8 @@
             await signOut(auth);
             return Laqaa.toast('عذراً، التسجيل للأعضاء الجدد مغلق حالياً');
           }
-          const profile = await ensureUserProfile(res.user);
+          const pendingRef = new URLSearchParams(window.location.search).get('ref') || localStorage.getItem('leqaa_ref_uid') || '';
+          const profile = await ensureUserProfile(res.user, { referredBy: pendingRef });
           if (profile?.banned && res.user.uid !== ADMIN_UID) {
             await signOut(auth);
             return Laqaa.toast(`تم حظر هذا الحساب: ${profile.banInfo || 'مخالفة القوانين'}`);
@@ -370,7 +371,8 @@
         try {
           const { auth, signInWithEmailAndPassword, signOut, ensureUserProfile, ADMIN_UID } = window.LaqaaFB;
           const res = await signInWithEmailAndPassword(auth, email, pass);
-          const profile = await ensureUserProfile(res.user);
+          const pendingRef = new URLSearchParams(window.location.search).get('ref') || localStorage.getItem('leqaa_ref_uid') || '';
+          const profile = await ensureUserProfile(res.user, { referredBy: pendingRef });
           if (profile?.banned && res.user.uid !== ADMIN_UID) {
             await signOut(auth);
             return Laqaa.toast(`تم حظر هذا الحساب: ${profile.banInfo || 'مخالفة القوانين'}`);
@@ -404,7 +406,8 @@
           const { auth, createUserWithEmailAndPassword, updateProfile, ensureUserProfile } = window.LaqaaFB;
           const res = await createUserWithEmailAndPassword(auth, email, pass);
           await updateProfile(res.user, { displayName: name });
-          await ensureUserProfile(res.user, { name, gender, country });
+          const pendingRef = new URLSearchParams(window.location.search).get('ref') || localStorage.getItem('leqaa_ref_uid') || '';
+          await ensureUserProfile(res.user, { name, gender, country, referredBy: pendingRef });
           Laqaa.toast('تم إنشاء حسابك في لقاء العرب بنجاح!');
           setTimeout(() => { window.location.href = './index.html'; }, 700);
         } catch (err) {

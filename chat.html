@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2463eb" />
-  <title>غرفة الدردشة العامة — لقاء العرب</title>
+  <title>غرف الدردشة العامة — لقاء العرب</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
@@ -23,7 +23,7 @@
     }
     .chat-header-gradient { background: linear-gradient(135deg, #2463eb 0%, #1d4ed8 100%); }
     .admin-glass-btn {
-      width: 38px; height: 38px; border-radius: 12px;
+      width: 36px; height: 36px; border-radius: 11px;
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.32);
       color: #ffffff; display: flex; align-items: center; justify-content: center;
@@ -47,41 +47,51 @@
   <div id="appShell" class="app-shell">
     <!-- 1. BLUE GRADIENT CHAT HEADER -->
     <div class="px-3 pt-2.5 shrink-0 z-10">
-      <header class="chat-header-gradient rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-[0_8px_20px_rgba(36,99,235,0.25)]">
+      <header class="chat-header-gradient rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_8px_20px_rgba(36,99,235,0.25)]">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="relative w-11 h-11 shrink-0">
-            <div class="w-11 h-11 rounded-[13px] overflow-hidden border-2 border-white shadow-sm bg-white/20 flex items-center justify-center text-white">
-              <i class="fa-solid fa-comments text-[19px]"></i>
+          <div class="relative w-10 h-10 shrink-0">
+            <div class="w-10 h-10 rounded-[12px] overflow-hidden border-2 border-white shadow-sm bg-white/20 flex items-center justify-center text-white">
+              <i id="roomHeaderIcon" class="fa-solid fa-comments text-[17px]"></i>
             </div>
-            <span class="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-[#22c55e] border-2 border-white"></span>
+            <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 rounded-full bg-[#22c55e] border-2 border-white"></span>
           </div>
           <div class="min-w-0">
-            <h1 class="text-white text-[15px] font-extrabold leading-tight truncate">غرفة الدردشة العامة</h1>
-            <p id="headerStatusText" class="text-white/90 text-[11.5px] font-semibold mt-0.5 truncate">متصل الآن • بث مباشر</p>
+            <h1 id="roomHeaderTitle" class="text-white text-[14.5px] font-extrabold leading-tight truncate">الديوانية العامة</h1>
+            <p id="headerStatusText" class="text-white/90 text-[11px] font-semibold mt-0.5 truncate">متصل الآن • بث مباشر</p>
           </div>
         </div>
 
-        <!-- Staff/Admin Actions -->
-        <div id="adminActions" class="hidden flex items-center gap-2 shrink-0">
+        <div id="adminActions" class="hidden flex items-center gap-1.5 shrink-0">
           <button id="lockRoomBtn" type="button" title="قفل / فتح الغرفة" class="admin-glass-btn">
-            <i id="lockRoomIcon" class="fa-solid fa-lock-open text-[15px]"></i>
+            <i id="lockRoomIcon" class="fa-solid fa-lock-open text-[14px]"></i>
           </button>
-          <button id="clearChatBtn" type="button" title="حذف جميع الرسائل" class="hidden admin-glass-btn">
-            <i class="fa-solid fa-trash-can text-[15px]"></i>
+          <button id="clearChatBtn" type="button" title="حذف رسائل الغرفة" class="hidden admin-glass-btn">
+            <i class="fa-solid fa-trash-can text-[14px]"></i>
           </button>
         </div>
       </header>
+
+      <!-- Compact Room Switcher Pills -->
+      <div id="roomsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5"></div>
     </div>
 
-    <!-- 2. ROOM LOCKED BANNER -->
-    <div id="roomLockedBanner" class="hidden px-3 pt-2 shrink-0 animate-pop">
+    <!-- 2. ROOM LOCKED / MUTED BANNER -->
+    <div id="roomLockedBanner" class="hidden px-3 pt-1.5 shrink-0 animate-pop">
       <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 text-[11.5px] font-bold flex items-center gap-2">
-        <span>🔒 تم قفل الغرفة من قبل الإدارة — الكتابة متاحة للطاقم الإداري والمشرفين فقط</span>
+        <i class="fa-solid fa-lock text-amber-600"></i>
+        <span>تم قفل الدردشة من قبل الإدارة — الكتابة متاحة للطاقم الإداري والمشرفين فقط</span>
+      </div>
+    </div>
+
+    <div id="mutedBanner" class="hidden px-3 pt-1.5 shrink-0 animate-pop">
+      <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-[11.5px] font-bold flex items-center gap-2">
+        <i class="fa-solid fa-volume-xmark text-red-600"></i>
+        <span id="mutedBannerText">تم كتمك مؤقتاً في الدردشة</span>
       </div>
     </div>
 
     <!-- 3. CHAT MESSAGES AREA -->
-    <div class="flex-1 px-3 py-2.5 overflow-hidden flex flex-col">
+    <div class="flex-1 px-3 py-2 overflow-hidden flex flex-col">
       <main id="chatMessages"
         class="chat-wallpaper flex-1 rounded-[18px] border p-3 overflow-y-auto no-scrollbar flex flex-col gap-3"
         style="border-color: var(--border)">
@@ -90,56 +100,53 @@
     </div>
 
     <!-- 4. BOTTOM MESSAGE INPUT BAR -->
-    <div class="border-t px-3 py-2.5 shrink-0 relative" style="background: var(--surface); border-color: var(--border-soft)">
-      <div id="emojiPopover" class="hidden absolute bottom-[66px] right-3 left-3 leqaa-card p-3 z-30 animate-pop">
-        <div class="flex items-center justify-between pb-2 mb-2 border-b" style="border-color: var(--border-soft)">
-          <span class="text-[12px] font-extrabold" style="color: var(--primary-title)">اختر رمزاً تعبيرياً</span>
-          <button id="closeEmojiBtn" type="button" class="leqaa-icon-btn !w-6 !h-6 !rounded-full">&times;</button>
+    <div class="border-t px-3 py-2 shrink-0 relative" style="background: var(--surface); border-color: var(--border-soft)">
+      <!-- Reply Preview Strip -->
+      <div id="replyPreviewStrip" class="hidden mb-2 rounded-xl px-3 py-1.5 border border-r-[3px] border-r-[#2463eb] flex items-center justify-between gap-2 animate-pop"
+           style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+        <div class="min-w-0">
+          <div id="replyPreviewTo" class="text-[11px] font-extrabold text-[#2463eb] truncate"></div>
+          <div id="replyPreviewText" class="text-[11px] truncate" style="color: var(--text-muted)"></div>
         </div>
-        <div id="emojiGrid" class="grid grid-cols-8 gap-1 max-h-[150px] overflow-y-auto no-scrollbar"></div>
+        <button id="cancelReplyBtn" type="button" class="leqaa-icon-btn !w-6 !h-6 !rounded-full shrink-0"><i class="fa-solid fa-xmark text-[10px]"></i></button>
       </div>
 
+      <!-- Image Attachment Preview Strip -->
       <div id="imagePreviewStrip" class="hidden mb-2 rounded-xl p-2 border flex items-center justify-between gap-2.5 animate-pop" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img id="previewThumb" src="" alt="معاينة" class="w-11 h-11 rounded-lg object-cover border border-white shrink-0" />
+          <img id="previewThumb" src="" alt="معاينة" class="w-10 h-10 rounded-lg object-cover border border-white shrink-0" />
           <div class="min-w-0">
             <div class="text-[12px] font-extrabold truncate" style="color: var(--primary-title)">صورة جاهزة للإرسال</div>
             <div id="previewFileName" class="text-[11px] truncate" style="color: var(--text-muted)"></div>
           </div>
         </div>
-        <button id="cancelImageBtn" type="button" class="leqaa-icon-btn !w-7 !h-7 !rounded-full shrink-0">&times;</button>
+        <button id="cancelImageBtn" type="button" class="leqaa-icon-btn !w-7 !h-7 !rounded-full shrink-0"><i class="fa-solid fa-xmark text-[11px]"></i></button>
       </div>
 
       <form id="chatForm" class="flex items-center gap-2">
         <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
-        <div class="flex-1 h-[46px] border rounded-full px-1.5 flex items-center gap-1 transition" style="background: var(--surface-soft); border-color: var(--border)">
-          <button id="emojiBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-[#2463eb] cursor-pointer shrink-0">
-            <i class="fa-regular fa-face-smile text-[18px]"></i>
-          </button>
+        <div class="flex-1 h-[44px] border rounded-full px-2 flex items-center gap-1 transition" style="background: var(--surface-soft); border-color: var(--border)">
           <input id="messageInput" type="text" autocomplete="off" placeholder="اكتب رسالة..."
-            class="flex-1 min-w-0 h-full bg-transparent text-[13.5px] font-medium outline-none px-1" />
-          <button id="imageBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-[#2463eb] cursor-pointer shrink-0">
+            class="flex-1 min-w-0 h-full bg-transparent text-[13px] font-medium outline-none px-1.5" />
+          <button id="imageBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#2463eb] cursor-pointer shrink-0">
             <i class="fa-regular fa-image text-[17px]"></i>
           </button>
         </div>
 
         <button id="sendBtn" type="submit" aria-label="إرسال"
-          class="w-[46px] h-[46px] rounded-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white flex items-center justify-center shrink-0 shadow-[0_6px_16px_rgba(36,99,235,0.32)] active:scale-90 transition cursor-pointer">
-          <i id="sendIcon" class="fa-solid fa-paper-plane text-[16px]"></i>
+          class="w-[44px] h-[44px] rounded-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white flex items-center justify-center shrink-0 shadow-[0_6px_16px_rgba(36,99,235,0.32)] active:scale-90 transition cursor-pointer">
+          <i id="sendIcon" class="fa-solid fa-paper-plane text-[15px]"></i>
         </button>
       </form>
     </div>
 
-    <!-- 5. LONG-PRESS REPORT BOTTOM-SHEET MODAL -->
+    <!-- 5. LONG-PRESS ACTION & REPORT BOTTOM SHEET -->
     <div id="reportModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[26px] p-4 pb-5 shadow-2xl animate-sheet max-h-[88%] overflow-y-auto no-scrollbar" style="background: var(--surface)">
         <div class="w-11 h-1.5 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center border border-red-100"><i class="fa-solid fa-flag text-[13px]"></i></span>
-            <h2 class="text-[15px] font-extrabold" style="color: var(--text-main)">إبلاغ عن رسالة مسيئة</h2>
-          </div>
-          <button id="closeReportModalBtn" type="button" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">&times;</button>
+          <h2 class="text-[15px] font-extrabold" style="color: var(--primary-title)">خيارات الرسالة</h2>
+          <button id="closeReportModalBtn" type="button" class="leqaa-icon-btn !w-7 !h-7 !rounded-full"><i class="fa-solid fa-xmark text-[12px]"></i></button>
         </div>
 
         <div class="rounded-2xl p-3 mb-3 border" style="background: var(--surface-soft); border-color: var(--border)">
@@ -151,22 +158,46 @@
           <p id="reportPreviewText" class="text-[12.5px] leading-relaxed line-clamp-3" style="color: var(--text-body)"></p>
         </div>
 
-        <div class="mb-3">
-          <label class="block text-[12px] font-bold mb-2" style="color: var(--text-body)">اختر سبب البلاغ:</label>
-          <div id="reportReasonsGrid" class="grid grid-cols-2 gap-2"></div>
+        <!-- Quick Actions: Reply + Mention -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="replyToMsgBtn" type="button" class="py-2.5 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-reply"></i><span>الرد على الرسالة</span>
+          </button>
+          <button id="mentionSenderBtn" type="button" class="py-2.5 rounded-xl border text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                  style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+            <i class="fa-solid fa-at"></i><span>منشن العضو</span>
+          </button>
         </div>
 
-        <textarea id="reportExtraInput" rows="2" placeholder="تفاصيل إضافية (اختياري)..."
-          class="w-full border rounded-xl px-3 py-2 text-[12.5px] outline-none resize-none mb-3.5"></textarea>
-
-        <button id="submitReportBtn" type="button" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[13px] font-bold cursor-pointer">
-          إرسال البلاغ للإدارة
-        </button>
+        <!-- Staff Quick Temp Mute Controls -->
+        <div id="staffMuteBox" class="hidden mb-3 p-2.5 rounded-xl border space-y-2" style="background: var(--surface-soft); border-color: var(--border)">
+          <div class="text-[11.5px] font-extrabold flex items-center gap-1.5 text-amber-700">
+            <i class="fa-solid fa-volume-xmark"></i><span>كتم مؤقت بالدردشة (صلاحية الإشراف)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="muteSender(10)" class="py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer">10 دقائق</button>
+            <button type="button" onclick="muteSender(60)" class="py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold cursor-pointer">ساعة</button>
+            <button type="button" onclick="muteSender(0)" class="py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">فك الكتم</button>
+          </div>
+        </div>
 
         <button id="deleteSingleMsgBtn" type="button"
-          class="hidden mt-2.5 w-full py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+          class="hidden mb-3 w-full py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-trash-can"></i><span>حذف هذه الرسالة</span>
         </button>
+
+        <!-- Report Section -->
+        <div class="pt-2.5 border-t" style="border-color: var(--border-soft)">
+          <label class="block text-[12px] font-bold mb-2 flex items-center gap-1.5 text-red-600">
+            <i class="fa-solid fa-flag text-[11px]"></i><span>أو إبلاغ الإدارة عن مخالفة:</span>
+          </label>
+          <div id="reportReasonsGrid" class="grid grid-cols-2 gap-2 mb-2.5"></div>
+          <textarea id="reportExtraInput" rows="2" placeholder="تفاصيل إضافية (اختياري)..."
+            class="w-full border rounded-xl px-3 py-2 text-[12px] outline-none resize-none mb-2.5"></textarea>
+          <button id="submitReportBtn" type="button" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[12.5px] font-bold cursor-pointer">
+            إرسال البلاغ للإدارة
+          </button>
+        </div>
       </div>
     </div>
 
@@ -176,7 +207,7 @@
         <div class="w-12 h-12 rounded-full bg-red-50 text-[#ef4444] border border-red-200 flex items-center justify-center mx-auto mb-3 text-[20px]">
           <i class="fa-solid fa-trash-can"></i>
         </div>
-        <h2 class="text-[15px] font-extrabold mb-1.5" style="color: var(--text-main)">حذف جميع الرسائل؟</h2>
+        <h2 class="text-[15px] font-extrabold mb-1.5" style="color: var(--text-main)">حذف جميع رسائل الغرفة؟</h2>
         <p class="text-[12px] leading-relaxed mb-4" style="color: var(--text-muted)">سيتم مسح جميع الرسائل والصور في هذه الغرفة بشكل نهائي.</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="confirmDeleteBtn" type="button" class="bg-[#ef4444] text-white text-[12.5px] font-bold py-2.5 rounded-xl cursor-pointer">نعم، احذف الكل</button>
@@ -187,7 +218,7 @@
 
     <!-- 7. FULLSCREEN IMAGE LIGHTBOX -->
     <div id="lightboxModal" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex-col items-center justify-center p-4 z-50">
-      <button id="closeLightboxBtn" type="button" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-xl font-bold cursor-pointer">&times;</button>
+      <button id="closeLightboxBtn" type="button" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-xl font-bold cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       <img id="lightboxImg" src="" alt="عرض الصورة" class="max-w-full max-h-[76%] rounded-2xl object-contain shadow-2xl animate-pop" />
       <p id="lightboxCaption" class="mt-3 text-white/90 text-[13px] font-semibold text-center max-w-[90%]"></p>
     </div>
@@ -197,19 +228,21 @@
   <script src="./layout.js"></script>
   <script>
     const REPORT_REASONS = ['كلام مسيء أو سباب', 'تحرش أو تنمر', 'إزعاج أو إعلانات (سبام)', 'محتوى غير لائق'];
-    const EMOJIS = ['😀','😂','🤣','😊','😍','🥰','😎','🤩','😘','😭','😡','🤔','🙌','👏','👍','👎','❤️','💔','🔥','✨','🎉','💯','🌹','🙏','🤝','🥳','😴','🤪','🫡','🫶','👌','🚀'];
 
     let currentUser = null;
     let currentProfile = null;
+    let activeRoomId = 'general';
+    let roomUnsub = null;
     let isRoomLocked = false;
     let pendingFile = null;
+    let replyToMsg = null;
+    let pendingMentionUid = null;
     let messages = [];
     let activeReportMsg = null;
     let selectedReportReason = REPORT_REASONS[0];
 
     const chatMessages = document.getElementById('chatMessages');
     const messageInput = document.getElementById('messageInput');
-    const emojiPopover = document.getElementById('emojiPopover');
     const imagePreviewStrip = document.getElementById('imagePreviewStrip');
     const previewThumb = document.getElementById('previewThumb');
     const previewFileName = document.getElementById('previewFileName');
@@ -225,31 +258,68 @@
       return new Date(ts).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
     }
     function myRole() {
-      if (!currentUser) return { isStaff: false, isAdmin: false };
+      if (!currentUser) return { isStaff: false, isAdmin: false, isOwner: false };
       return Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid);
     }
 
+    function renderRoomsBar() {
+      const rooms = window.LaqaaFB?.CHAT_ROOMS || [{ id: 'general', name: 'الديوانية العامة', icon: 'fa-comments', path: 'public_chat' }];
+      const curRoom = rooms.find((r) => r.id === activeRoomId) || rooms[0];
+      document.getElementById('roomHeaderTitle').textContent = curRoom.name;
+      document.getElementById('roomHeaderIcon').className = `fa-solid ${curRoom.icon} text-[17px]`;
+
+      document.getElementById('roomsBar').innerHTML = rooms.map((r) => {
+        const active = r.id === activeRoomId;
+        return `
+          <button type="button" data-room="${r.id}"
+            class="js-room-pill px-3 py-1.5 rounded-full text-[11.5px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${active ? 'bg-[#2463eb] text-white shadow-xs' : 'border'}"
+            style="${active ? '' : 'background: var(--surface); border-color: var(--border); color: var(--text-body)'}">
+            <i class="fa-solid ${r.icon} text-[11px]"></i>
+            <span>${r.name}</span>
+          </button>`;
+      }).join('');
+    }
+
+    document.getElementById('roomsBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-room-pill');
+      if (!btn || btn.dataset.room === activeRoomId) return;
+      activeRoomId = btn.dataset.room;
+      clearReply();
+      renderRoomsBar();
+      subscribeActiveRoom();
+    });
+
     function updateLockUI() {
       const rm = myRole();
+      const muteRem = (!rm.isStaff && currentProfile && window.LaqaaFB?.getMuteRemaining)
+        ? window.LaqaaFB.getMuteRemaining(currentProfile)
+        : 0;
+      const isMuted = muteRem > 0;
+
       document.getElementById('adminActions').classList.toggle('hidden', !rm.isStaff);
       document.getElementById('clearChatBtn').classList.toggle('hidden', !rm.isAdmin);
       document.getElementById('roomLockedBanner').classList.toggle('hidden', !isRoomLocked);
+      document.getElementById('mutedBanner').classList.toggle('hidden', !isMuted);
+      if (isMuted) {
+        const mins = Math.max(1, Math.ceil(muteRem / 60000));
+        document.getElementById('mutedBannerText').textContent = `تم كتمك مؤقتاً في الدردشة (متبقي ${mins} دقيقة)`;
+      }
+
       const onCnt = Laqaa._onlineCount || 0;
       document.getElementById('headerStatusText').textContent = isRoomLocked
-        ? 'الغرفة مقفلة 🔒'
+        ? 'الدردشة مقفلة مؤقتاً'
         : `${onCnt} متصل الآن • بث مباشر`;
 
       const lockBtn = document.getElementById('lockRoomBtn');
       const lockIcon = document.getElementById('lockRoomIcon');
       lockBtn.classList.toggle('locked-active', isRoomLocked);
-      lockIcon.className = isRoomLocked ? 'fa-solid fa-lock text-[15px]' : 'fa-solid fa-lock-open text-[15px]';
+      lockIcon.className = isRoomLocked ? 'fa-solid fa-lock text-[14px]' : 'fa-solid fa-lock-open text-[14px]';
 
-      const blocked = isRoomLocked && !rm.isStaff;
+      const blocked = (isRoomLocked && !rm.isStaff) || isMuted;
       messageInput.disabled = blocked;
       document.getElementById('sendBtn').disabled = blocked;
-      document.getElementById('emojiBtn').disabled = blocked;
       document.getElementById('imageBtn').disabled = blocked;
-      messageInput.placeholder = blocked ? 'الغرفة مقفلة حالياً...' : 'اكتب رسالة...';
+      messageInput.placeholder = isMuted ? 'أنت مكتوم مؤقتاً...' : (blocked ? 'الغرفة مقفلة حالياً...' : 'اكتب رسالة...');
     }
 
     function renderMessages(scrollToBottom = true) {
@@ -260,14 +330,14 @@
       const hint = document.createElement('div');
       hint.className = 'self-center border text-[10.5px] font-semibold px-3 py-1 rounded-full mb-1 text-center';
       hint.style.cssText = 'background: var(--surface); border-color: var(--border); color: var(--text-muted)';
-      hint.textContent = 'اضغط مطولاً على أي رسالة لتقديم بلاغ عن محتوى مسيء';
+      hint.innerHTML = '<i class="fa-solid fa-hand-pointer ml-1 text-[#2463eb]"></i>اضغط مطولاً على أي رسالة للرد أو المنشن أو الإبلاغ';
       chatMessages.appendChild(hint);
 
       if (!messages.length) {
         const empty = document.createElement('div');
         empty.className = 'flex-1 flex flex-col items-center justify-center text-center py-10 px-4';
         empty.style.color = 'var(--text-muted)';
-        empty.innerHTML = `<p class="text-[13.5px] font-bold">لا توجد رسائل في الغرفة حالياً</p><p class="text-[11.5px] mt-1">ابدأ المحادثة بإرسال رسالة أو صورة جديدة.</p>`;
+        empty.innerHTML = `<i class="fa-regular fa-comments text-[28px] mb-2 opacity-50"></i><p class="text-[13.5px] font-bold">لا توجد رسائل في هذه الغرفة حالياً</p><p class="text-[11.5px] mt-1">ابدأ المحادثة بإرسال رسالة أو صورة جديدة.</p>`;
         chatMessages.appendChild(empty);
         return;
       }
@@ -275,15 +345,26 @@
       messages.forEach((msg) => {
         const isSent = currentUser && msg.uid === currentUser.uid;
         const liveSender = Laqaa.getLiveUser(msg.uid, { name: msg.name, avatar: msg.avatar, role: msg.role });
+        const isVipBubble = liveSender.rank.isVip;
+
         const row = document.createElement('div');
         row.className = `flex ${isSent ? 'justify-start' : 'justify-end'} animate-pop`;
 
         const bubble = document.createElement('div');
         bubble.dataset.msgId = msg.id;
-        bubble.className = `msg-bubble max-w-[84%] rounded-[16px] ${isSent ? 'rounded-tr-[4px]' : 'rounded-tl-[4px]'} px-3 py-2 border shadow-xs cursor-pointer`;
-        bubble.style.cssText = isSent
-          ? 'background: var(--soft-blue-bg); border-color: var(--soft-blue-border);'
-          : 'background: var(--surface); border-color: var(--border);';
+        bubble.className = `msg-bubble ${isVipBubble ? 'leqaa-vip-bubble' : ''} max-w-[85%] rounded-[16px] ${isSent ? 'rounded-tr-[4px]' : 'rounded-tl-[4px]'} px-3 py-2 border shadow-xs cursor-pointer`;
+        if (!isVipBubble) {
+          bubble.style.cssText = isSent
+            ? 'background: var(--soft-blue-bg); border-color: var(--soft-blue-border);'
+            : 'background: var(--surface); border-color: var(--border);';
+        }
+
+        const replyQuoteHtml = msg.replyTo && msg.replyTo.name
+          ? `<div class="rounded-lg px-2.5 py-1.5 mb-1.5 border-r-[3px] border-r-[#2463eb] text-[11px]" style="background: rgba(36,99,235,0.07)">
+               <div class="font-extrabold text-[#2463eb] truncate"><i class="fa-solid fa-reply ml-1 text-[9.5px]"></i>${escapeHtml(msg.replyTo.name)}</div>
+               <div class="truncate" style="color: var(--text-muted)">${escapeHtml(msg.replyTo.text || 'صورة مرفقة')}</div>
+             </div>`
+          : '';
 
         bubble.innerHTML = `
           <div class="flex items-center gap-1.5 mb-1.5 pb-1 border-b" style="border-color: var(--border-soft)">
@@ -293,6 +374,7 @@
             ${Laqaa.renderNameHtml(msg.uid, { name: msg.name, role: msg.role }, { href: `./profile.html?uid=${encodeURIComponent(msg.uid || '')}`, stopPropagation: true, className: 'text-[12px] font-extrabold leading-none', style: 'color: var(--primary-title)' })}
             ${liveSender.rank.isStaff ? Laqaa.renderRolePillHtml(msg.uid, liveSender) : ''}
           </div>
+          ${replyQuoteHtml}
           ${msg.image ? `<img src="${msg.image}" data-caption="${escapeHtml(msg.text || '')}" class="js-msg-img w-full max-w-[230px] max-h-[195px] object-cover rounded-xl mb-1.5 cursor-pointer" />` : ''}
           ${msg.text ? `<p class="text-[13px] font-semibold leading-relaxed break-words" style="color: var(--text-main)">${escapeHtml(msg.text)}</p>` : ''}
           <div class="flex items-center justify-end gap-1 mt-1 text-[10px] font-medium" style="color: var(--text-muted)">
@@ -311,7 +393,22 @@
       }
     }
 
-    // Long-press to Report / Staff Delete
+    // Reply helpers
+    function setReply(msg) {
+      const live = Laqaa.getLiveUser(msg.uid, { name: msg.name });
+      replyToMsg = { id: msg.id, uid: msg.uid, name: live.name, text: (msg.text || 'صورة مرفقة').slice(0, 80) };
+      document.getElementById('replyPreviewTo').textContent = `الرد على ${live.name}`;
+      document.getElementById('replyPreviewText').textContent = replyToMsg.text;
+      document.getElementById('replyPreviewStrip').classList.remove('hidden');
+      messageInput.focus();
+    }
+    function clearReply() {
+      replyToMsg = null;
+      document.getElementById('replyPreviewStrip').classList.add('hidden');
+    }
+    document.getElementById('cancelReplyBtn').addEventListener('click', clearReply);
+
+    // Long-press & right-click
     let lpTimer = null, holdingEl = null, lpTriggered = false, startX = 0, startY = 0;
     function cancelLP() {
       if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
@@ -360,11 +457,14 @@
       document.getElementById('reportPreviewAvatar').src = liveSender.avatar;
       document.getElementById('reportPreviewSender').textContent = liveSender.name;
       document.getElementById('reportPreviewTime').textContent = formatTime(msg.createdAt);
-      document.getElementById('reportPreviewText').textContent = msg.text || '[صورة مرفقة]';
+      document.getElementById('reportPreviewText').textContent = msg.text || 'صورة مرفقة';
       renderReportReasons();
 
-      const canDel = myRole().isStaff || (currentUser && msg.uid === currentUser.uid);
+      const rm = myRole();
+      const canDel = rm.isStaff || (currentUser && msg.uid === currentUser.uid);
+      const canMute = rm.isStaff && msg.uid && msg.uid !== currentUser?.uid && !liveSender.rank.isAdmin;
       document.getElementById('deleteSingleMsgBtn').classList.toggle('hidden', !canDel);
+      document.getElementById('staffMuteBox').classList.toggle('hidden', !canMute);
       reportModal.classList.remove('hidden'); reportModal.classList.add('flex');
     }
 
@@ -372,31 +472,64 @@
     document.getElementById('closeReportModalBtn').addEventListener('click', closeReport);
     reportModal.addEventListener('click', (e) => { if (e.target === reportModal) closeReport(); });
 
+    document.getElementById('replyToMsgBtn').addEventListener('click', () => {
+      if (activeReportMsg) setReply(activeReportMsg);
+      closeReport();
+    });
+
+    document.getElementById('mentionSenderBtn').addEventListener('click', () => {
+      if (!activeReportMsg) return;
+      const live = Laqaa.getLiveUser(activeReportMsg.uid, { name: activeReportMsg.name });
+      pendingMentionUid = activeReportMsg.uid;
+      messageInput.value = `@${live.name} ` + messageInput.value;
+      closeReport();
+      messageInput.focus();
+    });
+
+    window.muteSender = async (minutes) => {
+      if (!activeReportMsg?.uid || !myRole().isStaff) return;
+      const { db, ref, update, getServerNow, sendNotification } = window.LaqaaFB;
+      const until = minutes > 0 ? (getServerNow() + minutes * 60 * 1000) : 0;
+      try {
+        await update(ref(db, `users/${activeReportMsg.uid}`), { chatMutedUntil: until });
+        await sendNotification(activeReportMsg.uid, {
+          type: 'admin',
+          text: minutes > 0 ? `تم كتمك مؤقتاً في الدردشة لمدة ${minutes} دقيقة` : 'تم فك الكتم عنك في الدردشة العامة',
+          link: './chat.html'
+        });
+        closeReport();
+        Laqaa.toast(minutes > 0 ? `تم كتم العضو لمدة ${minutes} دقيقة` : 'تم فك الكتم عن العضو', 'fa-volume-xmark');
+      } catch {
+        Laqaa.toast('تعذر تعديل حالة الكتم لهذا العضو');
+      }
+    };
+
     document.getElementById('submitReportBtn').addEventListener('click', async () => {
       if (!currentUser || !activeReportMsg) return Laqaa.toast('سجّل الدخول أولاً للإبلاغ');
       const { db, ref, push } = window.LaqaaFB;
       const u = Laqaa.getUser();
       const extra = document.getElementById('reportExtraInput').value.trim();
+      const curRoom = window.LaqaaFB.getChatRoom(activeRoomId);
       await push(ref(db, 'reports'), {
-        source: 'الدردشة العامة',
+        source: curRoom.name,
         reporterUid: currentUser.uid,
         reporterName: u.name || 'عضو',
         reportedName: activeReportMsg.name || 'عضو',
         reason: selectedReportReason + (extra ? ` (${extra})` : ''),
-        snippet: activeReportMsg.text || '[صورة]',
+        snippet: activeReportMsg.text || 'صورة مرفقة',
         status: 'open',
         createdAt: Date.now()
       });
       closeReport();
-      Laqaa.toast('تم إرسال البلاغ للإدارة بنجاح');
+      Laqaa.toast('تم إرسال البلاغ للإدارة بنجاح', 'fa-flag');
     });
 
     document.getElementById('deleteSingleMsgBtn').addEventListener('click', async () => {
       if (!activeReportMsg) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `public_chat/${activeReportMsg.id}`));
+      const { db, ref, remove, getChatRoom } = window.LaqaaFB;
+      await remove(ref(db, `${getChatRoom(activeRoomId).path}/${activeReportMsg.id}`));
       closeReport();
-      Laqaa.toast('تم حذف الرسالة');
+      Laqaa.toast('تم حذف الرسالة', 'fa-trash-can');
     });
 
     // Staff/Admin Controls
@@ -404,7 +537,7 @@
       if (!myRole().isStaff) return;
       const { db, ref, set } = window.LaqaaFB;
       await set(ref(db, 'settings/chatLocked'), !isRoomLocked);
-      Laqaa.toast(!isRoomLocked ? 'تم قفل الغرفة 🔒' : 'تم فتح الغرفة 🔓');
+      Laqaa.toast(!isRoomLocked ? 'تم قفل الدردشة العامة' : 'تم فتح الدردشة العامة', !isRoomLocked ? 'fa-lock' : 'fa-lock-open');
     });
     document.getElementById('clearChatBtn').addEventListener('click', () => {
       if (!myRole().isAdmin) return;
@@ -413,18 +546,13 @@
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); });
     document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
       if (!myRole().isAdmin) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, 'public_chat'));
+      const { db, ref, remove, getChatRoom } = window.LaqaaFB;
+      await remove(ref(db, getChatRoom(activeRoomId).path));
       deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex');
-      Laqaa.toast('تم حذف جميع الرسائل');
+      Laqaa.toast('تم حذف جميع رسائل الغرفة', 'fa-trash-can');
     });
 
-    // Emoji, Image & Lightbox
-    document.getElementById('emojiGrid').innerHTML = EMOJIS.map((em) => `<button type="button" onclick="addEm('${em}')" class="h-8 rounded-lg hover:bg-blue-50 text-[18px] cursor-pointer">${em}</button>`).join('');
-    window.addEm = (em) => { messageInput.value += em; messageInput.focus(); };
-    document.getElementById('emojiBtn').addEventListener('click', (e) => { e.stopPropagation(); emojiPopover.classList.toggle('hidden'); });
-    document.getElementById('closeEmojiBtn').addEventListener('click', () => emojiPopover.classList.add('hidden'));
-
+    // Image & Lightbox
     document.getElementById('imageBtn').addEventListener('click', () => document.getElementById('imageFileInput').click());
     document.getElementById('imageFileInput').addEventListener('change', (e) => {
       const f = e.target.files[0];
@@ -452,7 +580,7 @@
     });
     document.getElementById('closeLightboxBtn').addEventListener('click', () => { lightboxModal.classList.add('hidden'); lightboxModal.classList.remove('flex'); });
 
-    // Send Message + Auto Points
+    // Send Message + Reply + @Mention Notification + Daily Task
     document.getElementById('chatForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) {
@@ -460,13 +588,16 @@
         setTimeout(() => { window.location.href = './auth.html'; }, 700);
         return;
       }
-      if (isRoomLocked && !myRole().isStaff) return Laqaa.toast('الغرفة مقفلة حالياً');
+      if (isRoomLocked && !myRole().isStaff) return Laqaa.toast('الدردشة مقفلة حالياً');
+      if (!myRole().isStaff && window.LaqaaFB.getMuteRemaining(currentProfile) > 0) {
+        return Laqaa.toast('أنت مكتوم مؤقتاً في الدردشة');
+      }
       const text = messageInput.value.trim();
       if (!text && !pendingFile) return;
 
       const sendIcon = document.getElementById('sendIcon');
       document.getElementById('sendBtn').disabled = true;
-      sendIcon.className = 'fa-solid fa-spinner fa-spin text-[16px]';
+      sendIcon.className = 'fa-solid fa-spinner fa-spin text-[15px]';
 
       try {
         let imageUrl = '';
@@ -474,9 +605,10 @@
           const up = await window.LaqaaFB.uploadToImgBB(pendingFile);
           imageUrl = up.url;
         }
-        const { db, ref, push, awardPoints } = window.LaqaaFB;
+        const { db, ref, push, awardPoints, trackDailyTask, sendNotification, getChatRoom } = window.LaqaaFB;
         const u = Laqaa.getUser();
-        await push(ref(db, 'public_chat'), {
+        const curRoom = getChatRoom(activeRoomId);
+        const payload = {
           uid: currentUser.uid,
           name: u.name || 'عضو',
           avatar: u.avatar || './logo.png',
@@ -484,31 +616,62 @@
           text,
           image: imageUrl,
           createdAt: Date.now()
-        });
+        };
+        if (replyToMsg) payload.replyTo = replyToMsg;
+
+        await push(ref(db, curRoom.path), payload);
         awardPoints(currentUser.uid, 'chat');
+        trackDailyTask(currentUser.uid, 'chat');
+
+        // إشعار عند الرد على رسالة أو المنشن
+        const notifyUid = (replyToMsg && replyToMsg.uid !== currentUser.uid)
+          ? replyToMsg.uid
+          : (pendingMentionUid && pendingMentionUid !== currentUser.uid && text.includes('@') ? pendingMentionUid : null);
+        if (notifyUid) {
+          sendNotification(notifyUid, {
+            type: 'mention',
+            text: `أشار إليك ${u.name || 'عضو'} في ${curRoom.name}`,
+            link: './chat.html'
+          });
+        }
+
         messageInput.value = '';
         pendingFile = null;
+        pendingMentionUid = null;
+        clearReply();
         document.getElementById('imageFileInput').value = '';
         imagePreviewStrip.classList.add('hidden');
-        emojiPopover.classList.add('hidden');
       } catch {
         Laqaa.toast('تعذر إرسال الرسالة');
       } finally {
         document.getElementById('sendBtn').disabled = false;
-        sendIcon.className = 'fa-solid fa-paper-plane text-[16px]';
+        sendIcon.className = 'fa-solid fa-paper-plane text-[15px]';
       }
     });
+
+    function subscribeActiveRoom() {
+      if (!window.LaqaaFB) return;
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      const { db, ref, onValue, query, limitToLast, getChatRoom } = window.LaqaaFB;
+      const room = getChatRoom(activeRoomId);
+      chatMessages.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">جاري تحميل ${room.name}...</div>`;
+      roomUnsub = onValue(query(ref(db, room.path), limitToLast(60)), (s) => {
+        messages = s.exists()
+          ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          : [];
+        renderMessages(true);
+      });
+    }
 
     let chatStarted = false;
     function initChat() {
       if (chatStarted || !window.LaqaaFB) return;
       chatStarted = true;
-      const { db, ref, onValue, query, limitToLast } = window.LaqaaFB;
+      const { db, ref, onValue } = window.LaqaaFB;
+      renderRoomsBar();
       onValue(ref(db, 'settings/chatLocked'), (s) => { isRoomLocked = Boolean(s.val()); updateLockUI(); });
-      onValue(query(ref(db, 'public_chat'), limitToLast(60)), (s) => {
-        messages = s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
-        renderMessages(true);
-      });
+      subscribeActiveRoom();
+      setInterval(updateLockUI, 15000);
     }
 
     function applyAuth(user, profile) {
@@ -520,6 +683,9 @@
 
     window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
     window.addEventListener('laqaa:users-updated', () => {
+      if (currentUser && Laqaa.usersMap[currentUser.uid]) {
+        currentProfile = { uid: currentUser.uid, ...Laqaa.usersMap[currentUser.uid] };
+      }
       updateLockUI();
       renderMessages(false);
     });

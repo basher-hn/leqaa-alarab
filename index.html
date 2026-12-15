@@ -82,6 +82,19 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar pb-6">
 
+      <!-- 0) Member Stories (حالات 24 ساعة — مدمجة بدون تزاحم) -->
+      <section class="pt-3 pb-1">
+        <div id="storiesRow" class="stories-row flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-1">
+          <button id="addStoryBtn" type="button" class="flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
+            <div class="relative w-[54px] h-[54px] rounded-full border-2 border-dashed flex items-center justify-center"
+                 style="background: var(--soft-blue-bg); border-color: var(--primary); color: var(--primary)">
+              <i class="fa-solid fa-plus text-[18px]"></i>
+            </div>
+            <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-body)">حالتي</span>
+          </button>
+        </div>
+      </section>
+
       <!-- A) Promo Banner -->
       <section class="px-3.5 pt-3.5 pb-2">
         <div id="promoBanner" role="button" tabindex="0"
@@ -92,10 +105,10 @@
               <span>لفترة محدودة</span>
             </span>
             <h2 class="text-white text-[15px] font-extrabold leading-snug mb-0.5">
-              ادعُ أصدقاءك وشارك بالتفاعل
+              ادعُ أصدقاءك واكسب النقاط
             </h2>
             <p class="text-white/90 text-[11.5px] font-medium">
-              اجمع النقاط يومياً وتدرّج نحو نخبة برتقالة V
+              انسخ رابط دعوتك الخاص أو تابع مهامك اليومية
             </p>
           </div>
 
@@ -321,6 +334,93 @@
       </div>
     </div>
   </div>
+
+    <!-- 7. Create Story Sheet -->
+    <div id="createStoryModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[15px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-circle-plus text-[#2463eb]"></i>
+            <span>إضافة حالة جديدة (24 ساعة)</span>
+          </span>
+          <button type="button" onclick="closeSheet('createStoryModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 mb-3">
+          <button type="button" id="storyTypeTextBtn" class="py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-font"></i><span>حالة نصية</span>
+          </button>
+          <button type="button" id="storyTypeImgBtn" class="py-2 rounded-xl text-[12px] font-semibold border cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+            <i class="fa-solid fa-image"></i><span>حالة صورة</span>
+          </button>
+        </div>
+
+        <div id="storyTextBox" class="space-y-2.5 mb-3">
+          <div id="storyTextPreview" class="w-full h-[140px] rounded-2xl p-4 flex items-center justify-center text-center text-white font-extrabold text-[15px] leading-relaxed shadow-sm"
+               style="background: linear-gradient(135deg, #1d63ed, #3b82f6);">
+            <textarea id="storyTextInput" rows="3" maxlength="160" placeholder="اكتب حالتك هنا..."
+              class="w-full bg-transparent text-white placeholder-white/75 text-center font-bold text-[14.5px] outline-none resize-none border-0"
+              style="background: transparent !important; color: #ffffff !important;"></textarea>
+          </div>
+          <div id="storyBgSwatches" class="flex items-center justify-center gap-2"></div>
+        </div>
+
+        <div id="storyImgBox" class="hidden space-y-2.5 mb-3">
+          <label for="storyFileInput" class="block w-full border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer" style="border-color: var(--border); background: var(--surface-soft)">
+            <input id="storyFileInput" type="file" accept="image/*" class="hidden" />
+            <div id="storyImgPrompt">
+              <i class="fa-solid fa-cloud-arrow-up text-[#2463eb] text-[22px] mb-1 block"></i>
+              <span class="text-[12px] font-bold" style="color: var(--text-main)">اختر صورة لحالتك</span>
+            </div>
+            <img id="storyImgPreview" src="" class="hidden w-full h-[155px] object-cover rounded-xl" />
+          </label>
+          <input id="storyCaptionInput" type="text" maxlength="90" placeholder="تعليق قصير على الصورة (اختياري)..."
+            class="w-full border rounded-xl px-3 py-2 text-[12.5px] outline-none" />
+        </div>
+
+        <button id="publishStoryBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-paper-plane text-[12px]"></i>
+          <span>نشر الحالة الآن</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 8. Fullscreen Story Viewer -->
+    <div id="storyViewerModal" class="hidden fixed inset-0 z-[90] bg-slate-950 flex-col justify-between p-4">
+      <div class="space-y-2.5 z-20">
+        <div id="svProgressBar" class="flex items-center gap-1"></div>
+        <div class="flex items-center justify-between gap-2">
+          <a id="svAuthorLink" href="#" class="flex items-center gap-2 min-w-0 no-underline text-white">
+            <div id="svAuthorAvatar" class="shrink-0"></div>
+            <div class="min-w-0">
+              <div id="svAuthorName" class="text-[13px] font-extrabold truncate"></div>
+              <div id="svTime" class="text-[10.5px] text-white/75"></div>
+            </div>
+          </a>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="svDeleteBtn" type="button" class="hidden w-8 h-8 rounded-full bg-red-600/80 text-white flex items-center justify-center text-[12px] cursor-pointer" title="حذف الحالة">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+            <button id="svCloseBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center text-[14px] cursor-pointer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="svStage" class="flex-1 flex items-center justify-center my-3 relative overflow-hidden rounded-2xl"></div>
+
+      <div class="flex items-center justify-between text-white/85 text-[12px] font-bold px-1 z-20">
+        <span id="svViewsText" class="inline-flex items-center gap-1.5"><i class="fa-regular fa-eye"></i><span>0 مشاهدة</span></span>
+        <div class="flex items-center gap-2">
+          <button id="svPrevBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-right text-[12px]"></i></button>
+          <button id="svNextBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-left text-[12px]"></i></button>
+        </div>
+      </div>
+    </div>
 
   <!-- FULL-SCREEN SWIPEABLE LIGHTBOX -->
   <div id="lightboxOverlay" class="lightbox-overlay" aria-hidden="true">
@@ -664,7 +764,7 @@
         const roleTag = liveAuthor.rank.isStaff ? Laqaa.renderRolePillHtml(p.authorUid, liveAuthor) : '';
 
         return `
-          <article class="leqaa-card p-4 animate-fade-in">
+          <article class="leqaa-card ${liveAuthor.rank.isVip ? 'leqaa-vip-card' : ''} p-4 animate-fade-in">
             <div class="flex items-start justify-between gap-2 mb-3">
               <a href="./profile.html?uid=${encodeURIComponent(p.authorUid || '')}" class="flex items-center gap-2.5 min-w-0 no-underline">
                 ${Laqaa.renderAvatarHtml(p.authorUid, { name: p.authorName, avatar: p.authorAvatar }, { sizeClass: 'w-[42px] h-[42px]' })}
@@ -911,6 +1011,7 @@
         createdAt: Date.now()
       });
       const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
+      window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
       const targetPost = allPosts.find((x) => x.id === activeCommentPostId);
       if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
         await sendNotification(targetPost.authorUid, {
@@ -942,7 +1043,8 @@
         lbl.textContent = 'إرفاق صور (حتى 4 صور)';
         return;
       }
-      lbl.textContent = `تم اختيار ${pendingPostFiles.length} / 4 صور (اضغط لإضافة المزيد)`;
+      const maxLbl = (currentAuthUser && Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }).active) ? 6 : 4;
+      lbl.textContent = `تم اختيار ${pendingPostFiles.length} / ${maxLbl} صور`;
       box.classList.remove('hidden');
       box.innerHTML = pendingPostFiles.map((item, idx) => `
         <div class="relative aspect-square rounded-xl overflow-hidden border" style="border-color: var(--border)">
@@ -962,14 +1064,15 @@
     document.getElementById('newPostImage').addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
       if (!files.length) return;
-      const remaining = 4 - pendingPostFiles.length;
+      const maxImgs = (currentAuthUser && Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }).active) ? 6 : 4;
+      const remaining = maxImgs - pendingPostFiles.length;
       if (remaining <= 0) {
-        Laqaa.toast('الحد الأقصى 4 صور للمنشور الواحد');
+        Laqaa.toast('وصلت للحد الأقصى للصور في هذا المنشور');
         e.target.value = '';
         return;
       }
       const toAdd = files.slice(0, remaining);
-      if (files.length > remaining) Laqaa.toast('تم أخذ أول 4 صور فقط');
+      if (files.length > remaining) Laqaa.toast('تم أخذ الحد الأقصى المسموح من الصور');
       toAdd.forEach((file) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -1013,6 +1116,7 @@
           createdAt: Date.now()
         });
         const ptRes = await awardPoints(currentAuthUser.uid, 'post');
+      window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'post');
         document.getElementById('newPostForm').reset();
         pendingPostFiles = [];
         renderNewPostPreviews();
@@ -1040,7 +1144,248 @@
     });
 
     document.getElementById('promoBanner').addEventListener('click', () => {
-      Laqaa.copyText(window.location.origin + window.location.pathname, 'تم نسخ رابط الدعوة لـ لقاء العرب!');
+      if (currentAuthUser) {
+        const base = window.location.href.replace(/index\.html.*$/, 'auth.html').replace(/\/$/, '/auth.html');
+        Laqaa.copyText(`${base}?ref=${encodeURIComponent(currentAuthUser.uid)}`, 'تم نسخ رابط دعوتك الشخصي بنجاح');
+      } else {
+        window.location.href = './tasks.html';
+      }
+    });
+
+
+    // ================= STORIES (24 HOURS) =================
+    const STORY_GRADS = [
+      'linear-gradient(135deg, #1d63ed, #3b82f6)',
+      'linear-gradient(135deg, #0f172a, #334155)',
+      'linear-gradient(135deg, #b45309, #f59e0b)',
+      'linear-gradient(135deg, #7c3aed, #db2777)',
+      'linear-gradient(135deg, #059669, #0d9488)'
+    ];
+    let allStories = [];
+    let storyMode = 'text';
+    let selectedStoryGrad = STORY_GRADS[0];
+    let pendingStoryFile = null;
+    let viewingStories = [];
+    let viewingIdx = 0;
+
+    document.getElementById('storyBgSwatches').innerHTML = STORY_GRADS.map((g, i) => `
+      <button type="button" data-sg="${i}" style="background:${g}" class="w-7 h-7 rounded-full border-2 border-white shadow-sm cursor-pointer"></button>
+    `).join('');
+    document.getElementById('storyBgSwatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-sg]');
+      if (!b) return;
+      selectedStoryGrad = STORY_GRADS[Number(b.dataset.sg)] || STORY_GRADS[0];
+      document.getElementById('storyTextPreview').style.background = selectedStoryGrad;
+    });
+
+    function setStoryMode(m) {
+      storyMode = m;
+      const tBtn = document.getElementById('storyTypeTextBtn');
+      const iBtn = document.getElementById('storyTypeImgBtn');
+      const activeCls = 'py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer flex items-center justify-center gap-1.5';
+      const idleCls = 'py-2 rounded-xl text-[12px] font-semibold border cursor-pointer flex items-center justify-center gap-1.5';
+      tBtn.className = m === 'text' ? activeCls : idleCls;
+      iBtn.className = m === 'image' ? activeCls : idleCls;
+      if (m !== 'text') { tBtn.style.background = 'var(--surface-soft)'; tBtn.style.color = 'var(--text-body)'; iBtn.style.background = '#2463eb'; iBtn.style.color = '#ffffff'; }
+      else { iBtn.style.background = 'var(--surface-soft)'; iBtn.style.color = 'var(--text-body)'; tBtn.style.background = '#2463eb'; tBtn.style.color = '#ffffff'; }
+      document.getElementById('storyTextBox').classList.toggle('hidden', m !== 'text');
+      document.getElementById('storyImgBox').classList.toggle('hidden', m !== 'image');
+    }
+
+    document.getElementById('storyTypeTextBtn').addEventListener('click', () => setStoryMode('text'));
+    document.getElementById('storyTypeImgBtn').addEventListener('click', () => setStoryMode('image'));
+    document.getElementById('storyFileInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f || !f.type.startsWith('image/')) return;
+      pendingStoryFile = f;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        document.getElementById('storyImgPreview').src = ev.target.result;
+        document.getElementById('storyImgPreview').classList.remove('hidden');
+        document.getElementById('storyImgPrompt').classList.add('hidden');
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('storiesRow').addEventListener('click', (e) => {
+      if (e.target.closest('#addStoryBtn')) {
+        if (!currentAuthUser) {
+          Laqaa.toast('سجّل الدخول أولاً لإضافة حالة', 'fa-lock');
+          setTimeout(() => { window.location.href = './auth.html'; }, 700);
+          return;
+        }
+        setStoryMode('text');
+        document.getElementById('storyTextInput').value = '';
+        document.getElementById('storyCaptionInput').value = '';
+        pendingStoryFile = null;
+        document.getElementById('storyImgPreview').classList.add('hidden');
+        document.getElementById('storyImgPrompt').classList.remove('hidden');
+        openSheet('createStoryModal');
+        return;
+      }
+      const item = e.target.closest('.js-story-circle');
+      if (item) openStoryGroup(item.dataset.uid);
+    });
+
+    document.getElementById('publishStoryBtn').addEventListener('click', async () => {
+      if (!currentAuthUser) return;
+      const btn = document.getElementById('publishStoryBtn');
+      if (storyMode === 'text') {
+        const text = document.getElementById('storyTextInput').value.trim();
+        if (!text) return Laqaa.toast('اكتب نص الحالة أولاً');
+        btn.disabled = true;
+        try {
+          const { db, ref, push } = window.LaqaaFB;
+          await push(ref(db, 'stories'), {
+            uid: currentAuthUser.uid,
+            type: 'text',
+            text,
+            bg: selectedStoryGrad,
+            createdAt: Date.now()
+          });
+          closeSheet('createStoryModal');
+          Laqaa.toast('تم نشر حالتك لمدة 24 ساعة', 'fa-check');
+        } catch {
+          Laqaa.toast('تعذر نشر الحالة');
+        } finally { btn.disabled = false; }
+      } else {
+        if (!pendingStoryFile) return Laqaa.toast('اختر صورة لحالتك أولاً');
+        btn.disabled = true;
+        try {
+          const up = await window.LaqaaFB.uploadToImgBB(pendingStoryFile);
+          const { db, ref, push } = window.LaqaaFB;
+          await push(ref(db, 'stories'), {
+            uid: currentAuthUser.uid,
+            type: 'image',
+            image: up.url,
+            caption: document.getElementById('storyCaptionInput').value.trim(),
+            createdAt: Date.now()
+          });
+          closeSheet('createStoryModal');
+          Laqaa.toast('تم نشر حالتك لمدة 24 ساعة', 'fa-check');
+        } catch {
+          Laqaa.toast('فشل رفع صورة الحالة');
+        } finally { btn.disabled = false; }
+      }
+    });
+
+    function renderStoriesBar() {
+      const row = document.getElementById('storiesRow');
+      const now = window.LaqaaFB?.getServerNow ? window.LaqaaFB.getServerNow() : Date.now();
+      const fresh = allStories.filter((s) => (now - (s.createdAt || 0)) < 86400000);
+
+      // تجميع الحالات حسب العضو مع إعطاء أولوية لمشتركي VIP
+      const byUid = new Map();
+      fresh.forEach((s) => {
+        if (!byUid.has(s.uid)) byUid.set(s.uid, []);
+        byUid.get(s.uid).push(s);
+      });
+
+      const groups = Array.from(byUid.entries()).map(([uid, items]) => {
+        const live = Laqaa.getLiveUser(uid, {});
+        items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const allSeen = currentAuthUser && items.every((st) => st.views && st.views[currentAuthUser.uid]);
+        const latestAt = items[items.length - 1]?.createdAt || 0;
+        return { uid, live, items, allSeen, latestAt };
+      }).sort((a, b) => {
+        if (a.uid === currentAuthUser?.uid) return -1;
+        if (b.uid === currentAuthUser?.uid) return 1;
+        if ((b.live.rank.isVip ? 1 : 0) !== (a.live.rank.isVip ? 1 : 0)) return (b.live.rank.isVip ? 1 : 0) - (a.live.rank.isVip ? 1 : 0);
+        return b.latestAt - a.latestAt;
+      });
+
+      const addBtnHtml = `
+        <button id="addStoryBtn" type="button" class="flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
+          <div class="relative w-[54px] h-[54px] rounded-full border-2 border-dashed flex items-center justify-center"
+               style="background: var(--soft-blue-bg); border-color: var(--primary); color: var(--primary)">
+            <i class="fa-solid fa-plus text-[18px]"></i>
+          </div>
+          <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-body)">حالتي</span>
+        </button>`;
+
+      const circlesHtml = groups.map((g) => {
+        const ringCls = g.live.rank.isVip ? 'vip' : (g.allSeen ? 'seen' : '');
+        return `
+          <button type="button" data-uid="${g.uid}" class="js-story-circle flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
+            <span class="story-ring ${ringCls}">
+              <span class="story-ring-inner">
+                <img src="${escapeHtml(g.live.avatar)}" class="w-[46px] h-[46px] rounded-full object-cover" onerror="this.src='./logo.png'" />
+              </span>
+            </span>
+            <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-main)">${escapeHtml(g.live.name)}</span>
+          </button>`;
+      }).join('');
+
+      row.innerHTML = addBtnHtml + circlesHtml;
+    }
+
+    function openStoryGroup(uid) {
+      const now = window.LaqaaFB?.getServerNow ? window.LaqaaFB.getServerNow() : Date.now();
+      viewingStories = allStories
+        .filter((s) => s.uid === uid && (now - (s.createdAt || 0)) < 86400000)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (!viewingStories.length) return;
+      viewingIdx = 0;
+      renderStorySlide();
+      const m = document.getElementById('storyViewerModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeStoryViewer() {
+      const m = document.getElementById('storyViewerModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderStorySlide() {
+      if (!viewingStories.length) { closeStoryViewer(); return; }
+      const st = viewingStories[viewingIdx];
+      const live = Laqaa.getLiveUser(st.uid, {});
+      document.getElementById('svProgressBar').innerHTML = viewingStories.map((_, i) => `
+        <span class="flex-1 h-1 rounded-full ${i <= viewingIdx ? 'bg-white' : 'bg-white/30'}"></span>
+      `).join('');
+      document.getElementById('svAuthorLink').href = `./profile.html?uid=${encodeURIComponent(st.uid)}`;
+      document.getElementById('svAuthorAvatar').innerHTML = Laqaa.renderAvatarHtml(st.uid, live, { sizeClass: 'w-9 h-9', lvlSize: 'xs' });
+      document.getElementById('svAuthorName').innerHTML = Laqaa.renderNameHtml(st.uid, live, { className: 'text-white font-extrabold' });
+      document.getElementById('svTime').textContent = timeAgo(st.createdAt);
+
+      const canDel = currentAuthUser && (st.uid === currentAuthUser.uid || isStaff());
+      document.getElementById('svDeleteBtn').classList.toggle('hidden', !canDel);
+
+      const stage = document.getElementById('svStage');
+      if (st.type === 'text') {
+        stage.innerHTML = `<div class="w-full h-full flex items-center justify-center p-6 text-center text-white text-[20px] font-extrabold leading-relaxed rounded-2xl" style="background:${st.bg || STORY_GRADS[0]}">${escapeHtml(st.text || '')}</div>`;
+      } else {
+        stage.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center">
+            <img src="${st.image}" class="max-w-full max-h-[68vh] object-contain rounded-2xl shadow-2xl" />
+            ${st.caption ? `<p class="mt-3 text-white text-[13.5px] font-bold text-center px-3">${escapeHtml(st.caption)}</p>` : ''}
+          </div>`;
+      }
+
+      const viewsCount = st.views ? Object.keys(st.views).length : 0;
+      document.getElementById('svViewsText').innerHTML = `<i class="fa-regular fa-eye"></i><span>${viewsCount} مشاهدة</span>`;
+
+      if (currentAuthUser && (!st.views || !st.views[currentAuthUser.uid])) {
+        const { db, ref, set } = window.LaqaaFB;
+        set(ref(db, `stories/${st.id}/views/${currentAuthUser.uid}`), true).catch(() => {});
+      }
+    }
+
+    document.getElementById('svCloseBtn').addEventListener('click', closeStoryViewer);
+    document.getElementById('svPrevBtn').addEventListener('click', () => {
+      if (viewingIdx > 0) { viewingIdx--; renderStorySlide(); }
+    });
+    document.getElementById('svNextBtn').addEventListener('click', () => {
+      if (viewingIdx < viewingStories.length - 1) { viewingIdx++; renderStorySlide(); }
+      else closeStoryViewer();
+    });
+    document.getElementById('svDeleteBtn').addEventListener('click', async () => {
+      const st = viewingStories[viewingIdx];
+      if (!st || !confirm('حذف هذه الحالة؟')) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `stories/${st.id}`));
+      closeStoryViewer();
+      Laqaa.toast('تم حذف الحالة', 'fa-trash-can');
     });
 
     let realtimeStarted = false;
@@ -1048,6 +1393,15 @@
       if (realtimeStarted || !window.LaqaaFB) return;
       realtimeStarted = true;
       const { db, ref, onValue } = window.LaqaaFB;
+
+      onValue(ref(db, 'stories'), (snap) => {
+        if (!snap.exists()) allStories = [];
+        else {
+          const val = snap.val();
+          allStories = Object.keys(val).map((k) => ({ id: k, ...val[k] }));
+        }
+        renderStoriesBar();
+      }, () => {});
 
       onValue(ref(db, 'photos'), (snap) => {
         if (!snap.exists()) allPhotos = [];
@@ -1072,12 +1426,14 @@
     function applyAuth(user, profile) {
       currentAuthUser = user || null;
       currentProfile = profile || null;
+      renderStoriesBar();
       renderCarousel();
       renderPosts();
     }
 
     window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
     window.addEventListener('laqaa:users-updated', () => {
+      renderStoriesBar();
       renderCarousel();
       renderPosts();
       if (activeCommentPostId) renderCommentsModal();

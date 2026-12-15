@@ -111,6 +111,7 @@
       </button>
 
       <!-- 3. TOPIC CARDS LIST -->
+      <div id="adminPressHint" class="hidden text-center text-[10.5px] font-semibold px-2" style="color: var(--text-muted)"><i class="fa-solid fa-hand-pointer ml-1 text-[#2463eb]"></i>اضغط مطولاً على أي موضوع لتثبيته أو قفله أو حذفه</div>
       <section id="topicsList" class="flex flex-col gap-2.5" aria-label="قائمة المواضيع">
         <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل المواضيع...</div>
       </section>
@@ -169,6 +170,23 @@
             <span>نشر الموضوع</span>
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- 4B. LONG-PRESS TOPIC MANAGEMENT SHEET (Admin Pin + Staff Lock/Delete + Share) -->
+    <div id="topicActionModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-fade-up" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h3 id="taTitle" class="text-[14px] font-extrabold truncate" style="color: var(--primary-title)">خيارات الموضوع</h3>
+            <p id="taMeta" class="text-[11px] truncate mt-0.5" style="color: var(--text-muted)"></p>
+          </div>
+          <button type="button" onclick="closeTopicAction()" class="leqaa-icon-btn !w-7 !h-7 !rounded-full shrink-0">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+        <div id="topicActionButtons" class="flex flex-col gap-2"></div>
       </div>
     </div>
 
@@ -263,14 +281,14 @@
         return;
       }
 
-      const isAdm = Boolean(currentUser && Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid).isStaff);
+      const myRm = currentUser ? Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid) : { isAdmin: false, isStaff: false };
+      document.getElementById('adminPressHint').classList.toggle('hidden', !myRm.isStaff);
 
       topicsList.innerHTML = list.map((topic) => {
         const likesObj = topic.likes || {};
         const likesCount = Object.keys(likesObj).length;
         const isLiked = currentUser && likesObj[currentUser.uid];
         const repliesCount = topic.replies ? Object.keys(topic.replies).length : 0;
-        const canDelete = currentUser && (topic.authorUid === currentUser.uid || isAdm);
         const liveAuthor = Laqaa.getLiveUser(topic.authorUid, {
           name: topic.authorName,
           avatar: topic.authorAvatar,
@@ -278,10 +296,12 @@
           badge: topic.authorBadge,
           level: topic.authorLevel
         });
+        const isVipTopic = liveAuthor.rank.isVip;
 
         return `
-          <article class="leqaa-card !rounded-[16px] py-3 px-3 border-r-[3px] border-r-[#2463eb] overflow-hidden animate-fade-up">
-            <div class="flex items-start justify-between gap-2.5">
+          <article data-topic-id="${topic.id}" class="topic-card-pressable leqaa-card ${isVipTopic ? 'leqaa-vip-topic' : ''} !rounded-[16px] py-3 px-3 border-r-[3px] border-r-[#2463eb] overflow-hidden animate-fade-up">
+            ${topic.pinned ? `<span class="leqaa-pin-corner" title="موضوع مثبت"><i class="fa-solid fa-thumbtack"></i></span>` : ''}
+            <div class="flex items-start justify-between gap-2.5 ${topic.pinned ? 'pl-8' : ''}">
               <div class="flex items-start gap-2.5 flex-1 min-w-0">
                 <a href="./profile.html?uid=${encodeURIComponent(topic.authorUid || '')}" class="shrink-0 mt-0.5 block no-underline">
                   ${Laqaa.renderAvatarHtml(topic.authorUid, liveAuthor, { sizeClass: 'w-[46px] h-[46px]', radiusClass: 'rounded-[12px]' })}
@@ -289,7 +309,7 @@
 
                 <div class="flex-1 min-w-0">
                   <a href="./topic_view.html?id=${encodeURIComponent(topic.id)}" class="text-[13.5px] font-bold leading-[1.45] mb-1 title-clamp-2 block no-underline" style="color: var(--text-main)">
-                    ${topic.pinned ? '<i class="fa-solid fa-thumbtack text-[#2463eb] ml-1 text-[11px]"></i>' : ''}
+                    ${topic.locked ? '<i class="fa-solid fa-lock text-slate-400 ml-1 text-[11px]" title="مغلق"></i>' : ''}
                     ${escapeHtml(topic.title)}
                   </a>
 
@@ -304,12 +324,6 @@
                   </div>
                 </div>
               </div>
-
-              ${canDelete ? `
-                <button type="button" onclick="openDeleteModal('${topic.id}')" title="حذف الموضوع"
-                  class="w-[30px] h-[30px] rounded-[9px] bg-red-50 hover:bg-red-100 text-[#ef4444] border border-red-100 flex items-center justify-center shrink-0 active:scale-90 transition cursor-pointer">
-                  <i class="fa-solid fa-trash-can text-[12px]"></i>
-                </button>` : ''}
             </div>
 
             <div class="h-px my-2.5" style="background: var(--border-soft)"></div>
@@ -517,6 +531,147 @@
       closeDeleteModal();
       Laqaa.toast('تم حذف الموضوع بنجاح');
     });
+
+
+    // Long-Press & Right-Click on Forum Topic Cards (Admin Pin + Staff Lock/Delete + Share)
+    const topicActionModal = document.getElementById('topicActionModal');
+    let lpTopicTimer = null, lpTopicEl = null, lpTopicFired = false, lpStartX = 0, lpStartY = 0;
+
+    function cancelTopicLP() {
+      if (lpTopicTimer) { clearTimeout(lpTopicTimer); lpTopicTimer = null; }
+      if (lpTopicEl) { lpTopicEl.classList.remove('is-holding'); lpTopicEl = null; }
+    }
+
+    topicsList.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button')) return;
+      const card = e.target.closest('.topic-card-pressable');
+      if (!card) return;
+      lpTopicFired = false;
+      lpTopicEl = card;
+      lpStartX = e.clientX;
+      lpStartY = e.clientY;
+      card.classList.add('is-holding');
+      lpTopicTimer = setTimeout(() => {
+        lpTopicFired = true;
+        const tid = card.dataset.topicId;
+        cancelTopicLP();
+        if (navigator.vibrate) { try { navigator.vibrate(15); } catch {} }
+        openTopicAction(tid);
+      }, 460);
+    });
+
+    topicsList.addEventListener('pointermove', (e) => {
+      if (lpTopicTimer && (Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10)) {
+        cancelTopicLP();
+      }
+    });
+    window.addEventListener('pointerup', cancelTopicLP);
+    window.addEventListener('pointercancel', cancelTopicLP);
+
+    topicsList.addEventListener('click', (e) => {
+      if (lpTopicFired) {
+        e.preventDefault();
+        e.stopPropagation();
+        lpTopicFired = false;
+      }
+    }, true);
+
+    topicsList.addEventListener('contextmenu', (e) => {
+      const card = e.target.closest('.topic-card-pressable');
+      if (!card) return;
+      e.preventDefault();
+      cancelTopicLP();
+      openTopicAction(card.dataset.topicId);
+    });
+
+    window.closeTopicAction = () => {
+      topicActionModal.classList.add('hidden');
+      topicActionModal.classList.remove('flex');
+    };
+    topicActionModal.addEventListener('click', (e) => { if (e.target === topicActionModal) closeTopicAction(); });
+
+    function openTopicAction(topicId) {
+      const t = topics.find((x) => x.id === topicId);
+      if (!t) return;
+      const rm = currentUser ? Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid) : { isAdmin: false, isStaff: false };
+      const isAuthor = Boolean(currentUser && t.authorUid === currentUser.uid);
+
+      document.getElementById('taTitle').textContent = t.title || 'خيارات الموضوع';
+      document.getElementById('taMeta').textContent = `بواسطة ${t.authorName || 'عضو'} • ${t.pinned ? 'مثبت' : 'غير مثبت'}`;
+
+      let btns = '';
+
+      // تثبيت الموضوع: حصري للمدير العام والإداريين فقط
+      if (rm.isAdmin) {
+        btns += `
+          <button type="button" onclick="toggleForumPin('${t.id}', ${Boolean(t.pinned)})"
+            class="w-full py-2.5 px-3.5 rounded-xl bg-blue-50 text-[#2463eb] border border-blue-200 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-solid fa-thumbtack w-4 text-center"></i>
+            <span>${t.pinned ? 'إلغاء تثبيت الموضوع' : 'تثبيت الموضوع في الأعلى'}</span>
+          </button>`;
+      }
+
+      if (rm.isStaff) {
+        btns += `
+          <button type="button" onclick="toggleForumLock('${t.id}', ${Boolean(t.locked)})"
+            class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-solid ${t.locked ? 'fa-lock-open' : 'fa-lock'} w-4 text-center"></i>
+            <span>${t.locked ? 'فتح الردود على الموضوع' : 'قفل الردود على الموضوع'}</span>
+          </button>`;
+      }
+
+      if (isAuthor || rm.isStaff) {
+        btns += `
+          <a href="./topic_edit.html?id=${encodeURIComponent(t.id)}"
+            class="w-full py-2.5 px-3.5 rounded-xl border text-[13px] font-bold flex items-center gap-2.5 no-underline"
+            style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+            <i class="fa-solid fa-pen-to-square w-4 text-center text-[#2463eb]"></i>
+            <span>تعديل الموضوع</span>
+          </a>
+          <button type="button" onclick="closeTopicAction(); openDeleteModal('${t.id}')"
+            class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
+            <i class="fa-solid fa-trash-can w-4 text-center"></i>
+            <span>حذف الموضوع نهائياً</span>
+          </button>`;
+      }
+
+      btns += `
+        <button type="button" onclick="copyTopicUrl('${t.id}')"
+          class="w-full py-2.5 px-3.5 rounded-xl border text-[13px] font-bold flex items-center gap-2.5 cursor-pointer"
+          style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+          <i class="fa-solid fa-share-nodes w-4 text-center"></i>
+          <span>نسخ رابط الموضوع</span>
+        </button>`;
+
+      document.getElementById('topicActionButtons').innerHTML = btns;
+      topicActionModal.classList.remove('hidden');
+      topicActionModal.classList.add('flex');
+    }
+
+    window.toggleForumPin = async (id, pinned) => {
+      const { db, ref, update } = window.LaqaaFB;
+      try {
+        await update(ref(db, `forums/${id}`), { pinned: !pinned });
+        closeTopicAction();
+        Laqaa.toast(!pinned ? 'تم تثبيت الموضوع في أعلى المنتدى' : 'تم إلغاء تثبيت الموضوع', 'fa-thumbtack');
+      } catch {
+        Laqaa.toast('التثبيت متاح للمدير والإداريين فقط', 'fa-lock');
+      }
+    };
+
+    window.toggleForumLock = async (id, locked) => {
+      const { db, ref, update } = window.LaqaaFB;
+      await update(ref(db, `forums/${id}`), { locked: !locked });
+      closeTopicAction();
+      Laqaa.toast(!locked ? 'تم قفل الردود على الموضوع' : 'تم فتح الردود على الموضوع', !locked ? 'fa-lock' : 'fa-lock-open');
+    };
+
+    window.copyTopicUrl = (id) => {
+      const base = window.location.href.replace(/forums\.html.*$/, 'topic_view.html');
+      Laqaa.copyText(`${base}?id=${encodeURIComponent(id)}`, 'تم نسخ رابط الموضوع');
+      closeTopicAction();
+    };
 
     searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderTopics(); });
     filterTabs.addEventListener('click', (e) => {

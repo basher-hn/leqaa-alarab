@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2463eb" />
+  <title>عضوية ومزايا VIP — لقاء العرب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./logo.png" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body data-page="vip">
+
+  <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3.5">
+
+      <!-- Hero VIP Banner -->
+      <section class="rounded-[20px] p-4 text-white relative overflow-hidden shadow-[0_10px_26px_rgba(217,119,6,0.28)]"
+               style="background: linear-gradient(135deg, #b45309 0%, #d97706 48%, #f59e0b 100%);">
+        <div class="absolute -top-8 -left-8 w-28 h-28 rounded-full bg-white/15 pointer-events-none"></div>
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="inline-flex items-center gap-1.5 bg-white/20 border border-white/30 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold mb-1.5">
+              <i class="fa-solid fa-gem text-[10px]"></i>
+              <span>نخبة لقاء العرب</span>
+            </span>
+            <h1 class="text-[18px] font-extrabold leading-tight">عضوية VIP الذهبية</h1>
+            <p class="text-[11.5px] text-white/90 mt-1 leading-relaxed">
+              تألّق ببروفايل ذهبي فاخر، إطار متوهج، وأولوية ظهور في جميع أقسام الموقع.
+            </p>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md border border-white/35 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-gem text-[26px] text-amber-100"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- Current Member VIP Status -->
+      <section id="myVipStatusCard" class="leqaa-card p-3.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: var(--vip-gold-soft); color: var(--vip-gold)">
+            <i id="myVipStatusIcon" class="fa-solid fa-crown text-[16px]"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="myVipStatusTitle" class="text-[13px] font-extrabold truncate" style="color: var(--text-main)">حالة اشتراكك الحالي</div>
+            <div id="myVipStatusSub" class="text-[11px] font-semibold truncate" style="color: var(--text-muted)">غير مشترك حالياً</div>
+          </div>
+        </div>
+        <span id="myVipStatusPill" class="hidden leqaa-vip-pill">VIP</span>
+      </section>
+
+      <!-- VIP Perks List -->
+      <section class="leqaa-card p-4 space-y-3">
+        <h2 class="text-[13.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+          <i class="fa-solid fa-star text-amber-500"></i>
+          <span>مزايا مشتركي VIP</span>
+        </h2>
+
+        <div class="space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--vip-gold-soft); color: var(--vip-gold)"><i class="fa-solid fa-circle-user text-[14px]"></i></span>
+            <div class="min-w-0">
+              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">إطار صورة متوهج وبروفايل فاخر</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">هالة ذهبية متوهجة حول صورتك وخلفية بروفايل مميزة تبرز حسابك للجميع.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--vip-gold-soft); color: var(--vip-gold)"><i class="fa-solid fa-newspaper text-[13px]"></i></span>
+            <div class="min-w-0">
+              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">تمييز المواضيع والمنشورات والدردشة</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">تظهر مواضيعك بالمنتدى ومنشوراتك ورسائلك بإطار ذهبي أنيق وشارة VIP.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--vip-gold-soft); color: var(--vip-gold)"><i class="fa-solid fa-arrow-up-wide-short text-[13px]"></i></span>
+            <div class="min-w-0">
+              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">أولوية الظهور في المتواجدين والحالات</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">يتصدر حسابك قائمة المتواجدين الآن وتظهر حالتك بإطار ذهبي بأول الشريط.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--vip-gold-soft); color: var(--vip-gold)"><i class="fa-solid fa-images text-[13px]"></i></span>
+            <div class="min-w-0">
+              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">إرفاق حتى 6 صور بالمنشور الواحد</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">سعة صور أكبر لمشاركة يومياتك بجودة عالية داخل المجتمع.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Subscription Plans Grid -->
+      <section class="space-y-2">
+        <h2 class="text-[13.5px] font-extrabold px-0.5 flex items-center gap-1.5" style="color: var(--primary-title)">
+          <i class="fa-solid fa-layer-group text-[#2463eb]"></i>
+          <span>باقات الاشتراك المتاحة</span>
+        </h2>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="leqaa-card p-3 text-center space-y-1.5">
+            <span class="w-9 h-9 rounded-full mx-auto flex items-center justify-center" style="background: var(--vip-gold-soft); color: var(--vip-gold)"><i class="fa-solid fa-bolt text-[14px]"></i></span>
+            <div class="text-[13px] font-extrabold" style="color: var(--text-main)">VIP يومي</div>
+            <div class="text-[11px] font-semibold" style="color: var(--text-muted)">صالح لمدة 24 ساعة</div>
+          </div>
+
+          <div class="leqaa-card p-3 text-center space-y-1.5">
+            <span class="w-9 h-9 rounded-full mx-auto flex items-center justify-center" style="background: var(--vip-gold-soft); color: var(--vip-gold)"><i class="fa-solid fa-calendar-week text-[14px]"></i></span>
+            <div class="text-[13px] font-extrabold" style="color: var(--text-main)">VIP أسبوعي</div>
+            <div class="text-[11px] font-semibold" style="color: var(--text-muted)">صالح لمدة 7 أيام</div>
+          </div>
+
+          <div class="leqaa-card leqaa-vip-card p-3 text-center space-y-1.5">
+            <span class="w-9 h-9 rounded-full mx-auto flex items-center justify-center bg-amber-500 text-white"><i class="fa-solid fa-gem text-[14px]"></i></span>
+            <div class="text-[13px] font-extrabold" style="color: var(--text-main)">VIP شهري</div>
+            <div class="text-[11px] font-semibold" style="color: var(--text-muted)">الأكثر طلباً — 30 يوم</div>
+          </div>
+
+          <div class="leqaa-card leqaa-vip-card p-3 text-center space-y-1.5">
+            <span class="w-9 h-9 rounded-full mx-auto flex items-center justify-center bg-amber-600 text-white"><i class="fa-solid fa-crown text-[14px]"></i></span>
+            <div class="text-[13px] font-extrabold" style="color: var(--text-main)">VIP سنوي</div>
+            <div class="text-[11px] font-semibold" style="color: var(--text-muted)">عضوية كاملة — 365 يوم</div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-center pt-1" style="color: var(--text-muted)">
+          <i class="fa-solid fa-shield-halved ml-1 text-[#2463eb]"></i>
+          ملاحظة: باقة VIP الدائم حصرية للمدير العام فقط، وتنتهي باقات الأعضاء تلقائياً بنهاية المدة.
+        </p>
+      </section>
+
+      <!-- Direct Contact Owner CTA -->
+      <a id="contactOwnerVipBtn" href="./messages.html?uid=otdlWaB35AS5cNtnAo2VuUebadz2"
+        class="w-full py-3 rounded-2xl text-white text-[13.5px] font-extrabold shadow-[0_8px_20px_rgba(217,119,6,0.28)] flex items-center justify-center gap-2 active:scale-[0.98] transition no-underline"
+        style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);">
+        <i class="fa-solid fa-envelope"></i>
+        <span>راسل المدير العام لتفعيل VIP</span>
+      </a>
+    </main>
+  </div>
+
+  <script type="module" src="./firebase-config.js"></script>
+  <script src="./layout.js"></script>
+  <script>
+    function renderMyVip(user, profile) {
+      const card = document.getElementById('myVipStatusCard');
+      const title = document.getElementById('myVipStatusTitle');
+      const sub = document.getElementById('myVipStatusSub');
+      const pill = document.getElementById('myVipStatusPill');
+
+      if (!user || !profile) {
+        title.textContent = 'سجّل الدخول لعرض حالة اشتراكك';
+        sub.textContent = 'يمكنك تفعيل عضوية VIP عبر التواصل مع المدير العام';
+        pill.classList.add('hidden');
+        card.classList.remove('leqaa-vip-card');
+        return;
+      }
+
+      const vip = Laqaa.getVipInfo({ uid: user.uid, ...profile });
+      if (vip.active) {
+        card.classList.add('leqaa-vip-card');
+        title.textContent = vip.label;
+        sub.textContent = vip.remainingText || 'اشتراكك فعّال حالياً';
+        pill.innerHTML = `<i class="fa-solid fa-gem text-[8.5px]"></i><span>${vip.shortLabel}</span>`;
+        pill.classList.remove('hidden');
+      } else {
+        card.classList.remove('leqaa-vip-card');
+        title.textContent = 'أنت غير مشترك في VIP حالياً';
+        sub.textContent = 'اختر باقتك وتواصل مع المدير العام للتفعيل الفوري';
+        pill.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('laqaa:auth', (e) => renderMyVip(e.detail?.user, e.detail?.profile));
+    window.addEventListener('laqaa:users-updated', () => {
+      if (window.LaqaaFB?.currentUser) {
+        renderMyVip(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+      }
+    });
+    if (window.LaqaaFB?.authReady) renderMyVip(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+  </script>
+</body>
+</html>

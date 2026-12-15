@@ -1,8 +1,9 @@
 /* =========================================================
-   لقاء العرب - الهيكل الموحد والقائمة الجانبية (layout.js)
-   - ميزة السحب للأسفل لتحديث الصفحة (Pull-to-Refresh)
-   - المستوى داخل صورة العضو + ألوان المجموعات الإدارية + الماكس الأحمر + التوثيق
-   - فصل كامل بين الإشعارات والرسائل الخاصة (قراءة آمنة من user_chats فقط)
+   لقاء العرب - الهيكل الموحد والقائمة الجانبية (layout.js - v6)
+   - أيقونات Font Awesome 6 فقط (بدون أي إيموجي)
+   - تصميم جوال نظيف بدون تزاحم + السحب للتحديث (Pull-to-Refresh)
+   - دعم VIP الذهبي المتوهج + البحث الشامل + صوت تنبيه ناعم قابل للكتم
+   - فصل كامل بين الإشعارات والرسائل الخاصة
    ========================================================= */
 (function () {
   const savedTheme = localStorage.getItem('leqaa_theme') || 'light';
@@ -18,6 +19,8 @@
     points: 0,
     role: 'guest',
     verified: false,
+    vipPlan: 'none',
+    vipUntil: 0,
     avatar: './logo.png'
   };
 
@@ -26,6 +29,7 @@
   let usersUnsub = null;
   let onlineRecheckTimer = null;
   let attachedUid = null;
+  let audioCtx = null;
 
   function escapeHtml(str) {
     return String(str || '')
@@ -65,6 +69,14 @@
     return { id: 'member', label: 'عضو', icon: 'fa-user', nameClass: '', pillClass: 'leqaa-pill-member', isOwner: false, isAdmin: false, isStaff: false };
   }
 
+  // حفظ معرّف الداعي إن وجد بالرابط (?ref=UID)
+  try {
+    const refParam = new URLSearchParams(window.location.search).get('ref');
+    if (refParam && refParam.length >= 10 && refParam.length <= 80) {
+      localStorage.setItem('leqaa_ref_uid', refParam);
+    }
+  } catch {}
+
   const Laqaa = {
     _counts: { messages: 0, friends: 0, notifications: 0 },
     _onlineCount: 0,
@@ -85,7 +97,7 @@
     toggleTheme() {
       const next = this.getTheme() === 'dark' ? 'light' : 'dark';
       this.applyTheme(next);
-      this.toast(next === 'dark' ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري');
+      this.toast(next === 'dark' ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري', next === 'dark' ? 'fa-moon' : 'fa-sun');
     },
 
     syncThemeIcons() {
@@ -98,9 +110,39 @@
       if (drawerIcon) drawerIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 w-4 text-center text-[13.5px]' : 'fa-solid fa-moon text-indigo-500 w-4 text-center text-[13.5px]';
     },
 
+    // نغمة تنبيه ناعمة بدون ملفات خارجية (تحترم إعداد الصوت)
+    playChime() {
+      try {
+        const u = this.getUser();
+        if (u.enableSound === false || localStorage.getItem('leqaa_sound') === 'off') return;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch {}
+    },
+
     getRoleMeta(role, uid) {
       if (window.LaqaaFB?.getRoleMeta) return window.LaqaaFB.getRoleMeta(role, uid);
       return fallbackRoleMeta(role, uid);
+    },
+
+    getVipInfo(u = {}) {
+      if (window.LaqaaFB?.getVipInfo) return window.LaqaaFB.getVipInfo(u);
+      return { active: false, plan: 'none', label: '', shortLabel: '', remainingText: '', until: 0, isPermanent: false };
     },
 
     calcRank(rawPoints, userObj = {}) {
@@ -125,12 +167,13 @@
       if (wholeOranges > 0) parts.push(`${wholeOranges} برتقالة`);
       if (slices > 0) parts.push(`${slices} شيف`);
       const roleMeta = fallbackRoleMeta(userObj?.role, userObj?.uid);
+      const vip = this.getVipInfo(userObj);
       return {
         pts, maxPts: MAX_POINTS_FALLBACK, level, levelStep, pointsIntoLevel,
         pointsToNext: isMax ? 0 : Math.max(1, levelStep - pointsIntoLevel),
         progressPct: isMax ? 100 : Math.min(99, Math.round((pointsIntoLevel / levelStep) * 100)),
         vOranges: isMax ? 1 : 0, wholeOranges, slices,
-        isMax, isRedName: isMax, isVip: isMax,
+        isMax, isRedName: isMax, isVip: vip.active, vip,
         isVerified: userObj?.verified === true,
         roleMeta, isOwner: roleMeta.isOwner, isAdmin: roleMeta.isAdmin, isStaff: roleMeta.isStaff,
         tierText: isMax ? 'برتقالة V (ماكس)' : (parts.join(' + ') || '1 شيف'),
@@ -155,7 +198,7 @@
       };
     },
 
-    // صورة العضو + المستوى صغير جداً وواضح داخل الصورة + نقطة الاتصال الحقيقية
+    // صورة العضو + المستوى داخل الصورة + إطار VIP الذهبي المتوهج + نقطة الاتصال
     renderAvatarHtml(uid, fallback = {}, opts = {}) {
       const u = this.getLiveUser(uid, fallback);
       const sizeClass = opts.sizeClass || 'w-11 h-11';
@@ -165,6 +208,7 @@
       const showLevel = opts.showLevel !== false;
       const showOnline = opts.showOnline === true;
       const dotStatus = opts.isBlocked ? 'blocked' : (u.isOnline ? 'online' : 'offline');
+      const vipCls = u.rank.isVip ? (lvlSize === 'lg' ? 'is-vip-lg' : 'is-vip') : '';
 
       const lvlLabel = u.rank.isMax ? 'MAX' : `Lv.${u.level}`;
       const lvlHtml = showLevel
@@ -175,14 +219,14 @@
         : '';
 
       return `
-        <span class="leqaa-av-box ${sizeClass}">
+        <span class="leqaa-av-box ${sizeClass} ${vipCls}">
           <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" class="w-full h-full ${radiusClass} object-cover ${imgClass}" onerror="this.src='./logo.png'" />
           ${lvlHtml}
           ${dotHtml}
         </span>`;
     },
 
-    // اسم العضو بلون رتبته الإدارية أو اللون الأحمر الحصري للماكس + شارة التوثيق الزرقاء
+    // اسم العضو + لون رتبته أو الأحمر الحصري للماكس + التوثيق + جوهرة VIP
     renderNameHtml(uid, fallback = {}, opts = {}) {
       const u = this.getLiveUser(uid, fallback);
       const colorClass = u.rank.isRedName ? 'leqaa-max-name' : (u.rank.roleMeta.nameClass || '');
@@ -191,8 +235,11 @@
       const verifiedHtml = u.rank.isVerified
         ? `<i class="fa-solid fa-circle-check leqaa-verified-badge" title="حساب موثق"></i>`
         : '';
+      const vipGemHtml = (u.rank.isVip && opts.hideVipGem !== true)
+        ? `<i class="fa-solid fa-gem leqaa-vip-gem" title="${escapeHtml(u.rank.vip.label)}"></i>`
+        : '';
 
-      const inner = `<span class="truncate">${escapeHtml(u.name)}</span>${verifiedHtml}`;
+      const inner = `<span class="truncate">${escapeHtml(u.name)}</span>${verifiedHtml}${vipGemHtml}`;
       if (opts.href) {
         const stopAttr = opts.stopPropagation ? 'onclick="event.stopPropagation()"' : '';
         return `<a href="${escapeHtml(opts.href)}" ${stopAttr} class="leqaa-name-wrap no-underline ${cls}" ${style ? `style="${style}"` : ''}>${inner}</a>`;
@@ -200,7 +247,6 @@
       return `<span class="leqaa-name-wrap ${cls}" ${style ? `style="${style}"` : ''}>${inner}</span>`;
     },
 
-    // شارة الرتبة/المجموعة الملونة بجانب الاسم
     renderRolePillHtml(uid, fallback = {}) {
       const u = this.getLiveUser(uid, fallback);
       const rm = u.rank.roleMeta;
@@ -209,6 +255,15 @@
         ? `<i class="fa-solid fa-crown text-[8.5px]"></i>`
         : (rm.isStaff ? `<i class="fa-solid ${rm.icon} text-[8.5px]"></i>` : '');
       return `<span class="leqaa-role-pill ${rm.pillClass}">${iconHtml}<span>${escapeHtml(customLabel)}</span></span>`;
+    },
+
+    renderVipPillHtml(uid, fallback = {}, showRemaining = false) {
+      const u = this.getLiveUser(uid, fallback);
+      if (!u.rank.isVip) return '';
+      const txt = showRemaining && u.rank.vip.remainingText && !u.rank.vip.isPermanent
+        ? `${u.rank.vip.label} • ${u.rank.vip.remainingText}`
+        : u.rank.vip.label;
+      return `<span class="leqaa-vip-pill"><i class="fa-solid fa-gem text-[8.5px]"></i><span>${escapeHtml(txt)}</span></span>`;
     },
 
     getUser() {
@@ -234,6 +289,7 @@
       const verifiedEl = document.getElementById('leqaaDrawerVerified');
       const roleEl = document.getElementById('leqaaDrawerRoleBadge');
       const lvlEl = document.getElementById('leqaaDrawerLevel');
+      const avBox = document.getElementById('leqaaDrawerAvBox');
       const avLvlEl = document.getElementById('leqaaDrawerAvatarLvl');
       const ptsEl = document.getElementById('leqaaDrawerPoints');
       const avEl = document.getElementById('leqaaDrawerAvatar');
@@ -248,6 +304,7 @@
       if (nameEl) nameEl.textContent = u.name || 'زائر لقاء العرب';
       if (verifiedEl) verifiedEl.classList.toggle('hidden', !(u.uid && rank.isVerified));
       if (avEl) avEl.src = u.avatar || './logo.png';
+      if (avBox) avBox.classList.toggle('is-vip', Boolean(u.uid && rank.isVip));
       if (lvlEl) lvlEl.textContent = rank.isMax ? 'Lv.100 MAX' : `Lv.${rank.level}`;
       if (avLvlEl) {
         avLvlEl.textContent = rank.isMax ? 'MAX' : `Lv.${rank.level}`;
@@ -255,7 +312,7 @@
         avLvlEl.classList.toggle('hidden', !u.uid);
       }
       if (ptsEl) ptsEl.textContent = u.uid ? `${rank.pts.toLocaleString('en-US')} نقطة` : 'سجّل الدخول للمشاركة';
-      if (vipBadge) vipBadge.classList.toggle('hidden', !(u.uid && rank.isMax));
+      if (vipBadge) vipBadge.classList.toggle('hidden', !(u.uid && rank.isVip));
 
       if (roleEl) {
         if (!u.uid) {
@@ -341,7 +398,8 @@
       });
     },
 
-    toast(msg) {
+    // تنبيه التوست بأيقونة Font Awesome اختيارية (بدون أي إيموجي)
+    toast(msg, iconClass = '') {
       let el = document.getElementById('leqaaToast');
       if (!el) {
         el = document.createElement('div');
@@ -349,7 +407,11 @@
         el.className = 'leqaa-toast';
         (document.getElementById('appShell') || document.body).appendChild(el);
       }
-      el.textContent = msg;
+      if (iconClass) {
+        el.innerHTML = `<i class="fa-solid ${iconClass} ml-1.5 text-[12px]"></i><span>${escapeHtml(msg)}</span>`;
+      } else {
+        el.textContent = msg;
+      }
       el.classList.add('show');
       clearTimeout(this._toastTimer);
       this._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
@@ -357,7 +419,7 @@
 
     copyText(text, successMsg = 'تم النسخ بنجاح') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => this.toast(successMsg)).catch(() => {
+        navigator.clipboard.writeText(text).then(() => this.toast(successMsg, 'fa-check')).catch(() => {
           this._copyFallback(text, successMsg);
         });
       } else {
@@ -374,7 +436,7 @@
       ta.select();
       try {
         document.execCommand('copy');
-        this.toast(successMsg);
+        this.toast(successMsg, 'fa-check');
       } catch {
         this.toast('تعذر النسخ التلقائي');
       }
@@ -386,12 +448,134 @@
         deferredPrompt.prompt();
         const choice = await deferredPrompt.userChoice;
         if (choice.outcome === 'accepted') {
-          this.toast('جاري تثبيت تطبيق لقاء العرب...');
+          this.toast('جاري تثبيت تطبيق لقاء العرب...', 'fa-download');
         }
         deferredPrompt = null;
       } else {
-        this.toast('افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"');
+        this.toast('من قائمة المتصفح اختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"');
       }
+    },
+
+    // البحث الشامل السريع (من القائمة الجانبية — بدون تزاحم في الهيدر)
+    async openGlobalSearch() {
+      const shell = document.getElementById('appShell');
+      if (!shell) return;
+      let modal = document.getElementById('leqaaGlobalSearchModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'leqaaGlobalSearchModal';
+        modal.className = 'hidden absolute inset-0 z-[85] bg-slate-900/55 backdrop-blur-[3px] flex-col p-3 pt-4';
+        modal.innerHTML = `
+          <div class="leqaa-card w-full max-h-[86%] flex flex-col overflow-hidden p-3 shadow-2xl">
+            <div class="flex items-center gap-2 mb-2.5">
+              <div class="flex-1 flex items-center rounded-xl h-[40px] px-3 border" style="background: var(--surface-soft); border-color: var(--border)">
+                <i class="fa-solid fa-magnifying-glass text-[#2463eb] text-[13px] ml-2"></i>
+                <input id="gsInput" type="text" autocomplete="off" placeholder="ابحث عن عضو، موضوع، أو منشور..."
+                  class="flex-1 min-w-0 bg-transparent text-[12.5px] font-medium outline-none" />
+              </div>
+              <button id="gsCloseBtn" type="button" class="leqaa-icon-btn !w-9 !h-9 !rounded-xl shrink-0">
+                <i class="fa-solid fa-xmark text-[14px]"></i>
+              </button>
+            </div>
+            <div id="gsTabs" class="grid grid-cols-3 gap-1.5 mb-2.5">
+              <button type="button" data-gs="members" class="gs-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer">الأعضاء</button>
+              <button type="button" data-gs="topics" class="gs-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">المنتديات</button>
+              <button type="button" data-gs="posts" class="gs-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">المنشورات</button>
+            </div>
+            <div id="gsResults" class="flex-1 overflow-y-auto no-scrollbar space-y-2 min-h-[160px]">
+              <div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">اكتب كلمة للبحث الفوري في لقاء العرب</div>
+            </div>
+          </div>`;
+        shell.appendChild(modal);
+
+        let gsTab = 'members';
+        let cachedTopics = null;
+        let cachedPosts = null;
+
+        async function runSearch() {
+          const q = (document.getElementById('gsInput').value || '').trim().toLowerCase();
+          const resBox = document.getElementById('gsResults');
+          if (!q) {
+            resBox.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">اكتب كلمة للبحث الفوري في لقاء العرب</div>`;
+            return;
+          }
+          if (gsTab === 'members') {
+            const list = Object.keys(Laqaa.usersMap)
+              .map((k) => ({ uid: k, ...Laqaa.usersMap[k] }))
+              .filter((u) => !u.banned && ((u.name || '').toLowerCase().includes(q) || (u.country || '').toLowerCase().includes(q)))
+              .slice(0, 20);
+            if (!list.length) {
+              resBox.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">لا يوجد أعضاء مطابقون للبحث</div>`;
+              return;
+            }
+            resBox.innerHTML = list.map((u) => `
+              <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border no-underline" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: 'w-9 h-9', lvlSize: 'xs', showOnline: true })}
+                  <div class="min-w-0">
+                    ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[12.5px] font-bold', style: 'color: var(--text-main)' })}
+                    <div class="text-[10.5px]" style="color: var(--text-muted)">${escapeHtml(u.country || 'العراق')} • Lv.${Laqaa.calcRank(u.points || 0, u).level}</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-[11px] text-slate-400"></i>
+              </a>`).join('');
+          } else if (gsTab === 'topics') {
+            if (!cachedTopics && window.LaqaaFB) {
+              const s = await window.LaqaaFB.get(window.LaqaaFB.ref(window.LaqaaFB.db, 'forums')).catch(() => null);
+              cachedTopics = s && s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })) : [];
+            }
+            const list = (cachedTopics || []).filter((t) => (t.title || '').toLowerCase().includes(q) || (t.body || '').toLowerCase().includes(q)).slice(0, 20);
+            if (!list.length) {
+              resBox.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">لا توجد مواضيع مطابقة للبحث</div>`;
+              return;
+            }
+            resBox.innerHTML = list.map((t) => `
+              <a href="./topic_view.html?id=${encodeURIComponent(t.id)}" class="block p-2.5 rounded-xl border no-underline" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <div class="text-[12.5px] font-bold truncate" style="color: var(--text-main)">${escapeHtml(t.title)}</div>
+                <div class="text-[10.5px] mt-0.5" style="color: var(--text-muted)">بواسطة ${escapeHtml(t.authorName || 'عضو')} • ${t.views || 0} مشاهدة</div>
+              </a>`).join('');
+          } else {
+            if (!cachedPosts && window.LaqaaFB) {
+              const s = await window.LaqaaFB.get(window.LaqaaFB.ref(window.LaqaaFB.db, 'posts')).catch(() => null);
+              cachedPosts = s && s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })) : [];
+            }
+            const list = (cachedPosts || []).filter((p) => (p.text || '').toLowerCase().includes(q) || (p.authorName || '').toLowerCase().includes(q)).slice(0, 20);
+            if (!list.length) {
+              resBox.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">لا توجد منشورات مطابقة للبحث</div>`;
+              return;
+            }
+            resBox.innerHTML = list.map((p) => `
+              <a href="./profile.html?uid=${encodeURIComponent(p.authorUid || '')}" class="block p-2.5 rounded-xl border no-underline" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <div class="text-[11px] font-bold mb-0.5" style="color: var(--primary)">${escapeHtml(p.authorName || 'عضو')}</div>
+                <div class="text-[12px] line-clamp-2" style="color: var(--text-body)">${escapeHtml(p.text || '')}</div>
+              </a>`).join('');
+          }
+        }
+
+        modal.querySelector('#gsCloseBtn').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+        modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
+        modal.querySelector('#gsInput').addEventListener('input', runSearch);
+        modal.querySelector('#gsTabs').addEventListener('click', (e) => {
+          const b = e.target.closest('.gs-tab');
+          if (!b) return;
+          gsTab = b.dataset.gs;
+          modal.querySelectorAll('.gs-tab').forEach((x) => {
+            x.className = 'gs-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer';
+            x.style.background = 'var(--surface-soft)'; x.style.borderColor = 'var(--border)'; x.style.color = 'var(--text-body)';
+          });
+          b.className = 'gs-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer';
+          b.style.background = '#2463eb'; b.style.color = '#ffffff';
+          runSearch();
+        });
+      }
+
+      // إغلاق القائمة الجانبية إن كانت مفتوحة
+      document.getElementById('leqaaDrawerBackdrop')?.classList.remove('open');
+      document.getElementById('leqaaDrawer')?.classList.remove('open');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => modal.querySelector('#gsInput')?.focus(), 120);
     }
   };
 
@@ -435,12 +619,11 @@
     let activeScroller = null;
 
     function getActiveScrollContainer(target) {
-      if (target.closest('.carousel-viewport, input, textarea, select, [contenteditable="true"], .lightbox-overlay.open, .leqaa-drawer.open')) {
+      if (target.closest('.carousel-viewport, .stories-row, input, textarea, select, [contenteditable="true"], .lightbox-overlay.open, .leqaa-drawer.open')) {
         return null;
       }
-      // تجنب التفعيل داخل النوافذ المنبثقة المفتوحة أو نافذة المحادثة النشطة
       if (target.closest('#chatView, #chatMessagesArea, #chatMessages')) return null;
-      const openModal = shell.querySelector('.z-50.flex');
+      const openModal = shell.querySelector('.z-50.flex, .z-\\[85\\].flex');
       if (openModal) return null;
 
       const scroller = target.closest('.app-main') || shell.querySelector('.app-main') || shell.querySelector('.overflow-y-auto');
@@ -474,7 +657,6 @@
         return;
       }
 
-      // مقاومة مطاطية ناعمة
       pullDist = Math.min(115, Math.pow(dy, 0.86));
       ptr.classList.add('pulling');
       const progress = Math.min(1, pullDist / THRESHOLD);
@@ -509,9 +691,7 @@
         ptrIcon.style.transform = 'none';
         ptrIcon.className = 'fa-solid fa-spinner fa-spin';
         ptrText.textContent = 'جاري تحديث الصفحة...';
-        setTimeout(() => {
-          window.location.reload();
-        }, 420);
+        setTimeout(() => { window.location.reload(); }, 420);
       } else {
         ptr.classList.remove('ready');
         ptr.style.opacity = '0';
@@ -526,7 +706,6 @@
     shell.addEventListener('touchcancel', finishPull, { passive: true });
   }
 
-  // مراقبة جميع الأعضاء لحظياً
   function recomputeOnlineCount() {
     if (!window.LaqaaFB?.isUserOnline) return;
     let onlineCount = 0;
@@ -564,7 +743,6 @@
     }
   }
 
-  // عداد الرسائل الخاصة يقرأ حصرياً من user_chats/$uid (آمن ومتوافق 100% مع القواعد)
   let unreadByPeerIndex = {};
   let lastNotifiedMsgTotal = null;
 
@@ -588,7 +766,8 @@
       page !== 'messages' &&
       u.enableNotifications !== false
     ) {
-      Laqaa.toast('✉️ وصلتك رسالة خاصة جديدة');
+      Laqaa.playChime();
+      Laqaa.toast('وصلتك رسالة خاصة جديدة', 'fa-envelope');
     }
     lastNotifiedMsgTotal = total;
   }
@@ -628,7 +807,6 @@
 
     const { db, ref, onValue } = window.LaqaaFB;
 
-    // 1. الإشعارات العامة فقط (مفصولة تماماً عن الرسائل الخاصة)
     let notifReady = false;
     const seenNotifIds = new Set();
     activeUnsubs.push(
@@ -657,14 +835,14 @@
           const page = document.body?.dataset?.page || '';
           const u = Laqaa.getUser();
           if (newestUnreadText && page !== 'notifications' && u.enableNotifications !== false) {
-            Laqaa.toast(`🔔 ${newestUnreadText}`);
+            Laqaa.playChime();
+            Laqaa.toast(newestUnreadText, 'fa-bell');
           }
         },
         () => {}
       )
     );
 
-    // 2. عداد طلبات الصداقة الواردة
     activeUnsubs.push(
       onValue(
         ref(db, `friends/${user.uid}/requests`),
@@ -676,7 +854,6 @@
       )
     );
 
-    // 3. عداد الرسائل الخاصة من user_chats/$uid (خاص وآمن 100%)
     let chatsReady = false;
     activeUnsubs.push(
       onValue(
@@ -824,13 +1001,13 @@
         </button>
 
         <a href="./profile.html" class="flex items-center gap-3 mt-1 no-underline text-white">
-          <div class="leqaa-av-box w-12 h-12 shrink-0">
+          <div id="leqaaDrawerAvBox" class="leqaa-av-box w-12 h-12 shrink-0">
             <img id="leqaaDrawerAvatar" src="${user.avatar || './logo.png'}" alt="الصورة الشخصية"
               class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm bg-white/20" />
             <span id="leqaaDrawerAvatarLvl" class="leqaa-av-lvl">Lv.1</span>
-            <span id="leqaaDrawerVipV" title="برتقالة V الذهبية (ماكس)"
-              class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-gradient-to-br from-orange-400 to-red-600 text-white text-[9px] font-extrabold border border-yellow-300 flex items-center justify-center shadow-sm z-10">
-              V
+            <span id="leqaaDrawerVipV" title="مشترك VIP"
+              class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-white text-[8.5px] border border-white flex items-center justify-center shadow-sm z-10">
+              <i class="fa-solid fa-gem"></i>
             </span>
           </div>
 
@@ -846,6 +1023,13 @@
             </div>
           </div>
         </a>
+
+        <!-- Global Search Button inside Drawer Header (zero header clutter!) -->
+        <button id="leqaaGlobalSearchBtn" type="button"
+          class="mt-3 w-full py-1.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white/95 text-[11.5px] font-bold flex items-center gap-2 cursor-pointer transition">
+          <i class="fa-solid fa-magnifying-glass text-[11.5px]"></i>
+          <span>البحث الشامل بالموقع...</span>
+        </button>
       </div>
 
       <div class="flex-1 overflow-y-auto no-scrollbar p-2.5 flex flex-col gap-1">
@@ -856,17 +1040,10 @@
           </span>
         </a>
 
-        <a href="./index.html#feedList" class="${navLinkCls(false)}" style="${navLinkStyle(false)}">
-          <span class="flex items-center gap-2.5 truncate">
-            <i class="fa-solid fa-comments w-4 text-center text-[13.5px]"></i>
-            <span class="truncate">المجتمع</span>
-          </span>
-        </a>
-
         <a href="./chat.html" class="${navLinkCls(page === 'chat')}" style="${navLinkStyle(page === 'chat')}">
           <span class="flex items-center gap-2.5 truncate">
-            <i class="fa-solid fa-message w-4 text-center text-[13.5px]"></i>
-            <span class="truncate">غرفة الدردشة</span>
+            <i class="fa-solid fa-comments w-4 text-center text-[13.5px]"></i>
+            <span class="truncate">غرف الدردشة</span>
           </span>
         </a>
 
@@ -898,6 +1075,32 @@
             <span class="truncate">المسجلين بالموقع</span>
           </span>
         </a>
+
+        <div class="my-1 border-t" style="border-color: var(--border-soft)"></div>
+
+        <a href="./leaderboard.html" class="${navLinkCls(page === 'leaderboard')}" style="${navLinkStyle(page === 'leaderboard')}">
+          <span class="flex items-center gap-2.5 truncate">
+            <i class="fa-solid fa-trophy text-amber-500 w-4 text-center text-[13.5px]"></i>
+            <span class="truncate">لوحة المتصدرين</span>
+          </span>
+        </a>
+
+        <a href="./tasks.html" class="${navLinkCls(page === 'tasks')}" style="${navLinkStyle(page === 'tasks')}">
+          <span class="flex items-center gap-2.5 truncate">
+            <i class="fa-solid fa-list-check text-emerald-500 w-4 text-center text-[13.5px]"></i>
+            <span class="truncate">المهام اليومية والدعوات</span>
+          </span>
+        </a>
+
+        <a href="./vip.html" class="${navLinkCls(page === 'vip')}" style="${page === 'vip' ? navLinkStyle(true) : 'background: var(--vip-gold-soft); border: 1px solid var(--vip-gold-border); color: var(--vip-gold);'}">
+          <span class="flex items-center gap-2.5 truncate font-bold">
+            <i class="fa-solid fa-gem w-4 text-center text-[13.5px]"></i>
+            <span class="truncate">عضوية ومزايا VIP</span>
+          </span>
+          <span class="leqaa-vip-pill !text-[8.5px] !py-0.5 !px-1.5">VIP</span>
+        </a>
+
+        <div class="my-1 border-t" style="border-color: var(--border-soft)"></div>
 
         <a href="./friends.html" class="${navLinkCls(page === 'friends')}" style="${navLinkStyle(page === 'friends')}">
           <span class="flex items-center gap-2.5 truncate">
@@ -981,6 +1184,7 @@
     const drawerThemeBtn = document.getElementById('leqaaDrawerThemeBtn');
     const installBtn = document.getElementById('leqaaInstallBtn');
     const authActionBtn = document.getElementById('leqaaAuthActionBtn');
+    const gsBtn = document.getElementById('leqaaGlobalSearchBtn');
 
     if (menuBtn) menuBtn.addEventListener('click', openDrawer);
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
@@ -988,6 +1192,7 @@
     if (themeBtn) themeBtn.addEventListener('click', () => Laqaa.toggleTheme());
     if (drawerThemeBtn) drawerThemeBtn.addEventListener('click', () => Laqaa.toggleTheme());
     if (installBtn) installBtn.addEventListener('click', () => Laqaa.installPWA());
+    if (gsBtn) gsBtn.addEventListener('click', () => Laqaa.openGlobalSearch());
 
     if (authActionBtn) {
       authActionBtn.addEventListener('click', async () => {
@@ -997,7 +1202,7 @@
           await window.LaqaaFB.signOut(window.LaqaaFB.auth);
           clearUserListeners();
           Laqaa.setUser(null);
-          Laqaa.toast('تم تسجيل الخروج بنجاح');
+          Laqaa.toast('تم تسجيل الخروج بنجاح', 'fa-right-from-bracket');
           setTimeout(() => { window.location.href = './auth.html'; }, 600);
         } else {
           window.location.href = './auth.html';

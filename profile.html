@@ -30,7 +30,7 @@
     <main class="app-main no-scrollbar pb-5">
 
       <!-- 1. Cover Photo & Profile Avatar Section -->
-      <section class="w-full pb-4 border-b mb-2" style="background: var(--surface); border-color: var(--border-soft)">
+      <section id="profileHeroSection" class="w-full pb-4 border-b mb-2" style="background: var(--surface); border-color: var(--border-soft)">
         <div class="relative h-[145px] w-full overflow-hidden">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
 
@@ -46,7 +46,7 @@
         </div>
 
         <div class="px-4 -mt-[43px] relative z-10 flex flex-col items-center text-center">
-          <div class="leqaa-av-box w-[86px] h-[86px]">
+          <div id="profileAvatarBox" class="leqaa-av-box w-[86px] h-[86px]">
             <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
                  class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" onerror="this.src='./logo.png'" />
             <span id="profileAvatarLvl" class="leqaa-av-lvl lg" title="المستوى">Lv.1</span>
@@ -67,6 +67,7 @@
           <!-- Role Pill + MAX Pill -->
           <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
             <span id="profileRolePillWrap"></span>
+            <span id="profileVipPlanWrap"></span>
             <span id="vipRedBadge" class="hidden leqaa-role-pill leqaa-pill-max">
               <i class="fa-solid fa-fire text-[9px]"></i>
               <span>نخبة برتقالة V (ماكس)</span>
@@ -101,18 +102,24 @@
             </button>
           </div>
 
-          <div id="ownUserActions" class="hidden grid grid-cols-2 gap-2 mt-3.5 w-full">
+          <div id="ownUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
             <a href="./edit_profile.html"
-               class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-3 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
-              <i class="fa-solid fa-user-pen text-[13px]"></i>
-              <span>تعديل الملف الشخصي</span>
+               class="flex items-center justify-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
+              <i class="fa-solid fa-user-pen text-[12px]"></i>
+              <span>تعديل ملفي</span>
             </a>
             <a href="./user_photos.html"
-               class="flex items-center justify-center gap-1.5 border text-[12.5px] font-bold py-2.5 px-3 rounded-xl active:scale-95 transition no-underline"
+               class="flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition no-underline"
                style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              <i class="fa-solid fa-images text-[13px]"></i>
+              <i class="fa-solid fa-images text-[12px]"></i>
               <span>ألبوم صوري</span>
             </a>
+            <button id="openVisitorsBtn" type="button"
+               class="flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
+               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+              <i class="fa-solid fa-eye text-[12px] text-[#2463eb]"></i>
+              <span>الزوار (<span id="visitorsCountNum">0</span>)</span>
+            </button>
           </div>
         </div>
       </section>
@@ -302,6 +309,23 @@
       </div>
     </div>
 
+    <!-- PROFILE VISITORS MODAL -->
+    <div id="visitorsModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet max-h-[76%] flex flex-col" style="background: var(--surface)">
+        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
+            <i class="fa-solid fa-eye text-[#2463eb]"></i>
+            <span>زوار ملفك الشخصي</span>
+          </span>
+          <button type="button" onclick="closeVisitorsModal()" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+        <div id="visitorsList" class="flex-1 overflow-y-auto no-scrollbar space-y-2 min-h-[140px]"></div>
+      </div>
+    </div>
+
     <!-- PHOTO LIGHTBOX MODAL -->
     <div id="photoLightbox" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex-col items-center justify-center p-4 z-50">
       <button type="button" onclick="closePhotoLightbox()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-lg cursor-pointer">
@@ -423,14 +447,17 @@
       document.getElementById('vipRedBadge').classList.toggle('hidden', !info.isMax);
       document.getElementById('verifiedIcon').classList.toggle('hidden', !info.isVerified);
 
+      document.getElementById('profileHeroSection')?.classList.toggle('leqaa-vip-profile-hero', info.isVip);
+      document.getElementById('profileAvatarBox')?.classList.toggle('is-vip-lg', info.isVip);
       document.getElementById('profileRolePillWrap').innerHTML = Laqaa.renderRolePillHtml(targetUid, profileData);
+      document.getElementById('profileVipPlanWrap').innerHTML = info.isVip ? Laqaa.renderVipPillHtml(targetUid, profileData, true) : '';
       document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
       // Level, Points & Progress Bar
       const lvlPill = document.getElementById('levelBadgePill');
       if (info.isMax) {
         lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#dc2626] to-[#f97316] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
-        lvlPill.innerHTML = 'المستوى 100 MAX 🔒';
+        lvlPill.innerHTML = '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX';
       } else {
         lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0';
         lvlPill.innerHTML = `المستوى <span id="levelValue" class="mx-1">${info.level}</span> / 100`;
@@ -439,7 +466,7 @@
       document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
       document.getElementById('levelProgressBar').style.width = `${info.progressPct}%`;
       document.getElementById('nextLevelHint').textContent = info.isMax
-        ? '👑 وصلت للحد الأقصى (55,000 نقطة) — الحساب مقفل على الماكس!'
+        ? 'وصلت للحد الأقصى (55,000 نقطة) — الحساب مقفل على الماكس'
         : `متبقي ${info.pointsToNext.toLocaleString('en-US')} نقطة للمستوى ${info.level + 1}`;
 
       const stageLabel = document.getElementById('levelStageLabel');
@@ -471,7 +498,7 @@
       document.getElementById('infoJoinDate').textContent = formatJoinDate(profileData);
       const showDemo = profileData.showDemo !== false || isOwn;
       document.getElementById('infoGender').textContent = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
-      document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق 🇮🇶') : 'مخفي';
+      document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق') : 'مخفي';
 
       // Controls Visibility
       document.getElementById('openEditProfileBtn').classList.toggle('hidden', !isOwn);
@@ -752,6 +779,7 @@
         createdAt: Date.now()
       });
       const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
+      window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
       const p = userPosts.find((x) => x.id === activeCommentPostId);
       if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
         await sendNotification(p.authorUid, {
@@ -850,7 +878,7 @@
         if (quickChatId !== expectedChatId) return;
         const box = document.getElementById('chatMessagesList');
         if (!snap.exists()) {
-          box.innerHTML = `<div class="text-center py-6 text-[12px]" style="color: var(--text-muted)">ابدأ المحادثة مع ${escapeHtml(profileData?.name || 'العضو')} 👋</div>`;
+          box.innerHTML = `<div class="text-center py-6 text-[12px]" style="color: var(--text-muted)">ابدأ المحادثة مع ${escapeHtml(profileData?.name || 'العضو')} </div>`;
           return;
         }
         const val = snap.val();
@@ -863,7 +891,7 @@
             <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
               <div class="max-w-[82%] px-3 py-2 rounded-2xl text-[12.5px] leading-relaxed ${isMe ? 'bg-[#2463eb] text-white rounded-br-sm' : 'rounded-bl-sm border'}"
                    style="${isMe ? '' : 'background: var(--surface-soft); border-color: var(--border); color: var(--text-main)'}">
-                ${escapeHtml(m.text || (m.image ? '📷 صورة' : ''))}
+                ${escapeHtml(m.text || (m.image ? 'صورة مرفقة' : ''))}
               </div>
               <span class="text-[10px] mt-0.5 px-1" style="color: var(--text-muted)">${m.createdAt ? new Date(m.createdAt).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) : ''}</span>
             </div>`;
@@ -929,6 +957,39 @@
       Laqaa.copyText(url, 'تم نسخ رابط الملف الشخصي!');
     });
 
+
+    // Profile Visitors Sheet
+    let myVisitors = [];
+    let visitRecordedFor = null;
+    const visitorsModal = document.getElementById('visitorsModal');
+
+    window.closeVisitorsModal = () => {
+      visitorsModal.classList.add('hidden');
+      visitorsModal.classList.remove('flex');
+    };
+    visitorsModal.addEventListener('click', (e) => { if (e.target === visitorsModal) closeVisitorsModal(); });
+
+    document.getElementById('openVisitorsBtn').addEventListener('click', () => {
+      const box = document.getElementById('visitorsList');
+      if (!myVisitors.length) {
+        box.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">لا توجد زيارات مسجلة لملفك الشخصي بعد.</div>`;
+      } else {
+        box.innerHTML = myVisitors.map((v) => `
+          <a href="./profile.html?uid=${encodeURIComponent(v.uid)}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border no-underline" style="background: var(--surface-soft); border-color: var(--border-soft)">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${Laqaa.renderAvatarHtml(v.uid, {}, { sizeClass: 'w-9 h-9', lvlSize: 'xs', showOnline: true })}
+              <div class="min-w-0">
+                ${Laqaa.renderNameHtml(v.uid, {}, { className: 'text-[12.5px] font-extrabold', style: 'color: var(--text-main)' })}
+                <div class="text-[10.5px]" style="color: var(--text-muted)">زار ملفك ${timeAgo(v.visitedAt)}</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-left text-[11px] text-slate-400"></i>
+          </a>`).join('');
+      }
+      visitorsModal.classList.remove('hidden');
+      visitorsModal.classList.add('flex');
+    });
+
     function startProfileListeners(uid) {
       if (!uid || !window.LaqaaFB || listenersStartedFor === uid) return;
       listenersStartedFor = uid;
@@ -965,7 +1026,20 @@
         renderActiveSection();
       });
 
+      if (currentAuthUser && uid === currentAuthUser.uid) {
+        onValue(ref(db, `profile_visitors/${uid}`), (snap) => {
+          myVisitors = snap.exists()
+            ? Object.values(snap.val()).sort((a, b) => (b.visitedAt || 0) - (a.visitedAt || 0)).slice(0, 30)
+            : [];
+          const cntEl = document.getElementById('visitorsCountNum');
+          if (cntEl) cntEl.textContent = myVisitors.length;
+        }, () => {});
+      }
       if (currentAuthUser && uid !== currentAuthUser.uid) {
+        if (visitRecordedFor !== uid) {
+          visitRecordedFor = uid;
+          window.LaqaaFB.recordProfileVisit(uid);
+        }
         onValue(ref(db, `friends/${uid}/requests/${currentAuthUser.uid}`), (snap) => {
           friendRequested = snap.exists();
           updateActionButtonsUI();

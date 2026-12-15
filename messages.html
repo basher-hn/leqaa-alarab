@@ -103,10 +103,6 @@
         </div>
 
         <div id="chatComposerWrap">
-          <div id="emojiTray" class="hidden absolute bottom-[62px] right-3 left-3 leqaa-card p-2.5 z-30">
-            <div id="emojiGrid" class="grid grid-cols-8 gap-1"></div>
-          </div>
-
           <div id="editModeBanner" class="hidden mb-2 rounded-[11px] px-3 py-1.5 border border-r-[3px] border-r-[#2463eb] flex items-center justify-between gap-2" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
             <div class="min-w-0">
               <div class="text-[11px] font-extrabold text-[#2463eb]">تعديل الرسالة</div>
@@ -126,7 +122,6 @@
           <form id="chatComposerForm" class="flex items-center gap-2">
             <input id="chatImgFileInput" type="file" accept="image/*" class="hidden" />
             <div class="flex-1 h-[42px] border rounded-[13px] px-1.5 flex items-center gap-1" style="background: var(--surface-soft); border-color: var(--border)">
-              <button id="chatEmojiBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#2463eb] cursor-pointer"><i class="fa-regular fa-face-smile text-[17px]"></i></button>
               <input id="chatTextInput" type="text" autocomplete="off" placeholder="اكتب رسالة..." class="flex-1 min-w-0 h-full bg-transparent text-[12.5px] outline-none px-1" />
               <button id="chatImgBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#2463eb] cursor-pointer"><i class="fa-regular fa-image text-[16px]"></i></button>
             </div>
@@ -165,7 +160,6 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const requestedPeerUid = params.get('uid');
-    const EMOJIS = ['😀','😂','😍','🥰','😎','👍','❤️','🔥','✨','🎉','🌹','🙏','🤝','👏','👌','💯'];
 
     let myUid = null;
     let allUsers = {};
@@ -175,6 +169,9 @@
     let activePeerUid = null;
     let activeChatId = null;
     let activeChatUnsub = null;
+    let typingUnsub = null;
+    let peerIsTyping = false;
+    let myTypingTimer = null;
     let inboxUnsubs = [];
     let handledRequestedPeer = false;
     let currentMsgs = [];
@@ -237,7 +234,7 @@
 
         return `
           <article onclick="openPrivateChat('${u.uid}')"
-            class="leqaa-card !rounded-[15px] p-3 border-r-[4px] ${isBlk ? 'border-r-[#ef4444]' : hasUnread ? 'border-r-[#ff4d67]' : 'border-r-[#2463eb]'} flex items-center justify-between gap-2.5 cursor-pointer">
+            class="leqaa-card ${Laqaa.getVipInfo(u).active ? 'leqaa-vip-card' : ''} !rounded-[15px] p-3 border-r-[4px] ${isBlk ? 'border-r-[#ef4444]' : hasUnread ? 'border-r-[#ff4d67]' : 'border-r-[#2463eb]'} flex items-center justify-between gap-2.5 cursor-pointer">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: 'w-[44px] h-[44px]', radiusClass: 'rounded-[12px]', imgClass: 'border-2 border-white shadow-sm', showOnline: true, isBlocked: isBlk })}
               <div class="min-w-0 flex-1">
@@ -281,14 +278,16 @@
       document.getElementById('blockUserBtn').classList.toggle('blocked-active', isBlk);
       document.getElementById('chatBlockedBar').classList.toggle('hidden', !isBlk);
       document.getElementById('chatComposerWrap').classList.toggle('hidden', isBlk);
-      document.getElementById('chatHeaderStatus').textContent = isBlk ? 'محظور' : (isOn ? 'متصل الآن' : 'غير متصل');
+      document.getElementById('chatHeaderStatus').innerHTML = isBlk ? 'محظور' : (peerIsTyping ? '<i class="fa-solid fa-pen-nib ml-1"></i>يكتب الآن...' : (isOn ? 'متصل الآن' : 'غير متصل'));
     }
 
     function detachActiveChat() {
-      if (activeChatUnsub) {
-        activeChatUnsub();
-        activeChatUnsub = null;
+      if (activeChatUnsub) { activeChatUnsub(); activeChatUnsub = null; }
+      if (typingUnsub) { typingUnsub(); typingUnsub = null; }
+      if (activeChatId && myUid && window.LaqaaFB?.setTyping) {
+        window.LaqaaFB.setTyping(activeChatId, myUid, false);
       }
+      peerIsTyping = false;
     }
 
     window.openPrivateChat = (peerUid) => {
@@ -306,6 +305,13 @@
       const { db, ref, onValue, markChatAsRead } = window.LaqaaFB;
       const expectedChatId = activeChatId;
 
+      typingUnsub = onValue(ref(db, `chat_typing/${expectedChatId}/${peerUid}`), (snap) => {
+        if (activeChatId !== expectedChatId) return;
+        const ts = Number(snap.val()) || 0;
+        peerIsTyping = ts > 0 && (Date.now() - ts) < 7000;
+        updateChatHeaderUI();
+      }, () => {});
+
       activeChatUnsub = onValue(ref(db, `private_messages/${expectedChatId}`), (snap) => {
         if (activeChatId !== expectedChatId) return;
         currentMsgs = snap.exists()
@@ -318,7 +324,7 @@
 
     function renderPrivateMessages() {
       if (!currentMsgs.length) {
-        chatMessagesArea.innerHTML = `<div class="text-center py-10 text-[12px]" style="color: var(--text-muted)">ابدأ المحادثة الآن 👋</div>`;
+        chatMessagesArea.innerHTML = `<div class="text-center py-10 text-[12px]" style="color: var(--text-muted)">ابدأ المحادثة الآن</div>`;
         return;
       }
       chatMessagesArea.innerHTML = currentMsgs.map((m) => {
@@ -363,7 +369,7 @@
       const m = currentMsgs.find((x) => x.id === msgId);
       if (!m) return;
       activeActionMsg = m;
-      document.getElementById('msgActionPreview').textContent = m.text || '📷 صورة';
+      document.getElementById('msgActionPreview').textContent = m.text || 'صورة مرفقة';
       document.getElementById('actionEditBtn').classList.toggle('hidden', m.from !== myUid);
       msgActionModal.classList.remove('hidden'); msgActionModal.classList.add('flex');
     }
@@ -433,10 +439,7 @@
     document.getElementById('blockUserBtn').addEventListener('click', toggleBlock);
     document.getElementById('unblockInlineBtn').addEventListener('click', toggleBlock);
 
-    // Emoji & Image Upload
-    document.getElementById('emojiGrid').innerHTML = EMOJIS.map((em) => `<button type="button" onclick="addPmEm('${em}')" class="h-8 rounded-lg hover:bg-blue-50 text-[17px] cursor-pointer">${em}</button>`).join('');
-    window.addPmEm = (em) => { chatTextInput.value += em; chatTextInput.focus(); };
-    document.getElementById('chatEmojiBtn').addEventListener('click', () => document.getElementById('emojiTray').classList.toggle('hidden'));
+    // Image Upload
     document.getElementById('chatImgBtn').addEventListener('click', () => document.getElementById('chatImgFileInput').click());
     document.getElementById('chatImgFileInput').addEventListener('change', (e) => {
       const f = e.target.files[0];
@@ -464,7 +467,7 @@
         const { db, ref, update } = window.LaqaaFB;
         await update(ref(db, `private_messages/${activeChatId}/${editingMsgId}`), { text, edited: true });
         cancelEdit();
-        Laqaa.toast('تم تعديل الرسالة ✓');
+        Laqaa.toast('تم تعديل الرسالة');
         return;
       }
 
@@ -477,12 +480,12 @@
           const up = await window.LaqaaFB.uploadToImgBB(pendingFile);
           imageUrl = up.url;
         }
+        window.LaqaaFB.setTyping(activeChatId, myUid, false);
         await window.LaqaaFB.sendPrivateMessage(myUid, activePeerUid, { text, image: imageUrl });
         chatTextInput.value = '';
         pendingFile = null;
         document.getElementById('chatImgFileInput').value = '';
         document.getElementById('chatImgPreviewStrip').classList.add('hidden');
-        document.getElementById('emojiTray').classList.add('hidden');
       } catch {
         Laqaa.toast('تعذر إرسال الرسالة');
       } finally {
@@ -491,6 +494,21 @@
     });
 
     // Search & Filters
+    chatTextInput.addEventListener('input', () => {
+      if (!activeChatId || !myUid || !window.LaqaaFB?.setTyping) return;
+      const hasVal = chatTextInput.value.trim().length > 0;
+      window.LaqaaFB.setTyping(activeChatId, myUid, hasVal);
+      clearTimeout(myTypingTimer);
+      if (hasVal) {
+        myTypingTimer = setTimeout(() => {
+          if (activeChatId && myUid) window.LaqaaFB.setTyping(activeChatId, myUid, false);
+        }, 4000);
+      }
+    });
+    chatTextInput.addEventListener('blur', () => {
+      if (activeChatId && myUid && window.LaqaaFB?.setTyping) window.LaqaaFB.setTyping(activeChatId, myUid, false);
+    });
+
     document.getElementById('inboxSearchInput').addEventListener('input', renderInbox);
     document.getElementById('inboxFilterTabs').addEventListener('click', (e) => {
       const b = e.target.closest('.inbox-filter-btn');

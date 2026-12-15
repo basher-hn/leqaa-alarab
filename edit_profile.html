@@ -180,21 +180,21 @@
         <div class="flex flex-col gap-1">
           <label for="countrySelect" class="text-[11.5px] font-bold" style="color: var(--text-body)">الدولة</label>
           <select id="countrySelect" class="w-full border rounded-[11px] py-2 px-3 text-[13px] font-medium outline-none transition cursor-pointer">
-            <option value="العراق 🇮🇶">العراق 🇮🇶</option>
-            <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
-            <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
-            <option value="مصر 🇪🇬">مصر 🇪🇬</option>
-            <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
-            <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
-            <option value="قطر 🇶🇦">قطر 🇶🇦</option>
-            <option value="البحرين 🇧🇭">البحرين 🇧🇭</option>
-            <option value="عُمان 🇴🇲">عُمان 🇴🇲</option>
-            <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
-            <option value="لبنان 🇱🇧">لبنان 🇱🇧</option>
-            <option value="فلسطين 🇵🇸">فلسطين 🇵🇸</option>
-            <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
-            <option value="الجزائر 🇩🇿">الجزائر 🇩🇿</option>
-            <option value="تونس 🇹🇳">تونس 🇹🇳</option>
+            <option value="العراق">العراق</option>
+            <option value="السعودية">السعودية</option>
+            <option value="الإمارات">الإمارات</option>
+            <option value="مصر">مصر</option>
+            <option value="الأردن">الأردن</option>
+            <option value="الكويت">الكويت</option>
+            <option value="قطر">قطر</option>
+            <option value="البحرين">البحرين</option>
+            <option value="عُمان">عُمان</option>
+            <option value="سوريا">سوريا</option>
+            <option value="لبنان">لبنان</option>
+            <option value="فلسطين">فلسطين</option>
+            <option value="المغرب">المغرب</option>
+            <option value="الجزائر">الجزائر</option>
+            <option value="تونس">تونس</option>
           </select>
         </div>
 
@@ -265,12 +265,20 @@
             <label class="ios-switch"><input id="toggleShowDemo" type="checkbox" checked /><span class="ios-slider"></span></label>
           </div>
 
-          <div class="pt-2.5 flex items-center justify-between gap-3">
+          <div class="py-2.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="text-[12.5px] font-semibold" style="color: var(--text-main)">تفعيل إشعارات الرسائل والردود</div>
               <div class="text-[11px]" style="color: var(--text-muted)">تنبيهات فورية عند الرد على مواضيعك</div>
             </div>
             <label class="ios-switch"><input id="toggleNotifications" type="checkbox" checked /><span class="ios-slider"></span></label>
+          </div>
+
+          <div class="pt-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[12.5px] font-semibold" style="color: var(--text-main)">تفعيل صوت التنبيهات</div>
+              <div class="text-[11px]" style="color: var(--text-muted)">نغمة هادئة عند وصول رسالة أو إشعار جديد</div>
+            </div>
+            <label class="ios-switch"><input id="toggleSound" type="checkbox" checked /><span class="ios-slider"></span></label>
           </div>
         </div>
       </section>
@@ -362,7 +370,7 @@
         <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto mb-2.5 text-[18px]">
           <i class="fa-solid fa-check"></i>
         </div>
-        <h2 class="text-[14.5px] font-bold mb-1" style="color: var(--text-main)">تم حفظ تعديلات ملفك الشخصي بنجاح ✨</h2>
+        <h2 class="text-[14.5px] font-bold mb-1" style="color: var(--text-main)">تم حفظ تعديلات ملفك الشخصي بنجاح</h2>
         <p class="text-[11.5px] mb-3.5" style="color: var(--text-muted)">تم تحديث بياناتك في مجتمع لقاء العرب.</p>
 
         <div class="border rounded-[12px] p-3 mb-4 text-right flex flex-col gap-1.5" style="background: var(--surface-soft); border-color: var(--border)">
@@ -440,6 +448,7 @@
     const toggleOnlineStatus = document.getElementById('toggleOnlineStatus');
     const toggleShowDemo = document.getElementById('toggleShowDemo');
     const toggleNotifications = document.getElementById('toggleNotifications');
+    const toggleSound = document.getElementById('toggleSound');
     const currentPassInput = document.getElementById('currentPassInput');
     const newPassInput = document.getElementById('newPassInput');
     const confirmPassInput = document.getElementById('confirmPassInput');
@@ -521,7 +530,7 @@
     document.getElementById('coverFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'cover'));
 
     [displayNameInput, bioInput].forEach((el) => el.addEventListener('input', () => { updateLivePreview(); setDirty(true); }));
-    [countrySelect, birthdateInput, phoneInput, toggleFriendReq, toggleOnlineStatus, toggleShowDemo, toggleNotifications].forEach((el) => {
+    [countrySelect, birthdateInput, phoneInput, toggleFriendReq, toggleOnlineStatus, toggleShowDemo, toggleNotifications, toggleSound].forEach((el) => {
       el.addEventListener('change', () => { updateLivePreview(); setDirty(true); });
     });
 
@@ -559,7 +568,7 @@
         passMatchHint.textContent = np.length < 6 ? 'يجب أن تكون كلمة المرور 6 أحرف على الأقل' : 'أكّد كلمة المرور الجديدة';
         passMatchHint.className = 'text-[11px] font-semibold mt-0.5 text-slate-500';
       } else if (np === cp) {
-        passMatchHint.textContent = 'كلمتا المرور متطابقتان ✓';
+        passMatchHint.textContent = 'كلمتا المرور متطابقتان';
         passMatchHint.className = 'text-[11px] font-semibold mt-0.5 text-emerald-600';
       } else {
         passMatchHint.textContent = 'كلمتا المرور غير متطابقتين';
@@ -617,11 +626,13 @@
           appearOnline: toggleOnlineStatus.checked,
           online: toggleOnlineStatus.checked,
           showDemo: toggleShowDemo.checked,
-          enableNotifications: toggleNotifications.checked
+          enableNotifications: toggleNotifications.checked,
+          enableSound: toggleSound.checked
         };
         // لا نعدّل uid أو joinDate لأن قواعد Firebase تحميهما بعد الإنشاء
 
         await update(ref(db, `users/${currentUser.uid}`), updates);
+        localStorage.setItem('leqaa_sound', toggleSound.checked ? 'on' : 'off');
         Laqaa.setUser({ ...Laqaa.getUser(), ...updates });
         setupPresence(currentUser.uid, toggleOnlineStatus.checked);
 
@@ -690,7 +701,7 @@
       displayNameInput.value = currentProfile.name || '';
       bioInput.value = currentProfile.bio || '';
       currentGender = currentProfile.gender || 'ذكر';
-      countrySelect.value = currentProfile.country || 'العراق 🇮🇶';
+      countrySelect.value = currentProfile.country || 'العراق';
       birthdateInput.value = currentProfile.birthdate || '';
       emailInput.value = currentProfile.email || user.email || '';
       phoneInput.value = currentProfile.phone || '';
@@ -703,6 +714,7 @@
       toggleOnlineStatus.checked = currentProfile.appearOnline !== false;
       toggleShowDemo.checked = currentProfile.showDemo !== false;
       toggleNotifications.checked = currentProfile.enableNotifications !== false;
+      toggleSound.checked = currentProfile.enableSound !== false;
 
       const joinTxt = currentProfile.joinDate
         || (currentProfile.createdAt ? new Date(currentProfile.createdAt).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' }) : null)
