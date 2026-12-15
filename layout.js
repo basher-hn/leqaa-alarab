@@ -1,6 +1,6 @@
 /* =========================================================
    لقاء العرب - الهيكل الموحد والقائمة الجانبية (layout.js)
-   مطابق للترتيب الأصلي 100%
+   مطابق للترتيب الأصلي 100% مع فصل الإشعارات عن الرسائل الخاصة
    ========================================================= */
 (function () {
   const savedTheme = localStorage.getItem('leqaa_theme') || 'light';
@@ -16,8 +16,22 @@
   };
 
   let deferredPrompt = null;
+  let activeUnsubs = [];
+  let onlineUnsub = null;
+  let attachedUid = null;
+
+  function getBlockedSet() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem('leqaa_blocked') || '[]'));
+    } catch {
+      return new Set();
+    }
+  }
 
   const Laqaa = {
+    _counts: { messages: 0, friends: 0, notifications: 0 },
+    _onlineCount: 0,
+
     getTheme() {
       return document.documentElement.getAttribute('data-theme') || 'light';
     },
@@ -100,28 +114,35 @@
     },
 
     updateBadges(counts = {}) {
+      this._counts = {
+        messages: Number(counts.messages) || 0,
+        friends: Number(counts.friends) || 0,
+        notifications: Number(counts.notifications) || 0
+      };
       const map = [
-        ['badgeMsg', 'drawerBadgeMsg', counts.messages || 0],
-        ['badgeFrd', 'drawerBadgeFrd', counts.friends || 0],
-        ['badgeNtf', 'drawerBadgeNtf', counts.notifications || 0]
+        ['badgeMsg', 'drawerBadgeMsg', this._counts.messages],
+        ['badgeFrd', 'drawerBadgeFrd', this._counts.friends],
+        ['badgeNtf', 'drawerBadgeNtf', this._counts.notifications]
       ];
       map.forEach(([hId, dId, val]) => {
         const hEl = document.getElementById(hId);
         const dEl = document.getElementById(dId);
+        const txt = val > 99 ? '99+' : String(val);
         if (hEl) {
-          hEl.textContent = val > 99 ? '99+' : val;
+          hEl.textContent = txt;
           hEl.classList.toggle('hidden', val <= 0);
         }
         if (dEl) {
-          dEl.textContent = val > 99 ? '99+' : val;
+          dEl.textContent = txt;
           dEl.classList.toggle('hidden', val <= 0);
         }
       });
     },
 
     updateOnlineCount(count) {
+      this._onlineCount = Number(count) || 0;
       const el = document.getElementById('drawerOnlineCount');
-      if (el) el.textContent = `${count} متصل`;
+      if (el) el.textContent = `${this._onlineCount} متصل`;
     },
 
     toast(msg) {
@@ -135,7 +156,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(this._toastTimer);
-      this._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      this._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     },
 
     copyText(text, successMsg = 'تم النسخ بنجاح') {
@@ -193,66 +214,210 @@
     if (installBtn) installBtn.classList.add('ring-2', 'ring-blue-400');
   });
 
-  window.addEventListener('laqaa:auth', (e) => {
-    const { user, profile } = e.detail || {};
-    if (user && profile) {
-      Laqaa.setUser(profile);
-      if (window.LaqaaFB) {
-        const { db, ref, onValue } = window.LaqaaFB;
+  // عداد المتواجدين الآن يعمل للجميع (أعضاء وزوار)
+  function startOnlineListener() {
+    if (onlineUnsub || !window.LaqaaFB) return;
+    const { db, ref, onValue } = window.LaqaaFB;
+    onlineUnsub = onValue(
+      ref(db, 'users'),
+      (snap) => {
+        let onlineCount = 0;
+        if (snap.exists()) {
+          Object.values(snap.val()).forEach((u) => {
+            if (u && u.online === true && u.appearOnline !== false && !u.banned) {
+              onlineCount++;
+            }
+          });
+        }
+        Laqaa.updateOnlineCount(onlineCount);
+      },
+      () => {}
+    );
+  }
 
-        // 1. Notifications count (Likes, comments, replies, accepted friends)
-        onValue(ref(db, `notifications/${user.uid}`), (snap) => {
-          let unread = 0;
-          if (snap.exists()) {
-            Object.values(snap.val()).forEach((n) => { if (!n.read) unread++; });
-          }
-          const cur = Laqaa._counts || { messages: 0, friends: 0, notifications: 0 };
-          cur.notifications = unread;
-          Laqaa._counts = cur;
-          Laqaa.updateBadges(cur);
-        });
+  // فصل كامل بين: (1) الإشعارات العامة، (2) طلبات الصداقة، (3) عداد الرسائل الخاصة
+  let unreadByPeerIndex = {};
+  let unreadByPeerRaw = {};
+  let hasRawPmAccess = false;
+  let lastNotifiedMsgTotal = null;
 
-        // 2. Friend Requests count
-        onValue(ref(db, `friends/${user.uid}/requests`), (snap) => {
-          const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-          const cur = Laqaa._counts || { messages: 0, friends: 0, notifications: 0 };
-          cur.friends = count;
-          Laqaa._counts = cur;
-          Laqaa.updateBadges(cur);
-        });
-
-        // 3. Unread Private Messages count
-        onValue(ref(db, 'private_messages'), (snap) => {
-          let unreadMsgs = 0;
-          if (snap.exists()) {
-            Object.values(snap.val()).forEach((chatObj) => {
-              if (!chatObj) return;
-              Object.values(chatObj).forEach((m) => {
-                if (m && m.to === user.uid && m.read === false) unreadMsgs++;
-              });
-            });
-          }
-          const cur = Laqaa._counts || { messages: 0, friends: 0, notifications: 0 };
-          cur.messages = unreadMsgs;
-          Laqaa._counts = cur;
-          Laqaa.updateBadges(cur);
-        });
-
-        // 4. Online Users live count
-        onValue(ref(db, 'users'), (snap) => {
-          let onlineCount = 0;
-          if (snap.exists()) {
-            Object.values(snap.val()).forEach((u) => {
-              if (u && u.online === true && !u.banned) onlineCount++;
-            });
-          }
-          Laqaa.updateOnlineCount(onlineCount);
-        });
+  function recomputeUnreadMessages(allowToast = false) {
+    const blocked = getBlockedSet();
+    const source = hasRawPmAccess ? unreadByPeerRaw : unreadByPeerIndex;
+    let total = 0;
+    Object.keys(source).forEach((peerUid) => {
+      if (!blocked.has(peerUid)) {
+        total += Number(source[peerUid]) || 0;
       }
-    } else {
+    });
+
+    const cur = { ...Laqaa._counts, messages: total };
+    Laqaa.updateBadges(cur);
+
+    const page = document.body?.dataset?.page || '';
+    const u = Laqaa.getUser();
+    if (
+      allowToast &&
+      lastNotifiedMsgTotal !== null &&
+      total > lastNotifiedMsgTotal &&
+      page !== 'messages' &&
+      u.enableNotifications !== false
+    ) {
+      Laqaa.toast('✉️ وصلتك رسالة خاصة جديدة');
+    }
+    lastNotifiedMsgTotal = total;
+  }
+
+  function clearUserListeners() {
+    activeUnsubs.forEach((fn) => {
+      try { if (typeof fn === 'function') fn(); } catch {}
+    });
+    activeUnsubs = [];
+    attachedUid = null;
+    unreadByPeerIndex = {};
+    unreadByPeerRaw = {};
+    hasRawPmAccess = false;
+    lastNotifiedMsgTotal = null;
+  }
+
+  function bindAuthListeners(user, profile) {
+    startOnlineListener();
+
+    if (!user) {
+      clearUserListeners();
       Laqaa.setUser(null);
       Laqaa.updateBadges({ messages: 0, friends: 0, notifications: 0 });
+      return;
     }
+
+    if (profile) Laqaa.setUser(profile);
+    if (!window.LaqaaFB || attachedUid === user.uid) return;
+
+    clearUserListeners();
+    attachedUid = user.uid;
+
+    const { db, ref, onValue } = window.LaqaaFB;
+
+    // 1. الإشعارات العامة فقط (مستثنى منها تماماً أي نوع message)
+    let notifReady = false;
+    let seenNotifIds = new Set();
+    const unsubNotif = onValue(
+      ref(db, `notifications/${user.uid}`),
+      (snap) => {
+        let unread = 0;
+        let newestUnreadText = '';
+        if (snap.exists()) {
+          const val = snap.val();
+          Object.keys(val).forEach((id) => {
+            const n = val[id];
+            if (!n || n.type === 'message') return; // فصل الإشعارات عن الرسائل الخاصة
+            if (!n.read) {
+              unread++;
+              if (notifReady && !seenNotifIds.has(id)) {
+                newestUnreadText = n.text || 'لديك إشعار جديد';
+              }
+            }
+            seenNotifIds.add(id);
+          });
+        }
+        notifReady = true;
+        Laqaa.updateBadges({ ...Laqaa._counts, notifications: unread });
+
+        const page = document.body?.dataset?.page || '';
+        const u = Laqaa.getUser();
+        if (newestUnreadText && page !== 'notifications' && u.enableNotifications !== false) {
+          Laqaa.toast(`🔔 ${newestUnreadText}`);
+        }
+      },
+      () => {}
+    );
+    activeUnsubs.push(unsubNotif);
+
+    // 2. عداد طلبات الصداقة الواردة
+    const unsubFriends = onValue(
+      ref(db, `friends/${user.uid}/requests`),
+      (snap) => {
+        const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+        Laqaa.updateBadges({ ...Laqaa._counts, friends: count });
+      },
+      () => {}
+    );
+    activeUnsubs.push(unsubFriends);
+
+    // 3A. عداد الرسائل الخاصة من فهرس محادثات العضو (سريع وآمن حتى مع تقييد قواعد Firebase)
+    let chatsReady = false;
+    const unsubUserChats = onValue(
+      ref(db, `user_chats/${user.uid}`),
+      (snap) => {
+        const map = {};
+        if (snap.exists()) {
+          const val = snap.val();
+          Object.keys(val).forEach((peerUid) => {
+            const c = val[peerUid];
+            if (c && c.unreadIds && typeof c.unreadIds === 'object') {
+              const cnt = Object.keys(c.unreadIds).length;
+              if (cnt > 0) map[peerUid] = cnt;
+            }
+          });
+        }
+        unreadByPeerIndex = map;
+        if (!hasRawPmAccess) {
+          recomputeUnreadMessages(chatsReady);
+        }
+        chatsReady = true;
+      },
+      () => {}
+    );
+    activeUnsubs.push(unsubUserChats);
+
+    // 3B. قراءة احتياطية دقيقة للرسائل الخاصة غير المقروءة (تشمل الرسائل القديمة أيضاً)
+    let rawPmReady = false;
+    const unsubRawPm = onValue(
+      ref(db, 'private_messages'),
+      (snap) => {
+        hasRawPmAccess = true;
+        const map = {};
+        if (snap.exists()) {
+          const allChats = snap.val();
+          Object.keys(allChats).forEach((chatId) => {
+            const parts = chatId.split('_');
+            if (parts.length !== 2 || !parts.includes(user.uid)) return;
+            const peerUid = parts[0] === user.uid ? parts[1] : parts[0];
+            const chatObj = allChats[chatId];
+            if (!chatObj) return;
+            let cnt = 0;
+            Object.values(chatObj).forEach((m) => {
+              if (m && m.to === user.uid && m.read !== true) cnt++;
+            });
+            if (cnt > 0) map[peerUid] = cnt;
+          });
+        }
+        unreadByPeerRaw = map;
+        recomputeUnreadMessages(rawPmReady);
+        rawPmReady = true;
+      },
+      () => {
+        hasRawPmAccess = false;
+        recomputeUnreadMessages(false);
+      }
+    );
+    activeUnsubs.push(unsubRawPm);
+  }
+
+  window.addEventListener('laqaa:auth', (e) => {
+    const { user, profile } = e.detail || {};
+    bindAuthListeners(user, profile);
+  });
+
+  window.addEventListener('laqaa:fb-ready', () => {
+    startOnlineListener();
+    if (window.LaqaaFB?.authReady) {
+      bindAuthListeners(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+    }
+  });
+
+  window.addEventListener('laqaa:blocked-changed', () => {
+    recomputeUnreadMessages(false);
   });
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -303,8 +468,6 @@
       shell.insertBefore(header, shell.firstChild);
     }
 
-    // Bottom Navigation Bar — Exact Original 5 Tabs Order:
-    // الرئيسية | المعرض | المجتمع | الأصدقاء | حسابي
     if (document.body.dataset.hideBottom !== 'true') {
       const navItems = [
         { id: 'index', href: './index.html', icon: 'fa-house', label: 'الرئيسية' },
@@ -348,7 +511,6 @@
     }
 
     drawer.innerHTML = `
-      <!-- Blue Gradient User Profile Header Card -->
       <div class="bg-gradient-to-br from-[#1d63ed] to-[#3b82f6] p-4 text-white relative shrink-0">
         <button id="leqaaCloseDrawer" type="button" aria-label="إغلاق القائمة"
           class="absolute top-3 left-3 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-[13px] cursor-pointer transition">
@@ -378,9 +540,7 @@
         </a>
       </div>
 
-      <!-- Drawer Navigation Links — EXACT Original 12-Item Order -->
       <div class="flex-1 overflow-y-auto no-scrollbar p-2.5 flex flex-col gap-1">
-        <!-- 1. الرئيسية -->
         <a href="./index.html" class="${navLinkCls(page === 'index')}" style="${navLinkStyle(page === 'index')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-house w-4 text-center text-[13.5px]"></i>
@@ -388,7 +548,6 @@
           </span>
         </a>
 
-        <!-- 2. المجتمع -->
         <a href="./index.html#feedList" class="${navLinkCls(false)}" style="${navLinkStyle(false)}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-comments w-4 text-center text-[13.5px]"></i>
@@ -396,7 +555,6 @@
           </span>
         </a>
 
-        <!-- 3. غرفة الدردشة -->
         <a href="./chat.html" class="${navLinkCls(page === 'chat')}" style="${navLinkStyle(page === 'chat')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-message w-4 text-center text-[13.5px]"></i>
@@ -404,7 +562,6 @@
           </span>
         </a>
 
-        <!-- 4. المنتديات -->
         <a href="./forums.html" class="${navLinkCls(page === 'forums')}" style="${navLinkStyle(page === 'forums')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-newspaper w-4 text-center text-[13.5px]"></i>
@@ -412,7 +569,6 @@
           </span>
         </a>
 
-        <!-- 5. المعرض التفاعلي -->
         <a href="./photos.html" class="${navLinkCls(page === 'photos')}" style="${navLinkStyle(page === 'photos')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-images w-4 text-center text-[13.5px]"></i>
@@ -420,7 +576,6 @@
           </span>
         </a>
 
-        <!-- 6. المتواجدون الآن -->
         <a href="./online_users.html" class="${navLinkCls(page === 'online_users')}" style="${navLinkStyle(page === 'online_users')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-circle-dot text-emerald-500 w-4 text-center text-[13.5px]"></i>
@@ -429,7 +584,6 @@
           <span id="drawerOnlineCount" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full leading-none shrink-0">0 متصل</span>
         </a>
 
-        <!-- 7. المسجلين بالموقع -->
         <a href="./members.html" class="${navLinkCls(page === 'members')}" style="${navLinkStyle(page === 'members')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-users w-4 text-center text-[13.5px]"></i>
@@ -437,7 +591,6 @@
           </span>
         </a>
 
-        <!-- 8. الأصدقاء -->
         <a href="./friends.html" class="${navLinkCls(page === 'friends')}" style="${navLinkStyle(page === 'friends')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-user-group w-4 text-center text-[13.5px]"></i>
@@ -446,7 +599,6 @@
           <span id="drawerBadgeFrd" class="hidden min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#2463eb] text-white text-[10px] font-bold flex items-center justify-center leading-none">0</span>
         </a>
 
-        <!-- 9. الرسائل الخاصة -->
         <a href="./messages.html" class="${navLinkCls(page === 'messages')}" style="${navLinkStyle(page === 'messages')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-envelope w-4 text-center text-[13.5px]"></i>
@@ -455,7 +607,6 @@
           <span id="drawerBadgeMsg" class="hidden min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#ff4d67] text-white text-[10px] font-bold flex items-center justify-center leading-none">0</span>
         </a>
 
-        <!-- 10. الإشعارات -->
         <a href="./notifications.html" class="${navLinkCls(page === 'notifications')}" style="${navLinkStyle(page === 'notifications')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-bell w-4 text-center text-[13.5px]"></i>
@@ -464,7 +615,6 @@
           <span id="drawerBadgeNtf" class="hidden min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#ff4d67] text-white text-[10px] font-bold flex items-center justify-center leading-none">0</span>
         </a>
 
-        <!-- 11. تعديل الملف الشخصي -->
         <a href="./edit_profile.html" class="${navLinkCls(page === 'edit_profile')}" style="${navLinkStyle(page === 'edit_profile')}">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-user-pen w-4 text-center text-[13.5px]"></i>
@@ -472,7 +622,6 @@
           </span>
         </a>
 
-        <!-- 12. لوحة تحكم المدير -->
         <a id="leqaaAdminLink" href="./admin.html"
            class="${user.role !== 'admin' ? 'hidden' : ''} w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-[12.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200 mt-1 no-underline transition">
           <span class="flex items-center gap-2.5 truncate">
@@ -537,6 +686,7 @@
         const u = Laqaa.getUser();
         if (u.uid && window.LaqaaFB) {
           await window.LaqaaFB.signOut(window.LaqaaFB.auth);
+          clearUserListeners();
           Laqaa.setUser(null);
           Laqaa.toast('تم تسجيل الخروج بنجاح');
           setTimeout(() => { window.location.href = './auth.html'; }, 600);
@@ -546,7 +696,17 @@
       });
     }
 
+    // مزامنة فورية بعد بناء الهيدر والقائمة لمنع سباق التحميل
     Laqaa.syncThemeIcons();
     Laqaa.syncDrawerUser();
+    Laqaa.updateBadges(Laqaa._counts);
+    Laqaa.updateOnlineCount(Laqaa._onlineCount);
+
+    if (window.LaqaaFB) {
+      startOnlineListener();
+      if (window.LaqaaFB.authReady) {
+        bindAuthListeners(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+      }
+    }
   });
 })();
