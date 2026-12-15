@@ -47,19 +47,19 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar pb-5">
 
-      <!-- 1. Cover Photo & Profile Avatar Section (Full Width Edge-to-Edge) -->
+      <!-- 1. Cover Photo & Profile Avatar Section -->
       <section class="w-full pb-4 border-b mb-2" style="background: var(--surface); border-color: var(--border-soft)">
         <!-- Cover Photo Area (145px) -->
         <div class="relative h-[145px] w-full overflow-hidden">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
 
-          <!-- Share Profile Button Inside Cover (Top-Right in RTL) -->
+          <!-- Share Profile Button -->
           <button id="shareProfileBtn" type="button" aria-label="مشاركة الملف الشخصي" title="مشاركة الملف الشخصي"
             class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer">
             <i class="fa-solid fa-share-nodes text-[14px]"></i>
           </button>
 
-          <!-- Settings Gear Button Inside Cover (Top-Left in RTL - Own Profile Only) -->
+          <!-- Settings Gear Button (Own Profile Only) -->
           <a id="openEditProfileBtn" href="./edit_profile.html" aria-label="تعديل الملف الشخصي" title="تعديل الملف الشخصي"
              class="hidden absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition no-underline">
             <i class="fa-solid fa-gear text-[15px]"></i>
@@ -68,11 +68,12 @@
 
         <!-- Overlapping Avatar & Identity -->
         <div class="px-4 -mt-[43px] relative z-10 flex flex-col items-center text-center">
-          <div class="relative">
+          <div class="leqaa-av-box w-[86px] h-[86px]">
             <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
-                 class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" />
-            <span id="onlineDot" title="متصل الآن"
-                  class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
+                 class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" onerror="this.src='./logo.png'" />
+            <span id="profileAvatarLvl" class="leqaa-av-lvl lg" title="المستوى">Lv.1</span>
+            <span id="onlineDot" title="غير متصل"
+                  class="leqaa-av-dot offline !w-4 !h-4 !bottom-1 !left-1"></span>
           </div>
 
           <!-- Username + VIP Crown & Verified Checkmark -->
@@ -81,7 +82,7 @@
               <i class="fa-solid fa-crown text-[15px]"></i>
             </span>
             <h1 id="profileUsername" class="text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
-            <span id="verifiedIcon" class="hidden text-[#2463eb]" title="حساب موثق">
+            <span id="verifiedIcon" class="hidden text-[#1d9bf0]" title="حساب موثق">
               <i class="fa-solid fa-circle-check text-[16px]"></i>
             </span>
           </div>
@@ -100,13 +101,13 @@
           <!-- Bio -->
           <p id="profileBio" class="mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
 
-          <!-- Blocked Notice Banner (Hidden by default) -->
+          <!-- Blocked Notice Banner -->
           <div id="blockedBanner" class="hidden mt-3 w-full bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-ban text-[13px]"></i>
             <span>لقد قمت بحظر هذا المستخدم</span>
           </div>
 
-          <!-- 3 Action Buttons (When Viewing Another User): إضافة، مراسلة، حظر -->
+          <!-- 3 Action Buttons (Other User): إضافة، مراسلة، حظر -->
           <div id="otherUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
             <button id="addFriendBtn" type="button"
               class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition cursor-pointer">
@@ -150,7 +151,6 @@
 
         <!-- 2. Level (1-100), Points & Orange Evolution Card -->
         <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
-          <!-- Level & Points Header -->
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div class="flex items-center gap-2 min-w-0">
               <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
@@ -181,17 +181,15 @@
                     style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary-title)">1 شيف</span>
             </div>
 
-            <!-- Earned Orange Icons Row -->
             <div id="orangeIconsRow" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-1"></div>
 
-            <!-- Evolution Rule Explanation -->
             <p class="text-[11px] leading-relaxed mt-2 pt-2 border-t" style="color: var(--text-muted); border-color: var(--soft-blue-border)">
-              كل <strong>5 أشياف برتقال</strong> والسادس يتحول إلى <strong>برتقالة كاملة</strong>، وكل <strong>5 برتقالات</strong> والسادسة تتحول إلى <strong>برتقالة V</strong> ويتغير لون اسمك للأحمر!
+              كل <strong>100 نقطة</strong> ترفعك مستوى جديد (شيف برتقال)، وكل <strong>5 أشياف</strong> والسادس يتحول إلى <strong>برتقالة كاملة</strong>، وكل <strong>5 برتقالات</strong> والسادسة تتحول إلى <strong>برتقالة V</strong> ويتغير لون اسمك للأحمر تلقائياً!
             </p>
           </div>
         </section>
 
-        <!-- 3. Member Info Card (تاريخ الدخول، الجنس، الدولة) -->
+        <!-- 3. Member Info Card -->
         <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <h2 class="text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
           <div class="grid grid-cols-3 gap-2">
@@ -215,7 +213,7 @@
           </div>
         </section>
 
-        <!-- 4. Navigation Link Buttons (المنشورات، الأصدقاء، الصور، المواضيع) -->
+        <!-- 4. Navigation Link Buttons -->
         <section class="w-full px-4 py-3 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <nav id="profileLinksBar" class="grid grid-cols-4 gap-2" aria-label="أقسام الملف الشخصي">
             <button type="button" data-section="posts"
@@ -251,7 +249,7 @@
           </nav>
         </section>
 
-        <!-- 5. Dynamic Tab Content Area (Full Width) -->
+        <!-- 5. Dynamic Tab Content Area -->
         <section id="tabContentArea" class="w-full flex flex-col gap-2 animate-fade-in">
           <div class="w-full px-4 py-6 text-center text-[12.5px] border-y" style="background: var(--surface); border-color: var(--border-soft); color: var(--text-muted)">
             جاري تحميل محتوى الملف الشخصي...
@@ -266,10 +264,10 @@
       <div class="w-full rounded-t-[24px] p-4 shadow-2xl animate-sheet flex flex-col max-h-[76%]" style="background: var(--surface)">
         <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-soft)">
           <div class="flex items-center gap-2.5 min-w-0">
-            <img id="chatModalAvatar" src="./logo.png" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+            <div id="chatModalAvatarWrap" class="shrink-0"></div>
             <div class="min-w-0">
-              <div id="chatModalName" class="text-[14px] font-bold truncate" style="color: var(--text-main)">—</div>
-              <div id="chatModalStatus" class="text-[11px] font-semibold text-emerald-600">متصل الآن</div>
+              <div id="chatModalNameWrap" class="text-[14px] font-bold truncate" style="color: var(--text-main)">—</div>
+              <div id="chatModalStatus" class="text-[11px] font-semibold text-slate-400">غير متصل</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5">
@@ -295,7 +293,7 @@
       </div>
     </div>
 
-    <!-- ==================== QUICK COMMENTS MODAL (For Profile Posts) ==================== -->
+    <!-- ==================== QUICK COMMENTS MODAL ==================== -->
     <div id="postCommentModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet max-h-[78%] flex flex-col" style="background: var(--surface)">
         <div class="flex items-center justify-between mb-3">
@@ -403,16 +401,6 @@
       return 'عضو في لقاء العرب';
     }
 
-    function calcLevelInfo(rawPoints) {
-      const pts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Number(rawPoints)) : 0;
-      const level = Math.max(1, Math.min(100, Math.floor(pts / 100)));
-      const pointsIntoLevel = level >= 100 ? 100 : (pts % 100);
-      const vOranges = Math.floor(level / 36);
-      const wholeOranges = Math.floor((level % 36) / 6);
-      const slices = level % 6;
-      return { pts, level, pointsIntoLevel, vOranges, wholeOranges, slices };
-    }
-
     function getCombinedUserPhotos() {
       const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
       const visibleAlbum = albumPhotos.filter((ph) => {
@@ -421,15 +409,15 @@
         if (ph.privacy === 'friends') return isAlreadyFriend;
         return true;
       });
-      const merged = [...galleryPhotos, ...visibleAlbum];
-      return merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return [...galleryPhotos, ...visibleAlbum].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
     function renderProfile() {
       if (!profileData) return;
       const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
-      const info = calcLevelInfo(profileData.points);
+      const info = Laqaa.calcRank(profileData.points || 0, profileData);
 
+      // 1. Cover & Avatar
       const coverBox = document.getElementById('coverPhotoContainer');
       if (profileData.cover) {
         coverBox.innerHTML = `<img src="${profileData.cover}" alt="صورة الغلاف" class="w-full h-full object-cover" />`;
@@ -439,21 +427,27 @@
       }
 
       document.getElementById('profileAvatar').src = profileData.avatar || './logo.png';
-      const showOnline = profileData.appearOnline !== false && profileData.online === true;
-      document.getElementById('onlineDot').className = `absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white ${showOnline ? 'bg-emerald-500' : 'bg-slate-400'}`;
-      document.getElementById('onlineDot').title = showOnline ? 'متصل الآن' : 'غير متصل';
+      const avLvl = document.getElementById('profileAvatarLvl');
+      avLvl.textContent = `Lv.${info.level}`;
+      avLvl.classList.toggle('vip', info.isVip);
 
-      const isVip = info.vOranges >= 1 || profileData.isVip === true || profileData.role === 'admin';
+      const showOnline = Boolean(window.LaqaaFB?.isUserOnline(profileData));
+      const dotEl = document.getElementById('onlineDot');
+      dotEl.className = `leqaa-av-dot !w-4 !h-4 !bottom-1 !left-1 ${showOnline ? 'online' : 'offline'}`;
+      dotEl.title = showOnline ? 'متصل الآن' : 'غير متصل';
+
+      // 2. Username, VIP Red Rule & Independent Verified Checkmark
       const nameEl = document.getElementById('profileUsername');
       nameEl.textContent = profileData.name || 'عضو لقاء العرب';
-      nameEl.classList.toggle('vip-name-glow', isVip);
-      document.getElementById('vipCrownIcon').classList.toggle('hidden', !isVip);
-      document.getElementById('vipRedBadge').classList.toggle('hidden', !isVip);
-      document.getElementById('verifiedIcon').classList.toggle('hidden', !(profileData.role === 'admin' || profileData.badge === 'عضو موثق'));
+      nameEl.classList.toggle('vip-name-glow', info.isVip);
+      document.getElementById('vipCrownIcon').classList.toggle('hidden', !info.isVip);
+      document.getElementById('vipRedBadge').classList.toggle('hidden', !(info.vOranges >= 1 || profileData.isVip === true));
+      document.getElementById('verifiedIcon').classList.toggle('hidden', !info.isVerified);
 
-      document.getElementById('profileBadgePill').textContent = profileData.badge || (profileData.role === 'admin' ? 'المدير العام' : 'عضو نشط');
+      document.getElementById('profileBadgePill').textContent = profileData.badge || (info.isAdmin ? 'المدير العام' : 'عضو نشط');
       document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
+      // 3. Level, Points & Progress Bar
       document.getElementById('levelValue').textContent = info.level;
       document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
 
@@ -462,28 +456,25 @@
       document.getElementById('nextLevelHint').textContent =
         info.level >= 100
           ? 'وصلت إلى أقصى مستوى (100)!'
-          : `متبقي ${100 - info.pointsIntoLevel} نقطة للمستوى ${info.level + 1}`;
+          : `متبقي ${info.pointsToNext} نقطة للمستوى ${info.level + 1}`;
 
       const stageLabel = document.getElementById('levelStageLabel');
       if (info.vOranges >= 1) {
         stageLabel.textContent = 'رتبة برتقالة V';
         stageLabel.className = 'text-[11.5px] font-bold text-[#dc2626] whitespace-nowrap truncate';
+        stageLabel.style.color = '';
       } else if (info.wholeOranges >= 1) {
         stageLabel.textContent = 'مرحلة البرتقال الكامل';
         stageLabel.className = 'text-[11.5px] font-bold text-amber-600 whitespace-nowrap truncate';
+        stageLabel.style.color = '';
       } else {
         stageLabel.textContent = 'مرحلة الأشياف';
         stageLabel.className = 'text-[11.5px] font-semibold whitespace-nowrap truncate';
         stageLabel.style.color = 'var(--text-muted)';
       }
 
-      const parts = [];
-      if (info.vOranges > 0) parts.push(`${info.vOranges} برتقالة V`);
-      if (info.wholeOranges > 0) parts.push(`${info.wholeOranges} برتقالة`);
-      if (info.slices > 0) parts.push(`${info.slices} شيف`);
-      const summaryText = parts.join(' + ') || 'بداية المشوار';
-      document.getElementById('orangeProgressHint').textContent = summaryText;
-      document.getElementById('orangeSummaryCount').textContent = summaryText;
+      document.getElementById('orangeProgressHint').textContent = info.tierText;
+      document.getElementById('orangeSummaryCount').textContent = info.tierText;
 
       let iconsHTML = '';
       for (let i = 0; i < info.vOranges; i++) iconsHTML += vOrangeSVG;
@@ -491,11 +482,13 @@
       for (let i = 0; i < info.slices; i++) iconsHTML += orangeSliceSVG;
       document.getElementById('orangeIconsRow').innerHTML = iconsHTML;
 
+      // 4. Member Info Card
       document.getElementById('infoJoinDate').textContent = formatJoinDate(profileData);
       const showDemo = profileData.showDemo !== false || isOwn;
       document.getElementById('infoGender').textContent = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
       document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق 🇮🇶') : 'مخفي';
 
+      // 5. Controls Visibility
       document.getElementById('openEditProfileBtn').classList.toggle('hidden', !isOwn);
       document.getElementById('ownUserActions').classList.toggle('hidden', !isOwn);
       document.getElementById('otherUserActions').classList.toggle('hidden', isOwn);
@@ -552,7 +545,6 @@
       area.innerHTML = '';
 
       const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
-      const profileVip = profileData && (calcLevelInfo(profileData.points).vOranges >= 1 || profileData.isVip === true || profileData.role === 'admin');
 
       if (activeSection === 'posts') {
         if (!userPosts.length) {
@@ -582,10 +574,10 @@
           card.className = 'w-full px-4 py-4 border-y animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-2 gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <img src="${post.authorAvatar || profileData?.avatar || './logo.png'}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />
-                <span class="text-[13.5px] font-bold truncate ${profileVip ? 'text-[#dc2626]' : ''}" style="${profileVip ? '' : 'color: var(--text-main)'}">${escapeHtml(post.authorName || profileData?.name || 'عضو')}</span>
+                ${Laqaa.renderAvatarHtml(post.authorUid || targetUid, { name: post.authorName || profileData?.name, avatar: post.authorAvatar || profileData?.avatar }, { sizeClass: 'w-9 h-9', lvlSize: 'xs' })}
+                ${Laqaa.renderNameHtml(post.authorUid || targetUid, { name: post.authorName || profileData?.name }, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
               </div>
               <span class="text-[11px] shrink-0" style="color: var(--text-muted)">${timeAgo(post.createdAt)}</span>
             </div>
@@ -615,22 +607,16 @@
         }
 
         userFriends.forEach((f) => {
-          const liveUser = allUsersMap[f.uid] || {};
-          const fPts = liveUser.points || 0;
-          const fInfo = calcLevelInfo(fPts);
-          const fVip = fInfo.vOranges >= 1 || liveUser.isVip === true || liveUser.role === 'admin';
-          const fName = liveUser.name || f.name || 'صديق';
-          const fAvatar = liveUser.avatar || f.avatar || './logo.png';
-
+          const liveFriend = Laqaa.getLiveUser(f.uid, f);
           const card = document.createElement('div');
           card.className = 'w-full px-4 py-3.5 border-y flex items-center justify-between gap-2 animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
-              <img src="${fAvatar}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
+              ${Laqaa.renderAvatarHtml(f.uid, f, { sizeClass: 'w-10 h-10', showOnline: true })}
               <div class="min-w-0">
-                <div class="text-[13.5px] font-bold truncate ${fVip ? 'text-[#dc2626]' : ''}" style="${fVip ? '' : 'color: var(--text-main)'}">${escapeHtml(fName)}</div>
-                <div class="text-[11px]" style="color: var(--text-muted)">المستوى ${fInfo.level} ${fVip ? '· برتقالة V' : ''}</div>
+                ${Laqaa.renderNameHtml(f.uid, f, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
+                <div class="text-[11px]" style="color: var(--text-muted)">المستوى ${liveFriend.level} · ${liveFriend.rank.tierText}</div>
               </div>
             </a>
             <a href="./messages.html?uid=${encodeURIComponent(f.uid)}"
@@ -709,7 +695,7 @@
 
     window.likeProfilePost = async (postId) => {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
       const p = userPosts.find((x) => x.id === postId);
       const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
       const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
@@ -719,6 +705,7 @@
         await set(r, true);
         if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
           const me = Laqaa.getUser();
+          await awardLikeOnce(`posts/${postId}`, p.authorUid);
           await sendNotification(p.authorUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بمنشورك في المجتمع`,
@@ -750,12 +737,15 @@
         return;
       }
       box.innerHTML = list.map((c) => `
-        <div class="rounded-xl p-2.5 border" style="background: var(--surface-soft); border-color: var(--border-soft)">
-          <div class="flex items-center justify-between text-[11px] mb-0.5">
-            <strong style="color: var(--text-main)">${escapeHtml(c.authorName)}</strong>
-            <span style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
+        <div class="rounded-xl p-2.5 border flex items-start gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
+          ${Laqaa.renderAvatarHtml(c.authorUid, { name: c.authorName, avatar: c.authorAvatar }, { sizeClass: 'w-7 h-7', lvlSize: 'xs' })}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between text-[11px] mb-0.5 gap-1">
+              ${Laqaa.renderNameHtml(c.authorUid, { name: c.authorName }, { href: `./profile.html?uid=${encodeURIComponent(c.authorUid || '')}`, className: 'font-extrabold', style: 'color: var(--text-main)' })}
+              <span class="shrink-0" style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
+            </div>
+            <p class="text-[12.5px] break-words" style="color: var(--text-body)">${escapeHtml(c.text)}</p>
           </div>
-          <p class="text-[12.5px]" style="color: var(--text-body)">${escapeHtml(c.text)}</p>
         </div>`).join('');
     }
 
@@ -764,14 +754,16 @@
       if (!currentAuthUser || !activeCommentPostId) return Laqaa.toast('سجّل الدخول أولاً');
       const text = document.getElementById('postCommentInput').value.trim();
       if (!text) return;
-      const { db, ref, push, sendNotification } = window.LaqaaFB;
+      const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
       const me = Laqaa.getUser();
       await push(ref(db, `posts/${activeCommentPostId}/comments`), {
         authorUid: currentAuthUser.uid,
         authorName: me.name || 'عضو',
+        authorAvatar: me.avatar || './logo.png',
         text,
         createdAt: Date.now()
       });
+      const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
       const p = userPosts.find((x) => x.id === activeCommentPostId);
       if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
         await sendNotification(p.authorUid, {
@@ -781,7 +773,7 @@
         });
       }
       document.getElementById('postCommentInput').value = '';
-      Laqaa.toast('تم إضافة تعليقك');
+      Laqaa.toast(ptRes?.delta ? `تم إضافة تعليقك (+${ptRes.delta} نقطة)` : 'تم إضافة تعليقك');
     });
 
     window.openPhotoLightbox = (url, detailLink) => {
@@ -836,7 +828,7 @@
       updateActionButtonsUI();
     });
 
-    // Quick Chat Modal (مع فصل الاشتراك فوراً عند الإغلاق لمنع تصفير عداد الرسائل بالخطأ)
+    // Quick Chat Modal (مع فصل الاشتراك فوراً عند الإغلاق)
     const chatModal = document.getElementById('chatModal');
     let quickChatId = null;
     let quickChatUnsub = null;
@@ -858,9 +850,9 @@
       quickChatId = getChatId(currentAuthUser.uid, targetUid);
       const expectedChatId = quickChatId;
 
-      const isOn = profileData?.online === true && profileData?.appearOnline !== false;
-      document.getElementById('chatModalName').textContent = profileData?.name || 'عضو';
-      document.getElementById('chatModalAvatar').src = profileData?.avatar || './logo.png';
+      const isOn = Boolean(window.LaqaaFB?.isUserOnline(profileData));
+      document.getElementById('chatModalAvatarWrap').innerHTML = Laqaa.renderAvatarHtml(targetUid, profileData || {}, { sizeClass: 'w-9 h-9', lvlSize: 'xs', showOnline: true });
+      document.getElementById('chatModalNameWrap').innerHTML = Laqaa.renderNameHtml(targetUid, profileData || {}, { className: 'text-[14px] font-bold', style: 'color: var(--text-main)' });
       const statusEl = document.getElementById('chatModalStatus');
       statusEl.textContent = isOn ? 'متصل الآن' : 'غير متصل';
       statusEl.className = `text-[11px] font-semibold ${isOn ? 'text-emerald-600' : 'text-slate-400'}`;
@@ -1019,6 +1011,11 @@
         }
         renderActiveSection();
       });
+
+      setInterval(() => {
+        if (profileData) renderProfile();
+        if (activeSection === 'friends') renderActiveSection();
+      }, 30000);
     }
 
     function tryBootProfile() {
@@ -1041,6 +1038,15 @@
 
     window.addEventListener('laqaa:auth', (e) => handleAuthUpdate(e.detail?.user || null));
     window.addEventListener('laqaa:fb-ready', tryBootProfile);
+    window.addEventListener('laqaa:users-updated', () => {
+      if (targetUid && Laqaa.usersMap[targetUid]) {
+        profileData = { uid: targetUid, ...Laqaa.usersMap[targetUid] };
+        renderProfile();
+      }
+      renderActiveSection();
+      if (activeCommentPostId) renderPostCommentsModal();
+    });
+
     if (window.LaqaaFB) {
       if (window.LaqaaFB.authReady) handleAuthUpdate(window.LaqaaFB.currentUser);
       else tryBootProfile();
