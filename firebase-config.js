@@ -53,6 +53,11 @@ const db = getDatabase(app);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
+// توليد معرّف محادثة ثابت بين عضوين
+function getChatId(uid1, uid2) {
+  return [String(uid1 || ""), String(uid2 || "")].sort().join("_");
+}
+
 // دالة رفع الصور إلى ImgBB وإرجاع الرابط المباشر والحجم
 async function uploadToImgBB(file) {
   const formData = new FormData();
@@ -113,6 +118,7 @@ async function ensureUserProfile(user, extra = {}) {
       level: isOwnerAdmin ? 100 : 1,
       online: true,
       appearOnline: true,
+      enableNotifications: true,
       banned: false,
       joinDate: nowDate,
       createdAt: Date.now(),
@@ -123,11 +129,11 @@ async function ensureUserProfile(user, extra = {}) {
     return newProfile;
   } else {
     const existing = snap.val();
+    const shouldAppearOnline = existing.appearOnline !== false;
     const updates = {
-      online: existing.appearOnline !== false,
+      online: shouldAppearOnline,
       lastSeen: Date.now()
     };
-    // ضمان بقاء صلاحية المدير العام مفعّلة دائماً للآيدي المحدد
     if (isOwnerAdmin && existing.role !== "admin") {
       updates.role = "admin";
       updates.badge = "المدير العام";
@@ -139,27 +145,151 @@ async function ensureUserProfile(user, extra = {}) {
   }
 }
 
-// تتبع حالة الاتصال المباشر (المتواجدون الآن)
-function setupPresence(uid) {
+// تتبع حالة الاتصال المباشر مع احترام خصوصية العضو
+let presenceUnsub = null;
+function setupPresence(uid, appearOnline = true) {
+  if (presenceUnsub) {
+    presenceUnsub();
+    presenceUnsub = null;
+  }
   if (!uid) return;
+
   const connectedRef = ref(db, ".info/connected");
   const userStatusRef = ref(db, `users/${uid}`);
 
-  onValue(connectedRef, (snap) => {
+  presenceUnsub = onValue(connectedRef, (snap) => {
     if (snap.val() === true) {
       onDisconnect(userStatusRef).update({
         online: false,
         lastSeen: Date.now()
       });
       update(userStatusRef, {
-        online: true,
+        online: appearOnline !== false,
         lastSeen: Date.now()
-      });
+      }).catch(() => {});
     }
   });
 }
 
-// تصدير جميع الأدوات على النافذة العالمية لتستخدمها كل صفحات الموقع
+// دالة إرسال إشعار عام (مفصولة تماماً عن الرسائل الخاصة)
+async function sendNotification(toUid, payload = {}) {
+  try {
+    const me = auth.currentUser;
+    if (!toUid || !me) return;
+    if (toUid === me.uid && payload.allowSelf !== true) return;
+    // منع إرسال إشعارات من نوع message للحفاظ على فصل الإشعارات عن الرسائل الخاصة
+    if (payload.type === "message") return;
+
+    let cachedMe = {};
+    try {
+      cachedMe = JSON.parse(localStorage.getItem("leqaa_user") || "{}");
+    } catch {}
+
+    await push(ref(db, `notifications/${toUid}`), {
+      type: payload.type || "general",
+      text: String(payload.text || "").trim(),
+      link: payload.link || "./index.html",
+      fromUid: me.uid,
+      fromName: payload.fromName || cachedMe.name || me.displayName || "عضو",
+      fromAvatar: payload.fromAvatar || cachedMe.avatar || me.photoURL || "./logo.png",
+      read: false,
+      createdAt: Date.now()
+    });
+  } catch (err) {
+    console.warn("sendNotification skipped:", err);
+  }
+}
+
+// دالة إرسال رسالة خاصة + تحديث فهرس المحادثات وعداد الرسائل (بدون إرسال إشعار للجرس)
+async function sendPrivateMessage(fromUid, toUid, { text = "", image = "" } = {}) {
+  if (!fromUid || !toUid) throw new Error("بيانات المرسل أو المستلم ناقصة");
+  const chatId = getChatId(fromUid, toUid);
+  const now = Date.now();
+
+  const msgRef = push(ref(db, `private_messages/${chatId}`));
+  const msgId = msgRef.key;
+
+  await set(msgRef, {
+    from: fromUid,
+    to: toUid,
+    text: String(text || ""),
+    image: String(image || ""),
+    read: false,
+    edited: false,
+    createdAt: now
+  });
+
+  const preview = text ? String(text).trim().slice(0, 90) : (image ? "📷 صورة" : "");
+
+  // تحديث فهرس المحادثة للطرفين (يضمن عمل عداد الرسائل بسرعة ودقة عالية)
+  await Promise.allSettled([
+    update(ref(db, `user_chats/${fromUid}/${toUid}`), {
+      peerUid: toUid,
+      chatId,
+      lastText: preview,
+      lastAt: now,
+      lastFrom: fromUid,
+      unreadIds: null
+    }),
+    update(ref(db, `user_chats/${toUid}/${fromUid}`), {
+      peerUid: fromUid,
+      chatId,
+      lastText: preview,
+      lastAt: now,
+      lastFrom: fromUid,
+      [`unreadIds/${msgId}`]: true
+    })
+  ]);
+
+  return msgId;
+}
+
+// دالة تحديد رسائل محادثة خاصة كمقروءة وتصفير عدادها فوراً
+async function markChatAsRead(myUid, peerUid, msgs = []) {
+  if (!myUid || !peerUid) return;
+  const chatId = getChatId(myUid, peerUid);
+  const msgUpdates = {};
+
+  (msgs || []).forEach((m) => {
+    if (m && m.id && m.to === myUid && m.read !== true) {
+      msgUpdates[`${m.id}/read`] = true;
+    }
+  });
+
+  const tasks = [
+    remove(ref(db, `user_chats/${myUid}/${peerUid}/unreadIds`)).catch(() => {})
+  ];
+
+  if (Object.keys(msgUpdates).length > 0) {
+    tasks.push(update(ref(db, `private_messages/${chatId}`), msgUpdates).catch(() => {}));
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+// حذف رسالة خاصة واحدة وتنظيف العداد إذا كانت غير مقروءة
+async function deletePrivateMessage(myUid, peerUid, msgId) {
+  if (!myUid || !peerUid || !msgId) return;
+  const chatId = getChatId(myUid, peerUid);
+  await remove(ref(db, `private_messages/${chatId}/${msgId}`));
+  await Promise.allSettled([
+    remove(ref(db, `user_chats/${myUid}/${peerUid}/unreadIds/${msgId}`)),
+    remove(ref(db, `user_chats/${peerUid}/${myUid}/unreadIds/${msgId}`))
+  ]);
+}
+
+// حذف محادثة كاملة وتصفير عدادها
+async function deleteConversation(myUid, peerUid) {
+  if (!myUid || !peerUid) return;
+  const chatId = getChatId(myUid, peerUid);
+  await remove(ref(db, `private_messages/${chatId}`));
+  await Promise.allSettled([
+    remove(ref(db, `user_chats/${myUid}/${peerUid}`)),
+    remove(ref(db, `user_chats/${peerUid}/${myUid}/unreadIds`))
+  ]);
+}
+
+// تصدير جميع الأدوات على النافذة العالمية
 window.LaqaaFB = {
   app,
   auth,
@@ -167,10 +297,19 @@ window.LaqaaFB = {
   googleProvider,
   ADMIN_UID,
   IMGBB_API_KEY,
+  currentUser: null,
+  currentProfile: null,
+  authReady: false,
+  getChatId,
   uploadToImgBB,
   formatFileSize,
   ensureUserProfile,
   setupPresence,
+  sendNotification,
+  sendPrivateMessage,
+  markChatAsRead,
+  deletePrivateMessage,
+  deleteConversation,
   // Auth helpers
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -198,10 +337,25 @@ window.LaqaaFB = {
 // مراقبة حالة المستخدم وتفعيل التواجد المباشر
 onAuthStateChanged(auth, async (user) => {
   if (user) {
-    const profile = await ensureUserProfile(user);
-    setupPresence(user.uid);
+    let profile = null;
+    try {
+      profile = await ensureUserProfile(user);
+    } catch (err) {
+      console.warn("ensureUserProfile fallback:", err);
+      try {
+        profile = JSON.parse(localStorage.getItem("leqaa_user") || "null");
+      } catch {}
+    }
+    setupPresence(user.uid, profile ? profile.appearOnline !== false : true);
+    window.LaqaaFB.currentUser = user;
+    window.LaqaaFB.currentProfile = profile;
+    window.LaqaaFB.authReady = true;
     window.dispatchEvent(new CustomEvent("laqaa:auth", { detail: { user, profile } }));
   } else {
+    setupPresence(null);
+    window.LaqaaFB.currentUser = null;
+    window.LaqaaFB.currentProfile = null;
+    window.LaqaaFB.authReady = true;
     window.dispatchEvent(new CustomEvent("laqaa:auth", { detail: { user: null, profile: null } }));
   }
 });
