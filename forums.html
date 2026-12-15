@@ -14,83 +14,180 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
+
+  <style>
+    .title-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .rich-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+      display: block;
+    }
+    .rich-editor:focus {
+      border-color: #2463eb;
+      background-color: var(--surface);
+    }
+    .rich-editor img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .toolbar-btn.active-tool {
+      background-color: #2463eb !important;
+      color: #ffffff !important;
+      border-color: #2463eb !important;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out; }
+  </style>
 </head>
 <body data-page="forums">
 
   <div id="appShell" class="app-shell">
-    <main class="app-main no-scrollbar px-3 pt-3 pb-6 space-y-3">
+    <main class="app-main no-scrollbar px-3 pt-3 pb-6 flex flex-col gap-3">
 
-      <!-- Top Header & Search Card -->
-      <section class="leqaa-card p-3 space-y-2.5">
-        <div class="rounded-xl py-2.5 px-3.5 flex items-center justify-between gap-2 text-white shadow-sm"
+      <!-- 1. TOP CARD CONTAINER (Header Bar + Search + 3 Filter Tabs) -->
+      <section class="leqaa-card !rounded-[18px] p-3 flex flex-col gap-2.5">
+        <div class="rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2 shadow-[0_4px_12px_rgba(36,99,235,0.2)]"
              style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
-          <div class="flex items-center gap-2 min-w-0">
-            <i class="fa-solid fa-newspaper text-[15px]"></i>
-            <h1 class="text-[14.5px] font-extrabold truncate">منتديات لقاء العرب</h1>
+          <div class="flex items-center gap-1.5 text-white min-w-0">
+            <i class="fa-solid fa-house text-[13px] shrink-0"></i>
+            <h1 class="text-[14.5px] font-bold leading-none truncate">» منتديات لقاء العرب</h1>
           </div>
-          <span id="topicsCountPill" class="bg-white/20 border border-white/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">0 موضوع</span>
+          <span id="topicCountBadge"
+                class="bg-white/20 border border-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 leading-none">
+            0 موضوع
+          </span>
         </div>
 
-        <div class="relative">
-          <input id="searchTopics" type="text" placeholder="ابحث بعنوان الموضوع أو اسم الكاتب..."
-            class="w-full rounded-xl py-2 pr-3 pl-9 text-[12.5px] border outline-none" />
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[13px]"></i>
+        <!-- Clean Search Input -->
+        <div class="relative flex items-center rounded-[12px] h-[40px] px-3 border transition" style="background: var(--surface-soft); border-color: var(--border)">
+          <input id="searchInput" type="text" autocomplete="off"
+                 placeholder="ابحث بعنوان الموضوع أو اسم الكاتب..."
+                 class="flex-1 min-w-0 bg-transparent text-[12px] font-medium outline-none pl-2" />
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-[13px] shrink-0"></i>
         </div>
 
-        <div id="forumTabs" class="grid grid-cols-3 gap-1.5">
-          <button type="button" data-tab="latest" class="f-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer">الأحدث</button>
-          <button type="button" data-tab="popular" class="f-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">الأكثر مشاهدة</button>
-          <button type="button" data-tab="mine" class="f-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">مواضيعي</button>
+        <!-- 3 Compact Filter Buttons -->
+        <div id="filterTabs" class="grid grid-cols-3 gap-1.5" role="tablist">
+          <button type="button" data-tab="latest"
+            class="tab-btn flex items-center justify-center gap-1 py-2 px-1 rounded-[10px] text-[11.5px] font-bold bg-[#2463eb] text-white shadow-[0_3px_10px_rgba(36,99,235,0.22)] transition cursor-pointer whitespace-nowrap">
+            <i class="fa-regular fa-clock text-[11px]"></i>
+            <span>أحدث المواضيع</span>
+          </button>
+
+          <button type="button" data-tab="popular"
+            class="tab-btn flex items-center justify-center gap-1 py-2 px-1 rounded-[10px] text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap"
+            style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+            <i class="fa-solid fa-fire text-[11px]"></i>
+            <span>الأكثر مشاهدة</span>
+          </button>
+
+          <button type="button" data-tab="mine"
+            class="tab-btn flex items-center justify-center gap-1 py-2 px-1 rounded-[10px] text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap"
+            style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+            <i class="fa-regular fa-user text-[11px]"></i>
+            <span>مواضيعي</span>
+          </button>
         </div>
       </section>
 
-      <!-- Create Topic Button -->
-      <button id="openCreateBtn" type="button"
-        class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
-        <i class="fa-solid fa-plus-circle"></i>
+      <!-- 2. CREATE NEW TOPIC BUTTON -->
+      <button id="openCreateModalBtn" type="button"
+        class="w-full h-[42px] rounded-[13px] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer shrink-0"
+        style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
+        <span class="w-[18px] h-[18px] rounded-full bg-white text-[#2463eb] flex items-center justify-center font-extrabold text-[14px] leading-none">+</span>
         <span>إنشاء موضوع جديد</span>
       </button>
 
-      <!-- Topics List -->
-      <section id="topicsList" class="space-y-2.5">
+      <!-- 3. TOPIC CARDS LIST -->
+      <section id="topicsList" class="flex flex-col gap-2.5" aria-label="قائمة المواضيع">
         <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل المواضيع...</div>
       </section>
     </main>
 
-    <!-- Create Topic Modal -->
-    <div id="createTopicModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl max-h-[88%] overflow-y-auto no-scrollbar" style="background: var(--surface)">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
-            <span>إضافة موضوع جديد</span>
-          </h2>
-          <button type="button" onclick="closeModal('createTopicModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
+    <!-- 4. CREATE NEW TOPIC MODAL (Rich Text Editor with 7 Tools) -->
+    <div id="createTopicModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[3px] items-center justify-center p-3 z-50 overflow-y-auto no-scrollbar">
+      <div class="w-full max-w-[374px] rounded-[20px] p-3 shadow-2xl border animate-fade-up my-auto" style="background: var(--surface); border-color: var(--border)">
+        <div class="rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2 mb-2.5 shadow-[0_4px_12px_rgba(36,99,235,0.2)]"
+             style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
+          <div class="flex items-center gap-1.5 text-white">
+            <i class="fa-solid fa-pen-to-square text-[13px]"></i>
+            <h2 class="text-[13px] font-bold leading-none">إضافة موضوع جديد في المنتدى</h2>
+          </div>
+          <button id="closeCreateModalBtn" type="button" aria-label="إغلاق"
+            class="w-[26px] h-[26px] rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-[15px] font-bold cursor-pointer">
+            &times;
           </button>
         </div>
 
-        <form id="createTopicForm" class="space-y-3">
-          <input id="topicTitleInput" type="text" maxlength="100" required placeholder="عنوان الموضوع..."
-            class="w-full rounded-xl px-3 py-2.5 text-[13px] font-semibold border outline-none" />
+        <form id="createTopicForm" class="flex flex-col gap-2.5">
+          <input id="newTopicTitle" type="text" required autocomplete="off" maxlength="100"
+                 placeholder="اكتب عنوان الموضوع هنا..."
+                 class="w-full border rounded-[12px] py-2.5 px-3 text-[12.5px] font-medium outline-none transition" />
 
-          <textarea id="topicBodyInput" rows="5" required placeholder="اكتب تفاصيل ومحتوى موضوعك هنا..."
-            class="w-full rounded-xl px-3 py-2.5 text-[13px] border outline-none resize-none"></textarea>
+          <!-- 7-Tool Formatting Toolbar -->
+          <div class="rounded-[12px] p-1.5 border flex flex-col gap-1.5" style="background: var(--surface-soft); border-color: var(--border)">
+            <div class="grid grid-cols-7 gap-1">
+              <button type="button" id="toolBold" title="خط عريض" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] font-extrabold text-[14px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">B</button>
+              <button type="button" id="toolItalic" title="خط مائل" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] font-serif italic font-bold text-[15px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">I</button>
+              <button type="button" id="toolUnderline" title="تسطير" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] font-bold underline text-[14px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">U</button>
+              <button type="button" id="toolAlign" title="محاذاة النص" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-align-right text-[13px]"></i></button>
+              <button type="button" id="toolColor" title="لون النص" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-palette text-[13px]"></i></button>
+              <button type="button" id="toolEmoji" title="إضافة سمايل" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-regular fa-face-smile text-[14px]"></i></button>
+              <button type="button" id="toolImage" title="إرفاق صورة" class="toolbar-btn h-[36px] rounded-[10px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-camera text-[13px]"></i></button>
+              <input id="topicImageInput" type="file" accept="image/*" class="hidden" />
+            </div>
 
-          <div class="flex items-center justify-between gap-2">
-            <label for="topicImgFile" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12px] font-bold cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
-              <i class="fa-regular fa-image"></i>
-              <span id="topicImgLabel">إرفاق صورة (اختياري)</span>
-            </label>
-            <input id="topicImgFile" type="file" accept="image/*" class="hidden" />
+            <div id="colorSwatchesBar" class="hidden rounded-[10px] p-1.5 border flex items-center justify-between gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)">
+              <span class="text-[10.5px] font-bold px-1" style="color: var(--text-muted)">اللون:</span>
+              <div id="colorSwatchesList" class="flex items-center gap-1.5"></div>
+            </div>
+
+            <div id="emojiTrayBar" class="hidden rounded-[10px] p-1.5 border grid grid-cols-8 gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)"></div>
           </div>
 
+          <div id="richTopicEditor" contenteditable="true"
+               data-placeholder="اكتب تفاصيل ومحتوى موضوعك هنا..."
+               class="rich-editor w-full min-h-[135px] max-h-[210px] overflow-y-auto no-scrollbar border rounded-[12px] py-2.5 px-3 text-[12.5px] leading-[1.7] outline-none transition"
+               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-main)"></div>
+
           <button id="publishTopicBtn" type="submit"
-            class="w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>نشر الموضوع الآن</span>
+            class="w-full h-[42px] rounded-[12px] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.25)] flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer"
+            style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
+            <i class="fa-solid fa-paper-plane text-[12px]"></i>
+            <span>نشر الموضوع</span>
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- 5. DELETE CONFIRMATION MODAL -->
+    <div id="deleteModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-5 z-50">
+      <div class="w-full max-w-[300px] rounded-[16px] p-4 shadow-2xl text-center animate-fade-up" style="background: var(--surface)">
+        <div class="w-10 h-10 rounded-full bg-red-50 text-red-500 border border-red-100 flex items-center justify-center mx-auto mb-2.5">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <h3 class="text-[13.5px] font-bold mb-1" style="color: var(--text-main)">تأكيد حذف الموضوع</h3>
+        <p class="text-[11.5px] leading-relaxed mb-3.5" style="color: var(--text-muted)">
+          هل أنت متأكد من حذف هذا الموضوع نهائياً من منتديات لقاء العرب؟
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmDeleteBtn" type="button" class="bg-[#ef4444] hover:bg-red-600 text-white text-[11.5px] font-bold py-2 rounded-[10px] cursor-pointer">نعم، احذف</button>
+          <button id="cancelDeleteBtn" type="button" class="bg-slate-100 text-slate-700 text-[11.5px] font-bold py-2 rounded-[10px] cursor-pointer">إلغاء</button>
+        </div>
       </div>
     </div>
   </div>
@@ -98,18 +195,39 @@
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
+    const COLOR_SWATCHES = ['#1e293b', '#2463eb', '#ef4444', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
+    const EDITOR_EMOJIS = ['😊', '😂', '❤️', '🔥', '👍', '🎉', '🌹', '✨', '🙏', '😍', '🤝', '💡', '📌', '⭐', '🏆', '💬'];
+
     let currentUser = null;
     let currentProfile = null;
-    let allTopics = [];
+    let topics = [];
     let activeTab = 'latest';
-    let searchQ = '';
-    let pendingImgFile = null;
+    let searchQuery = '';
+    let topicToDeleteId = null;
+    let alignStateIndex = 0;
 
-    window.openModal = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
-    window.closeModal = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
+    const topicCountBadge = document.getElementById('topicCountBadge');
+    const searchInput = document.getElementById('searchInput');
+    const filterTabs = document.getElementById('filterTabs');
+    const topicsList = document.getElementById('topicsList');
+    const createTopicModal = document.getElementById('createTopicModal');
+    const newTopicTitle = document.getElementById('newTopicTitle');
+    const richTopicEditor = document.getElementById('richTopicEditor');
+    const colorSwatchesBar = document.getElementById('colorSwatchesBar');
+    const emojiTrayBar = document.getElementById('emojiTrayBar');
+    const topicImageInput = document.getElementById('topicImageInput');
+    const deleteModal = document.getElementById('deleteModal');
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatTopicCountAr(n) {
+      if (n === 0) return 'لا توجد مواضيع';
+      if (n === 1) return '1 موضوع';
+      if (n === 2) return 'موضوعان';
+      if (n >= 3 && n <= 10) return `${n} مواضيع`;
+      return `${n} موضوعاً`;
     }
 
     function timeAgo(ts) {
@@ -122,11 +240,11 @@
     }
 
     function renderTopics() {
-      const q = searchQ.trim().toLowerCase();
-      let list = allTopics.filter((t) => {
-        const matchQ = !q || (t.title || '').toLowerCase().includes(q) || (t.authorName || '').toLowerCase().includes(q);
-        const matchTab = activeTab === 'mine' ? (currentUser && t.authorUid === currentUser.uid) : true;
-        return matchQ && matchTab;
+      const q = searchQuery.trim().toLowerCase();
+      let list = topics.filter((t) => {
+        const mQ = !q || (t.title || '').toLowerCase().includes(q) || (t.authorName || '').toLowerCase().includes(q);
+        const mTab = activeTab === 'mine' ? (currentUser && t.authorUid === currentUser.uid) : true;
+        return mQ && mTab;
       });
 
       if (activeTab === 'popular') {
@@ -135,47 +253,90 @@
         list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
       }
 
-      document.getElementById('topicsCountPill').textContent = `${list.length} موضوع`;
-      const box = document.getElementById('topicsList');
+      topicCountBadge.textContent = formatTopicCountAr(list.length);
 
       if (!list.length) {
-        box.innerHTML = `<div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد مواضيع مطابقة حالياً.</div>`;
+        topicsList.innerHTML = `
+          <div class="leqaa-card !rounded-[16px] p-6 text-center animate-fade-up">
+            <p class="text-[13px] font-bold" style="color: var(--text-main)">لا توجد مواضيع مطابقة للبحث</p>
+            <p class="text-[11.5px] mt-1" style="color: var(--text-muted)">جرّب كلمة بحث أخرى أو أنشئ موضوعاً جديداً.</p>
+          </div>`;
         return;
       }
 
-      box.innerHTML = list.map((t) => {
-        const repliesCount = t.replies ? Object.keys(t.replies).length : 0;
-        const likesCount = t.likes ? Object.keys(t.likes).length : 0;
-        const canDelete = currentUser && (t.authorUid === currentUser.uid || (currentProfile && currentProfile.role === 'admin'));
+      const isAdm = currentProfile && (currentProfile.role === 'admin' || currentUser?.uid === window.LaqaaFB?.ADMIN_UID);
+
+      topicsList.innerHTML = list.map((topic) => {
+        const likesObj = topic.likes || {};
+        const likesCount = Object.keys(likesObj).length;
+        const isLiked = currentUser && likesObj[currentUser.uid];
+        const repliesCount = topic.replies ? Object.keys(topic.replies).length : 0;
+        const canDelete = currentUser && (topic.authorUid === currentUser.uid || isAdm);
+        const isAuthorAdmin = topic.authorRole === 'admin';
+        const authorLvl = topic.authorLevel || 1;
 
         return `
-          <article class="leqaa-card p-3 border-r-4 border-r-[#2463eb]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                <img src="${t.authorAvatar || './logo.png'}" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />
-                <div class="min-w-0 flex-1">
-                  <a href="./topic_view.html?id=${encodeURIComponent(t.id)}" class="text-[13.5px] font-extrabold leading-snug block truncate no-underline" style="color: var(--text-main)">
-                    ${t.pinned ? '<i class="fa-solid fa-thumbtack text-[#2463eb] ml-1 text-[11px]"></i>' : ''}
-                    ${escapeHtml(t.title)}
+          <article class="leqaa-card !rounded-[16px] py-3 px-3 border-r-[3px] border-r-[#2463eb] overflow-hidden animate-fade-up">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                <a href="./profile.html?uid=${encodeURIComponent(topic.authorUid || '')}" class="relative w-[46px] h-[46px] shrink-0 mt-0.5 block">
+                  <img src="${topic.authorAvatar || './logo.png'}" class="w-[46px] h-[46px] rounded-[12px] object-cover border border-slate-200 bg-slate-100" />
+                  <span class="absolute -top-[7px] right-1/2 translate-x-1/2 ${isAuthorAdmin ? 'bg-[#ef4444]' : 'bg-[#2463eb]'} text-white text-[9px] font-extrabold px-1.5 py-[1px] rounded-full ring-[1.5px] ring-white leading-none whitespace-nowrap">
+                    Lv.${authorLvl}
+                  </span>
+                </a>
+
+                <div class="flex-1 min-w-0">
+                  <a href="./topic_view.html?id=${encodeURIComponent(topic.id)}" class="text-[13.5px] font-bold leading-[1.45] mb-1 title-clamp-2 block no-underline" style="color: var(--text-main)">
+                    ${topic.pinned ? '<i class="fa-solid fa-thumbtack text-[#2463eb] ml-1 text-[11px]"></i>' : ''}
+                    ${escapeHtml(topic.title)}
                   </a>
-                  <div class="text-[11px] font-semibold mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
-                    <span class="${t.authorRole === 'admin' ? 'text-red-600 font-bold' : ''}">${escapeHtml(t.authorName || 'عضو')}</span>
-                    <span>•</span>
-                    <span>${timeAgo(t.createdAt)}</span>
+
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-[12px] font-bold leading-none ${isAuthorAdmin ? 'text-red-600' : 'text-[#2463eb]'}">${escapeHtml(topic.authorName || 'عضو')}</span>
+                    <span class="text-[10px] font-bold py-[2px] px-2 rounded-full border leading-none" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                      ${escapeHtml(topic.authorBadge || (isAuthorAdmin ? 'مدير' : 'عضو'))}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-1 text-[10.5px] font-medium" style="color: var(--text-muted)">
+                    <i class="fa-regular fa-clock text-[10px]"></i>
+                    <span>${timeAgo(topic.createdAt)}</span>
                   </div>
                 </div>
               </div>
-              ${canDelete ? `<button type="button" onclick="deleteTopic('${t.id}')" class="text-slate-400 hover:text-red-500 p-1 cursor-pointer"><i class="fa-solid fa-trash-can text-[13px]"></i></button>` : ''}
+
+              ${canDelete ? `
+                <button type="button" onclick="openDeleteModal('${topic.id}')" title="حذف الموضوع"
+                  class="w-[30px] h-[30px] rounded-[9px] bg-red-50 hover:bg-red-100 text-[#ef4444] border border-red-100 flex items-center justify-center shrink-0 active:scale-90 transition cursor-pointer">
+                  <i class="fa-solid fa-trash-can text-[12px]"></i>
+                </button>` : ''}
             </div>
 
-            <div class="flex items-center justify-between mt-3 pt-2 border-t" style="border-color: var(--border-soft)">
-              <div class="flex items-center gap-3 text-[11.5px] font-bold" style="color: var(--text-muted)">
-                <span><i class="fa-regular fa-comment text-[#2463eb] ml-1"></i>${repliesCount}</span>
-                <span><i class="fa-regular fa-heart text-rose-500 ml-1"></i>${likesCount}</span>
-                <span><i class="fa-regular fa-eye ml-1"></i>${t.views || 0}</span>
+            <div class="h-px my-2.5" style="background: var(--border-soft)"></div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="inline-flex items-center gap-1 border text-[11px] font-bold py-1 px-2 rounded-[8px] leading-none" style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-body)">
+                  <i class="fa-solid fa-comment text-[#3b82f6] text-[10.5px]"></i>
+                  <span>${repliesCount}</span>
+                </span>
+
+                <button type="button" onclick="toggleLike('${topic.id}')"
+                  class="inline-flex items-center gap-1 border ${isLiked ? 'border-red-200 text-[#ef4444] bg-red-50/60' : ''} text-[11px] font-bold py-1 px-2 rounded-[8px] leading-none active:scale-90 transition cursor-pointer"
+                  style="${isLiked ? '' : 'background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-body)'}">
+                  <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-[10.5px]"></i>
+                  <span>${likesCount}</span>
+                </button>
+
+                <span class="inline-flex items-center gap-1 border text-[11px] font-bold py-1 px-2 rounded-[8px] leading-none" style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-body)">
+                  <i class="fa-regular fa-eye text-[10.5px]"></i>
+                  <span>${topic.views || 0}</span>
+                </span>
               </div>
-              <a href="./topic_view.html?id=${encodeURIComponent(t.id)}"
-                class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11px] font-bold px-3 py-1 rounded-full no-underline">
+
+              <a href="./topic_view.html?id=${encodeURIComponent(topic.id)}"
+                class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold py-1.5 px-3 rounded-full shadow-[0_3px_10px_rgba(36,99,235,0.22)] whitespace-nowrap shrink-0 active:scale-95 transition no-underline leading-none">
                 قراءة الموضوع «
               </a>
             </div>
@@ -183,89 +344,181 @@
       }).join('');
     }
 
-    window.deleteTopic = async (id) => {
-      if (!confirm('هل أنت متأكد من حذف هذا الموضوع؟')) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `forums/${id}`));
-      Laqaa.toast('تم حذف الموضوع');
+    window.toggleLike = async (id) => {
+      if (!currentUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
+      const { db, ref, set, remove } = window.LaqaaFB;
+      const t = topics.find((x) => x.id === id);
+      const isLiked = t && t.likes && t.likes[currentUser.uid];
+      const r = ref(db, `forums/${id}/likes/${currentUser.uid}`);
+      if (isLiked) await remove(r);
+      else await set(r, true);
     };
 
-    document.getElementById('openCreateBtn').addEventListener('click', () => {
+    // Rich Text Toolbar (7 Tools)
+    document.getElementById('colorSwatchesList').innerHTML = COLOR_SWATCHES.map(
+      (c) => `<button type="button" data-color="${c}" style="background-color:${c}" class="w-[20px] h-[20px] rounded-full border-2 border-white shadow-xs cursor-pointer"></button>`
+    ).join('');
+
+    emojiTrayBar.innerHTML = EDITOR_EMOJIS.map(
+      (em) => `<button type="button" data-em="${em}" class="h-[28px] rounded-[7px] hover:bg-blue-50 text-[15px] flex items-center justify-center cursor-pointer">${em}</button>`
+    ).join('');
+
+    function updateToolbarStates() {
+      try {
+        document.getElementById('toolBold').classList.toggle('active-tool', document.queryCommandState('bold'));
+        document.getElementById('toolItalic').classList.toggle('active-tool', document.queryCommandState('italic'));
+        document.getElementById('toolUnderline').classList.toggle('active-tool', document.queryCommandState('underline'));
+      } catch {}
+    }
+
+    function execCmd(cmd, val = null) {
+      richTopicEditor.focus();
+      document.execCommand(cmd, false, val);
+      updateToolbarStates();
+    }
+
+    document.getElementById('toolBold').addEventListener('click', () => execCmd('bold'));
+    document.getElementById('toolItalic').addEventListener('click', () => execCmd('italic'));
+    document.getElementById('toolUnderline').addEventListener('click', () => execCmd('underline'));
+    document.getElementById('toolAlign').addEventListener('click', () => {
+      const cmds = ['justifyRight', 'justifyCenter', 'justifyLeft'];
+      alignStateIndex = (alignStateIndex + 1) % 3;
+      execCmd(cmds[alignStateIndex]);
+    });
+    document.getElementById('toolColor').addEventListener('click', () => { emojiTrayBar.classList.add('hidden'); colorSwatchesBar.classList.toggle('hidden'); });
+    document.getElementById('colorSwatchesList').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-color]');
+      if (!b) return;
+      execCmd('foreColor', b.dataset.color);
+      colorSwatchesBar.classList.add('hidden');
+    });
+    document.getElementById('toolEmoji').addEventListener('click', () => { colorSwatchesBar.classList.add('hidden'); emojiTrayBar.classList.toggle('hidden'); });
+    emojiTrayBar.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-em]');
+      if (!b) return;
+      execCmd('insertText', b.dataset.em);
+    });
+
+    // Upload image to ImgBB and insert into editor
+    document.getElementById('toolImage').addEventListener('click', () => {
+      colorSwatchesBar.classList.add('hidden');
+      emojiTrayBar.classList.add('hidden');
+      topicImageInput.click();
+    });
+
+    topicImageInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      Laqaa.toast('جاري رفع الصورة...');
+      try {
+        const up = await window.LaqaaFB.uploadToImgBB(file);
+        richTopicEditor.focus();
+        document.execCommand('insertHTML', false, `<img src="${up.url}" alt="صورة مرفقة" />`);
+        Laqaa.toast('تم إدراج الصورة داخل الموضوع');
+      } catch {
+        Laqaa.toast('فشل رفع الصورة');
+      } finally {
+        topicImageInput.value = '';
+      }
+    });
+
+    richTopicEditor.addEventListener('keyup', updateToolbarStates);
+    richTopicEditor.addEventListener('mouseup', updateToolbarStates);
+
+    function closeCreateModal() {
+      createTopicModal.classList.add('hidden');
+      createTopicModal.classList.remove('flex');
+      colorSwatchesBar.classList.add('hidden');
+      emojiTrayBar.classList.add('hidden');
+    }
+
+    document.getElementById('openCreateModalBtn').addEventListener('click', () => {
       if (!currentUser) {
         Laqaa.toast('يرجى تسجيل الدخول أولاً لإنشاء موضوع');
         setTimeout(() => { window.location.href = './auth.html'; }, 700);
         return;
       }
-      openModal('createTopicModal');
+      createTopicModal.classList.remove('hidden');
+      createTopicModal.classList.add('flex');
+      setTimeout(() => newTopicTitle.focus(), 100);
     });
-
-    document.getElementById('topicImgFile').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      pendingImgFile = f;
-      document.getElementById('topicImgLabel').textContent = `تم اختيار: ${f.name.slice(0, 18)}`;
-    });
+    document.getElementById('closeCreateModalBtn').addEventListener('click', closeCreateModal);
+    createTopicModal.addEventListener('click', (e) => { if (e.target === createTopicModal) closeCreateModal(); });
 
     document.getElementById('createTopicForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      const title = document.getElementById('topicTitleInput').value.trim();
-      const body = document.getElementById('topicBodyInput').value.trim();
-      if (!title || !body) return;
+      const title = newTopicTitle.value.trim();
+      const plainBody = richTopicEditor.textContent.trim();
+      const htmlBody = richTopicEditor.innerHTML.trim();
+      if (!title || (!plainBody && !richTopicEditor.querySelector('img'))) {
+        return Laqaa.toast('الرجاء كتابة عنوان ومحتوى الموضوع');
+      }
 
       const btn = document.getElementById('publishTopicBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
-
       try {
-        let imageUrl = '';
-        if (pendingImgFile) {
-          const up = await window.LaqaaFB.uploadToImgBB(pendingImgFile);
-          imageUrl = up.url;
-        }
         const { db, ref, push } = window.LaqaaFB;
         const u = Laqaa.getUser();
         await push(ref(db, 'forums'), {
           title,
-          body,
-          image: imageUrl,
+          body: plainBody,
+          bodyHtml: htmlBody,
           authorUid: currentUser.uid,
           authorName: u.name || 'عضو',
           authorAvatar: u.avatar || './logo.png',
           authorRole: u.role || 'member',
+          authorBadge: u.badge || 'عضو',
+          authorLevel: u.level || 1,
           views: 1,
           pinned: false,
           locked: false,
           createdAt: Date.now()
         });
-        document.getElementById('createTopicForm').reset();
-        pendingImgFile = null;
-        document.getElementById('topicImgLabel').textContent = 'إرفاق صورة (اختياري)';
-        closeModal('createTopicModal');
-        Laqaa.toast('تم نشر موضوعك في المنتدى!');
+        newTopicTitle.value = '';
+        richTopicEditor.innerHTML = '';
+        closeCreateModal();
+        Laqaa.toast('تم نشر موضوعك الجديد في المنتدى');
       } catch {
         Laqaa.toast('حدث خطأ أثناء النشر');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر الموضوع الآن';
       }
     });
 
-    document.getElementById('searchTopics').addEventListener('input', (e) => { searchQ = e.target.value; renderTopics(); });
+    // Delete Modal
+    window.openDeleteModal = (id) => {
+      topicToDeleteId = id;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    };
+    function closeDeleteModal() {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+      topicToDeleteId = null;
+    }
+    document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDeleteModal(); });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!topicToDeleteId) return;
+      const { db, ref, remove } = window.LaqaaFB;
+      await remove(ref(db, `forums/${topicToDeleteId}`));
+      closeDeleteModal();
+      Laqaa.toast('تم حذف الموضوع بنجاح');
+    });
 
-    document.getElementById('forumTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.f-tab');
+    // Search & Tabs
+    searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderTopics(); });
+    filterTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
       if (!btn) return;
       activeTab = btn.dataset.tab;
-      document.querySelectorAll('.f-tab').forEach((b) => {
-        b.className = 'f-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer';
-        b.style.background = 'var(--surface-soft)';
-        b.style.borderColor = 'var(--border)';
-        b.style.color = 'var(--text-body)';
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.className = 'tab-btn flex items-center justify-center gap-1 py-2 px-1 rounded-[10px] text-[11.5px] font-semibold border transition cursor-pointer whitespace-nowrap';
+        b.style.background = 'var(--surface-soft)'; b.style.borderColor = 'var(--border)'; b.style.color = 'var(--text-body)';
       });
-      btn.className = 'f-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer';
-      btn.style.background = '#2463eb';
-      btn.style.color = '#ffffff';
+      btn.className = 'tab-btn flex items-center justify-center gap-1 py-2 px-1 rounded-[10px] text-[11.5px] font-bold bg-[#2463eb] text-white shadow-[0_3px_10px_rgba(36,99,235,0.22)] transition cursor-pointer whitespace-nowrap';
+      btn.style.background = '#2463eb'; btn.style.color = '#ffffff';
       renderTopics();
     });
 
@@ -273,11 +526,7 @@
       if (!window.LaqaaFB) return;
       const { db, ref, onValue } = window.LaqaaFB;
       onValue(ref(db, 'forums'), (snap) => {
-        if (!snap.exists()) allTopics = [];
-        else {
-          const val = snap.val();
-          allTopics = Object.keys(val).map((k) => ({ id: k, ...val[k] }));
-        }
+        topics = snap.exists() ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k] })) : [];
         renderTopics();
       });
     }
