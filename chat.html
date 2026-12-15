@@ -350,25 +350,38 @@
       messages.forEach((msg) => {
         // بطاقة الدخولية الملكية لمشتركي VIP
         if (msg.type === 'vip_entry') {
+          if (msg.id && !seenEntryIds.has(msg.id)) {
+            seenEntryIds.add(msg.id);
+            if (Date.now() - (msg.createdAt || 0) < 8000 && msg.uid !== currentUser?.uid) {
+              Laqaa.playChime();
+            }
+          }
           const liveVip = Laqaa.getLiveUser(msg.uid, { name: msg.name, avatar: msg.avatar });
           const tier = msg.vipTier || (liveVip.rank.isVip ? liveVip.rank.vip.tier : 'daily');
           const icon = msg.vipIcon || (liveVip.rank.isVip ? liveVip.rank.vip.icon : 'fa-crown');
           const lbl = msg.vipLabel || 'مشترك VIP';
           const titleTxt = msg.vipTitle ? ` • ${escapeHtml(msg.vipTitle)}` : '';
+          const isRoyalEntry = tier === 'royal';
+          const badgeCls = tier === 'royal' ? 'royal' : (tier === 'monthly' ? 'monthly' : '');
 
           const entryEl = document.createElement('a');
           entryEl.href = `./profile.html?uid=${encodeURIComponent(msg.uid || '')}`;
-          entryEl.className = `leqaa-vip-entry ${tier} no-underline animate-pop`;
+          entryEl.className = `leqaa-vip-entry ${tier} no-underline`;
           entryEl.innerHTML = `
-            ${Laqaa.renderAvatarHtml(msg.uid, liveVip, { sizeClass: 'w-8 h-8', lvlSize: 'xs', showLevel: false })}
-            <div class="min-w-0 text-right flex-1">
-              <div class="text-[12px] font-extrabold truncate flex items-center gap-1.5">
-                <i class="fa-solid ${icon} text-[11px] shrink-0"></i>
-                <span class="truncate">انضم ${escapeHtml(liveVip.name)}</span>
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 relative z-10">
+              ${Laqaa.renderAvatarHtml(msg.uid, liveVip, { sizeClass: 'w-9 h-9', lvlSize: 'xs', showLevel: false })}
+              <div class="min-w-0 text-right flex-1">
+                <div class="text-[12.5px] font-extrabold truncate flex items-center gap-1.5">
+                  <i class="fa-solid ${icon} ${isRoyalEntry ? 'text-amber-400' : 'text-amber-500'} text-[12px] shrink-0"></i>
+                  <span class="truncate">أهلاً بانضمام ${escapeHtml(liveVip.name)}</span>
+                </div>
+                <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span class="leqaa-vip-pill ${badgeCls} !text-[9px] !py-0.5 !px-2"><i class="fa-solid ${icon} text-[8px]"></i><span>${escapeHtml(lbl)}</span></span>
+                  ${titleTxt ? `<span class="text-[10.5px] opacity-90 font-bold truncate">${titleTxt.slice(3)}</span>` : ''}
+                </div>
               </div>
-              <div class="text-[10.5px] opacity-85 truncate font-semibold">${escapeHtml(lbl)}${titleTxt}</div>
             </div>
-            <span class="text-[9.5px] opacity-75 shrink-0">${formatTime(msg.createdAt)}</span>`;
+            <span class="text-[9.5px] opacity-75 shrink-0 relative z-10">${formatTime(msg.createdAt)}</span>`;
           chatMessages.appendChild(entryEl);
           return;
         }
@@ -690,33 +703,51 @@
       return Boolean(Laqaa.getVipInfo({ uid: currentUser.uid, ...(currentProfile || {}) }).active);
     }
 
+    let entryInFlight = new Set();
+    let seenEntryIds = new Set();
+
     async function maybeSendVipEntrance(room) {
+      if (!room || !currentUser || !window.LaqaaFB) return;
+      const liveProf = Laqaa.usersMap[currentUser.uid]
+        ? { uid: currentUser.uid, ...Laqaa.usersMap[currentUser.uid] }
+        : (currentProfile ? { uid: currentUser.uid, ...currentProfile } : null);
+      if (!liveProf) return;
+
+      const vip = Laqaa.getVipInfo(liveProf);
+      if (!vip.active) return;
+      if (room.vipOnly && !canEnterVipRoom()) return;
+      if (isRoomLocked && !myRole().isStaff) return;
+      if (!myRole().isStaff && window.LaqaaFB.getMuteRemaining(liveProf) > 0) return;
+
+      const key = `leqaa_vip_entry_v7_${currentUser.uid}_${room.id}`;
+      const lastSent = Number(localStorage.getItem(key)) || 0;
+      if (Date.now() - lastSent < 3 * 60 * 1000) return; // فاصل 3 دقائق لكل غرفة منعاً للتكرار
+      if (entryInFlight.has(room.id)) return;
+      entryInFlight.add(room.id);
+
       try {
-        if (!currentUser || !currentProfile || !window.LaqaaFB) return;
-        const vip = Laqaa.getVipInfo({ uid: currentUser.uid, ...currentProfile });
-        if (!vip.active) return;
-        if (room.vipOnly && !canEnterVipRoom()) return;
-        if (isRoomLocked && !myRole().isStaff) return;
-        if (!myRole().isStaff && window.LaqaaFB.getMuteRemaining(currentProfile) > 0) return;
-
-        const key = `leqaa_vip_entry_${room.id}`;
-        const lastSent = Number(localStorage.getItem(key)) || 0;
-        if (Date.now() - lastSent < 12 * 60 * 1000) return; // مرة واحدة كل 12 دقيقة منعاً للتكرار
-        localStorage.setItem(key, String(Date.now()));
-
         const { db, ref, push } = window.LaqaaFB;
+        const displayName = liveProf.name || 'عضو VIP';
+        const titlePart = vip.vipTitle ? ` • ${vip.vipTitle}` : '';
         await push(ref(db, room.path), {
           type: 'vip_entry',
           uid: currentUser.uid,
-          name: currentProfile.name || 'عضو VIP',
-          avatar: currentProfile.avatar || './logo.png',
+          name: displayName,
+          avatar: liveProf.avatar || './logo.png',
           vipTier: vip.tier || 'daily',
           vipLabel: vip.label || 'مشترك VIP',
           vipIcon: vip.icon || 'fa-crown',
           vipTitle: vip.vipTitle || '',
+          text: `انضم ${displayName} — ${vip.label}${titlePart}`,
           createdAt: Date.now()
         });
-      } catch {}
+        // نحفظ توقيت الإرسال فقط بعد نجاح الإرسال الفعلي إلى Firebase
+        localStorage.setItem(key, String(Date.now()));
+      } catch (err) {
+        console.warn('VIP entrance skipped:', err);
+      } finally {
+        entryInFlight.delete(room.id);
+      }
     }
 
     function subscribeActiveRoom() {
@@ -816,6 +847,9 @@
       }
       updateLockUI();
       renderMessages(false);
+      if (currentUser && window.LaqaaFB?.getChatRoom && !roomLoadError) {
+        maybeSendVipEntrance(window.LaqaaFB.getChatRoom(activeRoomId));
+      }
     });
 
     if (window.LaqaaFB) {

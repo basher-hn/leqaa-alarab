@@ -29,183 +29,257 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar pb-5">
 
-      <!-- 1. Cover Photo & Profile Avatar Section -->
-      <section id="profileHeroSection" class="vip-surface-card w-full pb-4 border-b mb-2.5" style="background: var(--surface); border-color: var(--border-soft)">
-        <div class="relative h-[145px] w-full overflow-hidden">
+      <!-- 1. Cover Photo & Profile Hero Card -->
+      <section id="profileTopWrapper" class="w-full mb-2.5">
+        <div id="coverWrapBox" class="vip-ornate-box relative h-[150px] w-full overflow-hidden">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
+          <div id="coverFiligreeMount"></div>
 
           <button id="shareProfileBtn" type="button" aria-label="مشاركة الملف الشخصي" title="مشاركة الملف الشخصي"
-            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer">
+            class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer">
             <i class="fa-solid fa-share-nodes text-[14px]"></i>
           </button>
 
           <a id="openEditProfileBtn" href="./edit_profile.html" aria-label="تعديل الملف الشخصي" title="تعديل الملف الشخصي"
-             class="hidden absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition no-underline">
+             class="hidden absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition no-underline">
             <i class="fa-solid fa-gear text-[15px]"></i>
           </a>
         </div>
 
-        <div class="px-4 -mt-[43px] relative z-10 flex flex-col items-center text-center">
-          <div id="profileAvatarBox" class="leqaa-av-box w-[86px] h-[86px]">
-            <i id="profileRoyalCrown" class="hidden fa-solid fa-crown leqaa-av-crown"></i>
-            <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
-                 class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" onerror="this.src='./logo.png'" />
-            <span id="profileAvatarLvl" class="leqaa-av-lvl lg" title="المستوى">Lv.1</span>
-            <span id="onlineDot" title="غير متصل" class="leqaa-av-dot offline !w-4 !h-4 !bottom-1 !left-1"></span>
-          </div>
+        <!-- Hero Identity Card (يتحول إلى بطاقة زجاجية 3D مزخرفة حسب باقة VIP) -->
+        <div id="profileHeroSection" class="vip-hero-card vip-ornate-box w-full pb-4 border-b transition-all"
+             style="background: var(--surface); border-color: var(--border-soft)">
+          <div id="heroFiligreeMount"></div>
 
-          <!-- Username Plaque (يتحول للوحة فخمة ذهبية على أسود لمشتركي الشهري والملكي) -->
-          <div id="profileNameRow" class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-            <i id="profileTierIconRight" class="hidden fa-solid fa-crown text-amber-400 text-[14px]"></i>
-            <span id="vipCrownIcon" class="hidden text-[#dc2626]" title="نخبة الماكس — برتقالة V">
-              <i class="fa-solid fa-crown text-[15px]"></i>
-            </span>
-            <h1 id="profileUsername" class="vip-text-main text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
-            <i id="profileTierIconLeft" class="hidden fa-solid fa-crown text-amber-400 text-[14px]"></i>
-            <span id="verifiedIcon" class="hidden text-[#1d9bf0]" title="حساب موثق">
-              <i class="fa-solid fa-circle-check text-[16px]"></i>
-            </span>
-          </div>
-          <div id="profileCustomVipTitle" class="hidden mt-1.5 text-[11.5px] font-extrabold px-3 py-0.5 rounded-full border" style="background: var(--vip-gold-soft); border-color: var(--vip-gold-border); color: var(--vip-gold)"></div>
+          <div class="px-4 -mt-[46px] relative z-10 flex flex-col items-center text-center">
+            <!-- Avatar Box with Dynamic SVG Orbital Frame + Royal Crown SVG -->
+            <div id="profileAvatarBox" class="leqaa-av-box w-[90px] h-[90px]">
+              <div id="profileCrownMount" class="hidden vip-crown-svg-wrap"></div>
+              <div id="profileOrbitMount" class="hidden vip-av-svg-layer"></div>
+              <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
+                   class="w-[90px] h-[90px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100 relative z-[3]" onerror="this.src='./logo.png'" />
+              <span id="profileAvatarLvl" class="leqaa-av-lvl lg" title="المستوى">Lv.1</span>
+              <span id="onlineDot" title="غير متصل" class="leqaa-av-dot offline !w-4 !h-4 !bottom-1 !left-1 z-[7]"></span>
+            </div>
 
-          <!-- Role Pill + MAX Pill -->
-          <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
-            <span id="profileRolePillWrap"></span>
-            <span id="profileVipPlanWrap"></span>
-            <span id="vipRedBadge" class="hidden leqaa-role-pill leqaa-pill-max">
-              <i class="fa-solid fa-fire text-[9px]"></i>
-              <span>نخبة برتقالة V (ماكس)</span>
-            </span>
-          </div>
+            <!-- Username Plaque (مع أجنحة ماسية SVG للملكي ولوحة ماسية للشهري) -->
+            <div class="vip-plaque-wrapper mt-4">
+              <div id="plaqueWingRight" class="hidden shrink-0 -ml-1.5"></div>
+              <div id="profileNameRow" class="flex flex-wrap items-center justify-center gap-1.5">
+                <i id="profileTierIconRight" class="hidden fa-solid fa-crown text-amber-400 text-[14px]"></i>
+                <span id="vipCrownIcon" class="hidden text-[#dc2626]" title="نخبة الماكس — برتقالة V">
+                  <i class="fa-solid fa-crown text-[15px]"></i>
+                </span>
+                <h1 id="profileUsername" class="vip-text-main text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
+                <i id="profileTierIconLeft" class="hidden fa-solid fa-crown text-amber-400 text-[14px]"></i>
+                <span id="verifiedIcon" class="hidden text-[#1d9bf0]" title="حساب موثق">
+                  <i class="fa-solid fa-circle-check text-[16px]"></i>
+                </span>
+              </div>
+              <div id="plaqueWingLeft" class="hidden shrink-0 -mr-1.5"></div>
+            </div>
 
-          <p id="profileBio" class="vip-text-muted mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
+            <div id="profileCustomVipTitle" class="hidden mt-1.5 text-[11px] font-extrabold px-3 py-0.5 rounded-full border"
+                 style="background: var(--vip-gold-soft); border-color: var(--vip-gold-border); color: var(--vip-gold)"></div>
 
-          <div id="blockedBanner" class="hidden mt-3 w-full bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-ban text-[13px]"></i>
-            <span>لقد قمت بحظر هذا المستخدم</span>
-          </div>
+            <!-- Role Pill + VIP Plan Pill + MAX Pill -->
+            <div class="mt-2 flex items-center justify-center gap-1.5 flex-wrap">
+              <span id="profileRolePillWrap"></span>
+              <span id="profileVipPlanWrap"></span>
+              <span id="vipRedBadge" class="hidden leqaa-role-pill leqaa-pill-max">
+                <i class="fa-solid fa-fire text-[9px]"></i>
+                <span>نخبة برتقالة V (ماكس)</span>
+              </span>
+            </div>
 
-          <div id="otherUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
-            <button id="addFriendBtn" type="button"
-              class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition cursor-pointer">
-              <i id="addFriendIcon" class="fa-solid fa-user-plus text-[13px]"></i>
-              <span id="addFriendText">إضافة</span>
-            </button>
+            <p id="profileBio" class="vip-text-muted mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
 
-            <button id="messageUserBtn" type="button"
-              class="flex items-center justify-center gap-1.5 border text-[12.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
-              style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              <i class="fa-solid fa-comment-dots text-[13px]"></i>
-              <span>مراسلة</span>
-            </button>
-
-            <button id="blockUserBtn" type="button"
-              class="flex items-center justify-center gap-1.5 bg-[#fef2f2] hover:bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] text-[12.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer">
+            <div id="blockedBanner" class="hidden mt-3 w-full bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-ban text-[13px]"></i>
-              <span id="blockUserText">حظر</span>
-            </button>
-          </div>
+              <span>لقد قمت بحظر هذا المستخدم</span>
+            </div>
 
-          <div id="ownUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
-            <a href="./edit_profile.html"
-               class="vip-action-btn flex items-center justify-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
-              <i class="fa-solid fa-user-pen text-[12px]"></i>
-              <span>تعديل ملفي</span>
-            </a>
-            <a href="./user_photos.html"
-               class="vip-action-btn flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition no-underline"
-               style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              <i class="fa-solid fa-images text-[12px]"></i>
-              <span>ألبوم صوري</span>
-            </a>
-            <button id="openVisitorsBtn" type="button"
-               class="vip-action-btn flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
-               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-              <i class="fa-solid fa-eye text-[12px] text-[#2463eb]"></i>
-              <span>الزوار (<span id="visitorsCountNum">0</span>)</span>
-            </button>
+            <div id="otherUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
+              <button id="addFriendBtn" type="button"
+                class="vip-action-btn vip-primary-pill flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition cursor-pointer">
+                <i id="addFriendIcon" class="fa-solid fa-user-plus text-[12.5px]"></i>
+                <span id="addFriendText">إضافة</span>
+              </button>
+
+              <button id="messageUserBtn" type="button"
+                class="vip-action-btn flex items-center justify-center gap-1.5 border text-[12px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
+                style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                <i class="fa-solid fa-comment-dots text-[12.5px]"></i>
+                <span>مراسلة</span>
+              </button>
+
+              <button id="blockUserBtn" type="button"
+                class="flex items-center justify-center gap-1.5 bg-[#fef2f2] hover:bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] text-[12px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-ban text-[12.5px]"></i>
+                <span id="blockUserText">حظر</span>
+              </button>
+            </div>
+
+            <div id="ownUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
+              <a href="./edit_profile.html"
+                 class="vip-action-btn vip-primary-pill flex items-center justify-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
+                <i class="fa-solid fa-user-pen text-[12px]"></i>
+                <span>تعديل ملفي</span>
+              </a>
+              <a href="./user_photos.html"
+                 class="vip-action-btn flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition no-underline"
+                 style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                <i class="fa-solid fa-images text-[12px]"></i>
+                <span>ألبوم صوري</span>
+              </a>
+              <button id="openVisitorsBtn" type="button"
+                 class="vip-action-btn flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
+                 style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+                <i class="fa-solid fa-eye text-[12px]"></i>
+                <span>الزوار (<span id="visitorsCountNum">0</span>)</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Full Width Content Sections -->
-      <div class="w-full flex flex-col gap-2">
+      <!-- Content Sections -->
+      <div class="w-full flex flex-col gap-2.5">
 
-        <!-- 2. Progressive Level (1-100 MAX at 55,000 pts) & Orange Evolution Card -->
-        <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="levelBadgePill" class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
-                المستوى <span id="levelValue" class="mx-1">1</span> / 100
+        <!-- 2A. ROYAL EXCLUSIVE LAYOUT (لافتة المستوى المتوّجة + بطاقتين زجاجيتين متجاورتين — للملكي السنوي والدائم) -->
+        <div id="royalShowcaseBlock" class="hidden px-3 flex-col gap-3 pt-2">
+          <div class="vip-royal-ribbon vip-ornate-box">
+            <div id="royalRibbonCrownMount" class="vip-ribbon-crown"></div>
+            <div id="royalRibbonFiligreeMount"></div>
+            <div class="relative z-10 flex items-center justify-between gap-2 text-[12px] font-extrabold text-amber-200 mb-2">
+              <span id="royalLevelText" class="flex items-center gap-1.5 truncate">
+                <i class="fa-solid fa-crown text-amber-400 text-[11px]"></i>
+                <span>المستوى 1 / 100</span>
               </span>
-              <span id="levelStageLabel" class="text-[11.5px] font-semibold whitespace-nowrap truncate" style="color: var(--text-muted)">مرحلة الأشياف</span>
+              <span id="royalPointsText" class="text-amber-300 shrink-0">0 نقطة</span>
             </div>
-            <div class="flex items-baseline gap-1 shrink-0 whitespace-nowrap">
-              <span id="pointsValue" class="vip-gold-accent text-[15px] font-extrabold" style="color: var(--primary-title)">0</span>
-              <span class="text-[11.5px] font-semibold" style="color: var(--text-muted)">نقطة</span>
-            </div>
-          </div>
-
-          <div class="w-full h-2.5 rounded-full overflow-hidden mb-1.5" style="background: var(--surface-soft)">
-            <div id="levelProgressBar" class="vip-progress-fill h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
-          </div>
-          <div class="flex items-center justify-between text-[11.5px] mb-3.5" style="color: var(--text-muted)">
-            <span id="nextLevelHint">متبقي 100 نقطة للمستوى التالي</span>
-            <span id="orangeProgressHint" class="font-bold whitespace-nowrap" style="color: var(--soft-blue-text)">1 شيف</span>
-          </div>
-
-          <!-- Orange Rank Icons Display Box -->
-          <div class="vip-sub-tile rounded-xl p-3 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[12.5px] font-bold" style="color: var(--soft-blue-text)">أوسمة التفاعل (أشياف البرتقال)</span>
-              <span id="orangeSummaryCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0"
-                    style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary-title)">1 شيف</span>
-            </div>
-
-            <div id="orangeIconsRow" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-1"></div>
-
-            <p class="text-[11px] leading-relaxed mt-2 pt-2 border-t" style="color: var(--text-muted); border-color: var(--soft-blue-border)">
-              تتدرج الأشياف كل <strong>4 مستويات</strong>، وكل <strong>20 مستوى</strong> تتحول إلى <strong>برتقالة كاملة</strong> (20، 40، 60، 80)، وعند الوصول إلى <strong>المستوى 100 MAX (55,000 نقطة)</strong> يقفل الحساب على <strong>برتقالة V الذهبية واللون الأحمر الحصري</strong>!
-            </p>
-          </div>
-        </section>
-
-        <!-- 3. Member Info Card -->
-        <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
-          <h2 class="text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
-              <i class="fa-regular fa-calendar text-[#2463eb] text-[15px] mb-1"></i>
-              <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">تاريخ الانضمام</span>
-              <span id="infoJoinDate" class="text-[11px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
-            </div>
-
-            <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
-              <i class="fa-solid fa-user text-[#2463eb] text-[15px] mb-1"></i>
-              <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الجنس</span>
-              <span id="infoGender" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
-            </div>
-
-            <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
-              <i class="fa-solid fa-location-dot text-[#2463eb] text-[15px] mb-1"></i>
-              <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الدولة</span>
-              <span id="infoCountry" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
+            <div class="relative z-10 w-full h-2 rounded-full overflow-hidden bg-white/10">
+              <div id="royalProgressBar" class="vip-progress-fill h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
             </div>
           </div>
-        </section>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Royal Card 1: Interaction Badges -->
+            <div class="vip-surface-card rounded-[18px] p-3.5 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-medal text-[12px]"></i>
+                </span>
+                <h2 class="text-[12.5px] font-extrabold text-amber-200 truncate">أوسمة التفاعل</h2>
+              </div>
+              <div id="royalOrangeIcons" class="flex flex-wrap items-center gap-1 py-0.5 min-h-[30px]"></div>
+              <p id="royalOrangeDesc" class="text-[11px] leading-relaxed text-amber-100/80"></p>
+            </div>
+
+            <!-- Royal Card 2: Account Info -->
+            <div class="vip-surface-card rounded-[18px] p-3.5 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-circle-info text-[12px]"></i>
+                </span>
+                <h2 class="text-[12.5px] font-extrabold text-amber-200 truncate">معلومات الحساب</h2>
+              </div>
+              <div class="space-y-1.5 text-[11px] text-amber-100/90">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-amber-200/70">الانضمام:</span>
+                  <span id="royalJoinDate" class="font-bold truncate">—</span>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-amber-200/70">الجنس:</span>
+                  <span id="royalGender" class="font-bold">—</span>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-amber-200/70">الدولة:</span>
+                  <span id="royalCountry" class="font-bold truncate">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B. STANDARD + DAILY/WEEKLY/MONTHLY VIP CARDS -->
+        <div id="standardProfileCards" class="w-full flex flex-col gap-2.5">
+          <!-- Progressive Level & Orange Evolution Card -->
+          <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="levelBadgePill" class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
+                  المستوى <span id="levelValue" class="mx-1">1</span> / 100
+                </span>
+                <span id="levelStageLabel" class="vip-gold-text text-[11.5px] font-semibold whitespace-nowrap truncate" style="color: var(--text-muted)">مرحلة الأشياف</span>
+              </div>
+              <div class="flex items-baseline gap-1 shrink-0 whitespace-nowrap">
+                <span id="pointsValue" class="vip-gold-accent text-[15px] font-extrabold" style="color: var(--primary-title)">0</span>
+                <span class="vip-text-muted text-[11.5px] font-semibold" style="color: var(--text-muted)">نقطة</span>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full overflow-hidden mb-1.5" style="background: rgba(180, 83, 9, 0.12)">
+              <div id="levelProgressBar" class="vip-progress-fill h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11.5px] mb-3.5" style="color: var(--text-muted)">
+              <span id="nextLevelHint" class="vip-text-muted">متبقي 100 نقطة للمستوى التالي</span>
+              <span id="orangeProgressHint" class="vip-gold-text font-bold whitespace-nowrap" style="color: var(--soft-blue-text)">1 شيف</span>
+            </div>
+
+            <!-- Orange Rank Icons Display Box -->
+            <div class="vip-sub-tile rounded-xl p-3 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="vip-gold-text text-[12.5px] font-bold" style="color: var(--soft-blue-text)">أوسمة التفاعل (أشياف البرتقال)</span>
+                <span id="orangeSummaryCount" class="vip-gold-text text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0"
+                      style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary-title)">1 شيف</span>
+              </div>
+
+              <div id="orangeIconsRow" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-1"></div>
+
+              <p class="vip-text-muted text-[11px] leading-relaxed mt-2 pt-2 border-t" style="color: var(--text-muted); border-color: var(--soft-blue-border)">
+                تتدرج الأشياف كل <strong>4 مستويات</strong>، وكل <strong>20 مستوى</strong> تتحول إلى <strong>برتقالة كاملة</strong> (20، 40، 60، 80)، وعند الوصول إلى <strong>المستوى 100 MAX (55,000 نقطة)</strong> يقفل الحساب على <strong>برتقالة V الذهبية واللون الأحمر الحصري</strong>.
+              </p>
+            </div>
+          </section>
+
+          <!-- Member Info Card -->
+          <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+            <h2 class="vip-gold-text text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <i class="fa-regular fa-calendar vip-gold-text text-[#2463eb] text-[15px] mb-1"></i>
+                <span class="vip-text-muted text-[10.5px] font-semibold" style="color: var(--text-muted)">تاريخ الانضمام</span>
+                <span id="infoJoinDate" class="vip-text-main text-[11px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
+              </div>
+
+              <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <i class="fa-solid fa-user vip-gold-text text-[#2463eb] text-[15px] mb-1"></i>
+                <span class="vip-text-muted text-[10.5px] font-semibold" style="color: var(--text-muted)">الجنس</span>
+                <span id="infoGender" class="vip-text-main text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
+              </div>
+
+              <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
+                <i class="fa-solid fa-location-dot vip-gold-text text-[#2463eb] text-[15px] mb-1"></i>
+                <span class="vip-text-muted text-[10.5px] font-semibold" style="color: var(--text-muted)">الدولة</span>
+                <span id="infoCountry" class="vip-text-main text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
+              </div>
+            </div>
+          </section>
+        </div>
 
         <!-- 4. Navigation Link Buttons -->
         <section class="vip-surface-card w-full px-4 py-3 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <nav id="profileLinksBar" class="grid grid-cols-4 gap-2" aria-label="أقسام الملف الشخصي">
             <button type="button" data-section="posts"
-              class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-[0_4px_12px_rgba(36,99,235,0.22)] transition cursor-pointer">
+              class="profile-link-btn vip-action-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-[0_4px_12px_rgba(36,99,235,0.22)] transition cursor-pointer">
               <i class="fa-regular fa-file-lines text-[17px] mb-1"></i>
               <span class="text-[11.5px] font-bold">المنشورات</span>
               <span id="countPosts" class="text-[10.5px] opacity-90 font-semibold">0</span>
             </button>
 
             <button type="button" data-section="friends"
-              class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
+              class="profile-link-btn vip-sub-tile flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
               <i class="fa-solid fa-user-group text-[16px] mb-1"></i>
               <span class="text-[11.5px] font-bold">الأصدقاء</span>
@@ -213,7 +287,7 @@
             </button>
 
             <button type="button" data-section="photos"
-              class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
+              class="profile-link-btn vip-sub-tile flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
               <i class="fa-regular fa-image text-[17px] mb-1"></i>
               <span class="text-[11.5px] font-bold">الصور</span>
@@ -221,7 +295,7 @@
             </button>
 
             <button type="button" data-section="topics"
-              class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
+              class="profile-link-btn vip-sub-tile flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
               <i class="fa-regular fa-comments text-[17px] mb-1"></i>
               <span class="text-[11.5px] font-bold">المواضيع</span>
@@ -345,6 +419,79 @@
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
+
+    // ================= VECTOR SVG ORNAMENTS FOR VIP TIERS (4K CRISP & ULTRA-LIGHT) =================
+    function buildCornerFiligreesHtml(strokeColor = '#eab308') {
+      const svg = (pos) => `
+        <svg viewBox="0 0 36 36" class="vip-corner-svg ${pos}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M33 3 H16 C10 3 7 7 7 12 C7 15 9 17 12 17 C14 17 15.5 15.5 15.5 13.8 C15.5 12.2 14.2 11 12.7 11" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M33 3 V20 C33 26 29 29 24 29 C21 29 19 27 19 24 C19 22 20.5 20.5 22.2 20.5 C23.8 20.5 25 21.8 25 23.3" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M33 3 L24 12" stroke="${strokeColor}" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="29" cy="7" r="1.8" fill="${strokeColor}"/>
+        </svg>`;
+      return svg('tr') + svg('tl') + svg('br') + svg('bl');
+    }
+
+    const ROYAL_CROWN_SVG = `
+      <svg viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+        <defs>
+          <linearGradient id="rcGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="45%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 33 L4 14 L18 22 L32 7 L46 22 L60 14 L56 33 Z" fill="url(#rcGold)" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"/>
+        <rect x="9" y="33" width="46" height="5.5" rx="2.7" fill="url(#rcGold)" stroke="#fef08a" stroke-width="1.2"/>
+        <circle cx="32" cy="5.5" r="3" fill="#fef9c3" stroke="#d97706" stroke-width="1"/>
+        <circle cx="4" cy="12" r="2.3" fill="#fef08a"/>
+        <circle cx="60" cy="12" r="2.3" fill="#fef08a"/>
+        <circle cx="32" cy="24" r="2.6" fill="#fffbeb"/>
+        <circle cx="19" cy="27" r="1.8" fill="#fef08a"/>
+        <circle cx="45" cy="27" r="1.8" fill="#fef08a"/>
+      </svg>`;
+
+    function buildAvatarOrbitSvg(tier) {
+      if (tier === 'royal') {
+        return `
+          <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <defs>
+              <linearGradient id="orbG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#fef08a" stop-opacity="0.15"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="70" cy="70" rx="64" ry="26" transform="rotate(-24 70 70)" stroke="url(#orbG)" stroke-width="1.8"/>
+            <ellipse cx="70" cy="70" rx="60" ry="22" transform="rotate(20 70 70)" stroke="url(#orbG)" stroke-width="1.2" opacity="0.7"/>
+            <path class="vip-sparkle" d="M122 44 L124.5 50 L130.5 52.5 L124.5 55 L122 61 L119.5 55 L113.5 52.5 L119.5 50 Z" fill="#fef08a"/>
+            <path class="vip-sparkle d2" d="M18 82 L20 86.5 L24.5 88.5 L20 90.5 L18 95 L16 90.5 L11.5 88.5 L16 86.5 Z" fill="#fde047"/>
+            <path class="vip-sparkle d3" d="M114 96 L115.5 99.5 L119 101 L115.5 102.5 L114 106 L112.5 102.5 L109 101 L112.5 99.5 Z" fill="#fffbeb"/>
+          </svg>`;
+      }
+      if (tier === 'monthly') {
+        return `
+          <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <circle cx="70" cy="70" r="53" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="4 6" class="vip-orbit-anim" opacity="0.9"/>
+            <path class="vip-sparkle" d="M22 30 L24.5 36 L30.5 38.5 L24.5 41 L22 47 L19.5 41 L13.5 38.5 L19.5 36 Z" fill="#ffffff"/>
+            <path class="vip-sparkle d2" d="M119 92 L121.5 98 L127.5 100.5 L121.5 103 L119 109 L116.5 103 L110.5 100.5 L116.5 98 Z" fill="#fef08a"/>
+            <path class="vip-sparkle d3" d="M116 28 L117.5 32 L121.5 33.5 L117.5 35 L116 39 L114.5 35 L110.5 33.5 L114.5 32 Z" fill="#fde68a"/>
+          </svg>`;
+      }
+      if (tier === 'weekly') {
+        return `
+          <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <ellipse cx="70" cy="70" rx="60" ry="26" transform="rotate(-18 70 70)" stroke="#fbbf24" stroke-width="1.4" opacity="0.78"/>
+            <path class="vip-sparkle" d="M118 46 L120 51 L125 53 L120 55 L118 60 L116 55 L111 53 L116 51 Z" fill="#fef08a"/>
+            <path class="vip-sparkle d2" d="M20 88 L21.5 92 L25.5 93.5 L21.5 95 L20 99 L18.5 95 L14.5 93.5 L18.5 92 Z" fill="#fde047"/>
+          </svg>`;
+      }
+      return '';
+    }
+
+    const PLAQUE_WING_RIGHT_SVG = `<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M25 13 L13 4 L1 13 L13 22 Z" fill="#1b150e" stroke="#eab308" stroke-width="1.5"/><path d="M19 13 L13 8.5 L7 13 L13 17.5 Z" stroke="#fde047" stroke-width="1" opacity="0.7"/></svg>`;
+    const PLAQUE_WING_LEFT_SVG  = `<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M1 13 L13 4 L25 13 L13 22 Z" fill="#1b150e" stroke="#eab308" stroke-width="1.5"/><path d="M7 13 L13 8.5 L19 13 L13 17.5 Z" stroke="#fde047" stroke-width="1" opacity="0.7"/></svg>`;
+
     const coverPresets = [
       `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d63ed"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov0)"/><circle cx="340" cy="30" r="65" fill="rgba(255,255,255,0.12)"/><circle cx="65" cy="135" r="75" fill="rgba(255,255,255,0.1)"/><path d="M0 120 Q120 75 240 115 T400 95 L400 160 L0 160 Z" fill="rgba(255,255,255,0.08)"/></svg>`,
       `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov1)"/><circle cx="200" cy="80" r="90" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16"/><circle cx="330" cy="120" r="45" fill="rgba(96,165,250,0.22)"/></svg>`,
@@ -433,10 +580,16 @@
       dotEl.className = `leqaa-av-dot !w-4 !h-4 !bottom-1 !left-1 ${showOnline ? 'online' : 'offline'}`;
       dotEl.title = showOnline ? 'متصل الآن' : 'غير متصل';
 
-      // تطبيق ثيم البروفايل الكامل حسب طبقة VIP (يومي / أسبوعي / شهري / ملكي سنوي-دائم)
+      // تطبيق ثيم البروفايل الكامل المطابق للصور الأربع (يومي / أسبوعي / شهري / ملكي)
       const shellEl = document.getElementById('appShell');
+      const heroEl = document.getElementById('profileHeroSection');
       const avBoxEl = document.getElementById('profileAvatarBox');
-      const royalCrownEl = document.getElementById('profileRoyalCrown');
+      const crownMount = document.getElementById('profileCrownMount');
+      const orbitMount = document.getElementById('profileOrbitMount');
+      const coverFiligree = document.getElementById('coverFiligreeMount');
+      const heroFiligree = document.getElementById('heroFiligreeMount');
+      const plaqueWR = document.getElementById('plaqueWingRight');
+      const plaqueWL = document.getElementById('plaqueWingLeft');
       const nameRowEl = document.getElementById('profileNameRow');
       const tierIconR = document.getElementById('profileTierIconRight');
       const tierIconL = document.getElementById('profileTierIconLeft');
@@ -445,33 +598,72 @@
       const vipTier = info.isVip ? (info.vip.tier || 'daily') : '';
 
       shellEl?.classList.remove('vip-profile-daily', 'vip-profile-weekly', 'vip-profile-monthly', 'vip-profile-royal');
-      avBoxEl?.classList.remove('is-vip-daily', 'is-vip-weekly', 'is-vip-monthly', 'is-vip-royal', 'is-vip-lg');
+      avBoxEl?.classList.remove('is-vip-daily', 'is-vip-weekly', 'is-vip-monthly', 'is-vip-royal', 'is-vip-lg', 'vip-centered-badge');
+
       if (vipTier) {
         shellEl?.classList.add(`vip-profile-${vipTier}`);
-        avBoxEl?.classList.add(`is-vip-${vipTier}`, 'is-vip-lg');
+        avBoxEl?.classList.add(`is-vip-${vipTier}`, 'is-vip-lg', 'vip-centered-badge');
+        heroEl.className = 'vip-hero-card vip-ornate-box mx-3 -mt-3 rounded-[22px] pb-4 pt-1 border transition-all relative z-10';
+      } else {
+        heroEl.className = 'vip-hero-card vip-ornate-box w-full pb-4 border-b transition-all';
       }
-      royalCrownEl?.classList.toggle('hidden', vipTier !== 'royal');
 
-      // تنسيق لوحة الاسم حسب باقة VIP (الأولوية لثيم VIP مع بقاء شارة نخبة الماكس)
+      // زخارف الزوايا العربية SVG (للملكي والأسبوعي)
+      if (vipTier === 'royal') {
+        coverFiligree.innerHTML = buildCornerFiligreesHtml('#eab308');
+        heroFiligree.innerHTML = buildCornerFiligreesHtml('#eab308');
+      } else if (vipTier === 'weekly') {
+        coverFiligree.innerHTML = buildCornerFiligreesHtml('#b45309');
+        heroFiligree.innerHTML = buildCornerFiligreesHtml('#b45309');
+      } else {
+        coverFiligree.innerHTML = '';
+        heroFiligree.innerHTML = '';
+      }
+
+      // التاج الملكي والمدارات المضيئة SVG حول الصورة الشخصية
+      if (vipTier === 'royal') {
+        crownMount.innerHTML = ROYAL_CROWN_SVG;
+        crownMount.classList.remove('hidden');
+      } else {
+        crownMount.innerHTML = '';
+        crownMount.classList.add('hidden');
+      }
+
+      const orbitSvg = buildAvatarOrbitSvg(vipTier);
+      if (orbitSvg) {
+        orbitMount.innerHTML = orbitSvg;
+        orbitMount.classList.remove('hidden');
+      } else {
+        orbitMount.innerHTML = '';
+        orbitMount.classList.add('hidden');
+      }
+
+      // لوحة الاسم مع الأجنحة الماسية وتدرج الاسم الذهبي
       const nameEl = document.getElementById('profileUsername');
       nameEl.textContent = profileData.name || 'عضو لقاء العرب';
       nameEl.className = 'vip-text-main text-[19px] font-extrabold leading-tight transition-colors duration-300';
-      nameRowEl.className = 'mt-3 flex flex-wrap items-center justify-center gap-1.5';
+      nameRowEl.className = 'flex flex-wrap items-center justify-center gap-1.5';
       tierIconR.classList.add('hidden');
       tierIconL.classList.add('hidden');
+      plaqueWR.classList.add('hidden');
+      plaqueWL.classList.add('hidden');
 
       if (vipTier) {
         nameEl.classList.add(`leqaa-vip-name-${vipTier}`);
         nameEl.style.color = '';
         const iconCls = info.vip.icon || 'fa-gem';
         if (vipTier === 'monthly') {
-          nameRowEl.className = 'mt-3 leqaa-vip-plaque-monthly';
+          nameRowEl.className = 'leqaa-vip-plaque-monthly';
           tierIconR.className = `fa-solid ${iconCls} text-amber-200 text-[13px]`;
           tierIconL.className = `fa-solid ${iconCls} text-amber-200 text-[13px]`;
         } else if (vipTier === 'royal') {
-          nameRowEl.className = 'mt-3 leqaa-vip-plaque-royal';
+          nameRowEl.className = 'leqaa-vip-plaque-royal';
           tierIconR.className = `fa-solid ${iconCls} text-amber-400 text-[14px]`;
           tierIconL.className = `fa-solid ${iconCls} text-amber-400 text-[14px]`;
+          plaqueWR.innerHTML = PLAQUE_WING_RIGHT_SVG;
+          plaqueWL.innerHTML = PLAQUE_WING_LEFT_SVG;
+          plaqueWR.classList.remove('hidden');
+          plaqueWL.classList.remove('hidden');
         } else {
           tierIconL.className = `fa-solid ${iconCls} text-amber-500 text-[14px]`;
           if (vipTier === 'weekly') tierIconR.className = `fa-solid ${iconCls} text-amber-500 text-[14px]`;
@@ -484,6 +676,14 @@
         nameEl.style.color = '';
       } else {
         nameEl.style.color = 'var(--text-main)';
+      }
+
+      // تبديل أيقونة «حسابي» بالشريط السفلي إلى تاج ذهبي في البروفايل الملكي والشهري
+      const activeNavIcon = document.querySelector('.leqaa-nav-link.active i');
+      if (activeNavIcon) {
+        activeNavIcon.className = (vipTier === 'royal' || vipTier === 'monthly')
+          ? 'fa-solid fa-crown'
+          : 'fa-solid fa-circle-user';
       }
 
       document.getElementById('vipCrownIcon').classList.toggle('hidden', !(info.isMax && !vipTier));
@@ -499,60 +699,93 @@
 
       document.getElementById('profileRolePillWrap').innerHTML = Laqaa.renderRolePillHtml(targetUid, profileData);
       document.getElementById('profileVipPlanWrap').innerHTML = info.isVip ? Laqaa.renderVipPillHtml(targetUid, profileData, true) : '';
-      document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
-      // Level, Points & Progress Bar
-      const lvlPill = document.getElementById('levelBadgePill');
-      if (vipTier === 'royal') {
-        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#1d1710] border border-amber-400/70 text-amber-300 text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
-        lvlPill.innerHTML = info.isMax ? '<i class="fa-solid fa-crown ml-1 text-[10px]"></i>المستوى 100 MAX' : `<i class="fa-solid fa-crown ml-1 text-[10px]"></i>المستوى ${info.level} / 100`;
-      } else if (vipTier) {
-        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#b45309] to-[#f59e0b] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
-        lvlPill.innerHTML = info.isMax ? '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX' : `المستوى ${info.level} / 100`;
-      } else if (info.isMax) {
-        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#dc2626] to-[#f97316] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
-        lvlPill.innerHTML = '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX';
-      } else {
-        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0';
-        lvlPill.innerHTML = `المستوى <span id="levelValue" class="mx-1">${info.level}</span> / 100`;
-      }
-
-      document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
-      document.getElementById('levelProgressBar').style.width = `${info.progressPct}%`;
-      document.getElementById('nextLevelHint').textContent = info.isMax
-        ? 'وصلت للحد الأقصى (55,000 نقطة) — الحساب مقفل على الماكس'
-        : `متبقي ${info.pointsToNext.toLocaleString('en-US')} نقطة للمستوى ${info.level + 1}`;
-
-      const stageLabel = document.getElementById('levelStageLabel');
-      stageLabel.textContent = info.stageLabel;
-      if (info.isMax) {
-        stageLabel.className = 'text-[11.5px] font-bold text-[#dc2626] whitespace-nowrap truncate';
-        stageLabel.style.color = '';
-      } else if (info.wholeOranges >= 1) {
-        stageLabel.className = 'text-[11.5px] font-bold text-amber-600 whitespace-nowrap truncate';
-        stageLabel.style.color = '';
-      } else {
-        stageLabel.className = 'text-[11.5px] font-semibold whitespace-nowrap truncate';
-        stageLabel.style.color = 'var(--text-muted)';
-      }
-
-      document.getElementById('orangeProgressHint').textContent = info.tierText;
-      document.getElementById('orangeSummaryCount').textContent = info.tierText;
-
+      // تجهيز أيقونات الأشياف / البرتقال / برتقالة V
       let iconsHTML = '';
       if (info.isMax) {
-        iconsHTML = vOrangeSVG + `<span class="text-[11.5px] font-extrabold text-[#dc2626] mr-1">رتبة برتقالة V الذهبية المقفلة</span>`;
+        iconsHTML = vOrangeSVG + `<span class="text-[11px] font-extrabold ${vipTier === 'royal' ? 'text-amber-300' : 'text-[#dc2626]'} mr-1">برتقالة V (ماكس)</span>`;
       } else {
         for (let i = 0; i < info.wholeOranges; i++) iconsHTML += wholeOrangeSVG;
         for (let i = 0; i < info.slices; i++) iconsHTML += orangeSliceSVG;
       }
-      document.getElementById('orangeIconsRow').innerHTML = iconsHTML;
 
-      // Member Info Card
-      document.getElementById('infoJoinDate').textContent = formatJoinDate(profileData);
+      const joinTxt = formatJoinDate(profileData);
       const showDemo = profileData.showDemo !== false || isOwn;
-      document.getElementById('infoGender').textContent = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
-      document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق') : 'مخفي';
+      const genderTxt = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
+      const countryTxt = showDemo ? (profileData.country || 'العراق') : 'مخفي';
+
+      // إظهار التخطيط الملكي الثنائي (المطابق للصورة) للسنوي والدائم، أو التخطيط القياسي للباقي
+      const royalBlock = document.getElementById('royalShowcaseBlock');
+      const stdBlock = document.getElementById('standardProfileCards');
+
+      if (vipTier === 'royal') {
+        royalBlock.classList.remove('hidden');
+        royalBlock.classList.add('flex');
+        stdBlock.classList.add('hidden');
+
+        document.getElementById('royalRibbonCrownMount').innerHTML = ROYAL_CROWN_SVG;
+        document.getElementById('royalRibbonFiligreeMount').innerHTML = buildCornerFiligreesHtml('#eab308');
+        document.getElementById('royalLevelText').innerHTML = info.isMax
+          ? '<i class="fa-solid fa-crown text-amber-400 text-[11px]"></i><span>المستوى 100 MAX • نخبة الماكس</span>'
+          : `<i class="fa-solid fa-crown text-amber-400 text-[11px]"></i><span>المستوى ${info.level} / 100 • ${info.stageLabel}</span>`;
+        document.getElementById('royalPointsText').textContent = `${info.pts.toLocaleString('en-US')} نقطة`;
+        document.getElementById('royalProgressBar').style.width = `${info.progressPct}%`;
+
+        document.getElementById('royalOrangeIcons').innerHTML = iconsHTML;
+        document.getElementById('royalOrangeDesc').textContent = info.isMax
+          ? 'وصلت للحد الأقصى (55,000 نقطة) — الحساب مقفل على الماكس'
+          : `${info.tierText} • متبقي ${info.pointsToNext.toLocaleString('en-US')} نقطة للمستوى ${info.level + 1}`;
+
+        document.getElementById('royalJoinDate').textContent = joinTxt;
+        document.getElementById('royalGender').textContent = genderTxt;
+        document.getElementById('royalCountry').textContent = countryTxt;
+      } else {
+        royalBlock.classList.add('hidden');
+        royalBlock.classList.remove('flex');
+        stdBlock.classList.remove('hidden');
+
+        const lvlPill = document.getElementById('levelBadgePill');
+        if (vipTier) {
+          lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#b45309] to-[#f59e0b] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
+          lvlPill.innerHTML = info.isMax ? '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX' : `المستوى ${info.level} / 100`;
+        } else if (info.isMax) {
+          lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#dc2626] to-[#f97316] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
+          lvlPill.innerHTML = '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX';
+        } else {
+          lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0';
+          lvlPill.innerHTML = `المستوى <span id="levelValue" class="mx-1">${info.level}</span> / 100`;
+        }
+
+        document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
+        document.getElementById('levelProgressBar').style.width = `${info.progressPct}%`;
+        document.getElementById('nextLevelHint').textContent = info.isMax
+          ? 'وصلت للحد الأقصى (55,000 نقطة) — الحساب مقفل على الماكس'
+          : `متبقي ${info.pointsToNext.toLocaleString('en-US')} نقطة للمستوى ${info.level + 1}`;
+
+        const stageLabel = document.getElementById('levelStageLabel');
+        stageLabel.textContent = info.stageLabel;
+        if (vipTier) {
+          stageLabel.className = 'vip-gold-text text-[11.5px] font-bold whitespace-nowrap truncate';
+          stageLabel.style.color = '';
+        } else if (info.isMax) {
+          stageLabel.className = 'text-[11.5px] font-bold text-[#dc2626] whitespace-nowrap truncate';
+          stageLabel.style.color = '';
+        } else if (info.wholeOranges >= 1) {
+          stageLabel.className = 'text-[11.5px] font-bold text-amber-600 whitespace-nowrap truncate';
+          stageLabel.style.color = '';
+        } else {
+          stageLabel.className = 'text-[11.5px] font-semibold whitespace-nowrap truncate';
+          stageLabel.style.color = 'var(--text-muted)';
+        }
+
+        document.getElementById('orangeProgressHint').textContent = info.tierText;
+        document.getElementById('orangeSummaryCount').textContent = info.tierText;
+        document.getElementById('orangeIconsRow').innerHTML = iconsHTML;
+
+        document.getElementById('infoJoinDate').textContent = joinTxt;
+        document.getElementById('infoGender').textContent = genderTxt;
+        document.getElementById('infoCountry').textContent = countryTxt;
+      }
 
       // Controls Visibility
       document.getElementById('openEditProfileBtn').classList.toggle('hidden', !isOwn);
