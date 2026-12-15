@@ -241,6 +241,12 @@
       document.getElementById('chatComposerWrap').classList.toggle('hidden', isBlk);
       const peer = allUsers[activePeerUid] || {};
       document.getElementById('chatHeaderStatus').textContent = isBlk ? 'محظور' : (peer.online ? 'متصل الآن' : 'غير متصل');
+      const dot = document.getElementById('chatHeaderDot');
+      if (dot) {
+        dot.className = `absolute -bottom-0.5 -left-0.5 w-3 h-3 rounded-full border-2 border-white ${
+          isBlk ? 'bg-red-500' : (peer.online ? 'bg-[#22c55e]' : 'bg-slate-400')
+        }`;
+      }
     }
 
     window.openPrivateChat = (peerUid) => {
@@ -476,6 +482,7 @@
       onValue(ref(db, 'users'), (snap) => {
         allUsers = snap.exists() ? snap.val() : {};
         renderInbox();
+        if (activePeerUid) updateChatBlockedUI();
         if (requestedPeerUid && !activePeerUid && allUsers[requestedPeerUid]) {
           openPrivateChat(requestedPeerUid);
         }
