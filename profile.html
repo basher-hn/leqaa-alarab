@@ -8,29 +8,38 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
+  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Cairo Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
 
   <style>
-    .vip-name-glow {
-      color: #dc2626 !important;
-      text-shadow: 0 0 12px rgba(220, 38, 38, 0.25);
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.4); opacity: 0; }
-      70% { transform: scale(1.12); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop-in { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.24s ease-out; }
+    .animate-pop-in { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .vip-name-glow {
+      color: #dc2626 !important;
+      text-shadow: 0 0 12px rgba(220, 38, 38, 0.25);
+    }
   </style>
 </head>
 <body data-page="profile">
@@ -38,44 +47,49 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar pb-5">
 
-      <!-- 1. Cover Photo & Profile Avatar Section -->
+      <!-- 1. Cover Photo & Profile Avatar Section (Full Width Edge-to-Edge) -->
       <section class="w-full pb-4 border-b mb-2" style="background: var(--surface); border-color: var(--border-soft)">
+        <!-- Cover Photo Area (145px) -->
         <div class="relative h-[145px] w-full overflow-hidden">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
 
-          <!-- Settings Gear Button (Own Profile Only) -->
-          <a id="editProfileGear" href="./edit_profile.html" title="تعديل الملف الشخصي" aria-label="تعديل الملف الشخصي"
-            class="hidden absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition no-underline">
-            <i class="fa-solid fa-gear text-[15px]"></i>
-          </a>
-
-          <!-- Share Profile Button -->
-          <button id="shareProfileBtn" type="button" title="مشاركة الملف الشخصي" aria-label="مشاركة الملف الشخصي"
-            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer">
+          <!-- Share Profile Button Inside Cover (Top-Right in RTL) -->
+          <button id="shareProfileBtn" type="button" aria-label="مشاركة الملف الشخصي" title="مشاركة الملف الشخصي"
+            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer">
             <i class="fa-solid fa-share-nodes text-[14px]"></i>
           </button>
+
+          <!-- Settings Gear Button Inside Cover (Top-Left in RTL - Own Profile Only) -->
+          <a id="openEditProfileBtn" href="./edit_profile.html" aria-label="تعديل الملف الشخصي" title="تعديل الملف الشخصي"
+             class="hidden absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition no-underline">
+            <i class="fa-solid fa-gear text-[15px]"></i>
+          </a>
         </div>
 
         <!-- Overlapping Avatar & Identity -->
         <div class="px-4 -mt-[43px] relative z-10 flex flex-col items-center text-center">
           <div class="relative">
             <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
-              class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" />
-            <span id="onlineDot" title="حالة الاتصال"
-              class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
+                 class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" />
+            <span id="onlineDot" title="متصل الآن"
+                  class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
           </div>
 
-          <!-- Username + VIP Crown + Verified -->
+          <!-- Username + VIP Crown & Verified Checkmark -->
           <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-            <i id="vipCrownIcon" class="hidden fa-solid fa-crown text-[#dc2626] text-[15px]" title="عضوية برتقالة V"></i>
-            <h1 id="profileUsername" class="text-[19px] font-extrabold leading-tight" style="color: var(--text-main)">جاري التحميل...</h1>
-            <i id="verifiedIcon" class="hidden fa-solid fa-circle-check text-[#2463eb] text-[16px]" title="حساب موثق"></i>
+            <span id="vipCrownIcon" class="hidden text-[#dc2626]" title="عضوية برتقالة V">
+              <i class="fa-solid fa-crown text-[15px]"></i>
+            </span>
+            <h1 id="profileUsername" class="text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
+            <span id="verifiedIcon" class="hidden text-[#2463eb]" title="حساب موثق">
+              <i class="fa-solid fa-circle-check text-[16px]"></i>
+            </span>
           </div>
 
-          <!-- Badge Pills -->
+          <!-- Dynamic Badge Pills -->
           <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
             <span id="profileBadgePill" class="inline-flex items-center gap-1 text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border"
-              style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+                  style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
               عضو نشط
             </span>
             <span id="vipRedBadge" class="hidden inline-flex items-center gap-1 bg-red-50 border border-red-200 text-[#dc2626] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
@@ -86,55 +100,57 @@
           <!-- Bio -->
           <p id="profileBio" class="mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
 
-          <!-- Blocked Notice Banner -->
-          <div id="blockedBanner" class="hidden mt-3 w-full bg-red-50 border border-red-200 text-red-600 text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-ban"></i>
+          <!-- Blocked Notice Banner (Hidden by default) -->
+          <div id="blockedBanner" class="hidden mt-3 w-full bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-ban text-[13px]"></i>
             <span>لقد قمت بحظر هذا المستخدم</span>
           </div>
 
           <!-- 3 Action Buttons (When Viewing Another User): إضافة، مراسلة، حظر -->
           <div id="otherUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
             <button id="addFriendBtn" type="button"
-              class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12px] font-bold py-2.5 px-2 rounded-xl shadow-sm active:scale-95 transition cursor-pointer">
-              <i id="addFriendIcon" class="fa-solid fa-user-plus text-[12px]"></i>
+              class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition cursor-pointer">
+              <i id="addFriendIcon" class="fa-solid fa-user-plus text-[13px]"></i>
               <span id="addFriendText">إضافة</span>
             </button>
 
-            <a id="messageUserLink" href="./messages.html"
-              class="flex items-center justify-center gap-1.5 border text-[12px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition no-underline"
+            <button id="messageUserBtn" type="button"
+              class="flex items-center justify-center gap-1.5 border text-[12.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
               style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              <i class="fa-solid fa-envelope text-[12px]"></i>
+              <i class="fa-solid fa-comment-dots text-[13px]"></i>
               <span>مراسلة</span>
-            </a>
+            </button>
 
             <button id="blockUserBtn" type="button"
-              class="flex items-center justify-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[12px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer">
-              <i class="fa-solid fa-ban text-[12px]"></i>
+              class="flex items-center justify-center gap-1.5 bg-[#fef2f2] hover:bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] text-[12.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer">
+              <i class="fa-solid fa-ban text-[13px]"></i>
               <span id="blockUserText">حظر</span>
             </button>
           </div>
 
-          <!-- Own Profile Quick Buttons -->
+          <!-- Own Profile Quick Action Buttons -->
           <div id="ownUserActions" class="hidden grid grid-cols-2 gap-2 mt-3.5 w-full">
             <a href="./edit_profile.html"
-              class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-3 rounded-xl shadow-sm active:scale-95 transition no-underline">
-              <i class="fa-solid fa-user-pen"></i>
+               class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-3 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
+              <i class="fa-solid fa-user-pen text-[13px]"></i>
               <span>تعديل الملف الشخصي</span>
             </a>
             <a href="./user_photos.html"
-              class="flex items-center justify-center gap-1.5 border text-[12.5px] font-bold py-2.5 px-3 rounded-xl active:scale-95 transition no-underline"
-              style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              <i class="fa-solid fa-images"></i>
+               class="flex items-center justify-center gap-1.5 border text-[12.5px] font-bold py-2.5 px-3 rounded-xl active:scale-95 transition no-underline"
+               style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
+              <i class="fa-solid fa-images text-[13px]"></i>
               <span>ألبوم صوري</span>
             </a>
           </div>
         </div>
       </section>
 
+      <!-- Full Width Content Sections -->
       <div class="w-full flex flex-col gap-2">
 
         <!-- 2. Level (1-100), Points & Orange Evolution Card -->
         <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+          <!-- Level & Points Header -->
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div class="flex items-center gap-2 min-w-0">
               <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
@@ -148,60 +164,67 @@
             </div>
           </div>
 
+          <!-- Progress Bar -->
           <div class="w-full h-2.5 rounded-full overflow-hidden mb-1.5" style="background: var(--surface-soft)">
             <div id="levelProgressBar" class="h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
-          <div class="flex items-center justify-between text-[11px] mb-3.5" style="color: var(--text-muted)">
+          <div class="flex items-center justify-between text-[11.5px] mb-3.5" style="color: var(--text-muted)">
             <span id="nextLevelHint">متبقي 100 نقطة للمستوى التالي</span>
-            <span id="orangeProgressHint" class="font-bold text-[#2463eb] whitespace-nowrap">1 شيف</span>
+            <span id="orangeProgressHint" class="font-bold whitespace-nowrap" style="color: var(--soft-blue-text)">1 شيف</span>
           </div>
 
-          <!-- Orange Rank Icons Box -->
+          <!-- Orange Rank Icons Display Box -->
           <div class="rounded-xl p-3 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[12px] font-bold" style="color: var(--soft-blue-text)">أوسمة التفاعل (أشياف البرتقال)</span>
-              <span id="orangeSummaryCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0" style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary-title)">1 شيف</span>
+              <span class="text-[12.5px] font-bold" style="color: var(--soft-blue-text)">أوسمة التفاعل (أشياف البرتقال)</span>
+              <span id="orangeSummaryCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0"
+                    style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary-title)">1 شيف</span>
             </div>
 
+            <!-- Earned Orange Icons Row -->
             <div id="orangeIconsRow" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-1"></div>
 
+            <!-- Evolution Rule Explanation -->
             <p class="text-[11px] leading-relaxed mt-2 pt-2 border-t" style="color: var(--text-muted); border-color: var(--soft-blue-border)">
               كل <strong>5 أشياف برتقال</strong> والسادس يتحول إلى <strong>برتقالة كاملة</strong>، وكل <strong>5 برتقالات</strong> والسادسة تتحول إلى <strong>برتقالة V</strong> ويتغير لون اسمك للأحمر!
             </p>
           </div>
         </section>
 
-        <!-- 3. Member Info Card (تاريخ الانضمام، الجنس، الدولة) -->
-        <section id="memberInfoSection" class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
-          <h2 class="text-[13.5px] font-extrabold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
+        <!-- 3. Member Info Card (تاريخ الدخول، الجنس، الدولة) -->
+        <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+          <h2 class="text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
           <div class="grid grid-cols-3 gap-2">
+            <!-- Join Date -->
             <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-regular fa-calendar text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">تاريخ الانضمام</span>
               <span id="infoJoinDate" class="text-[11px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
 
+            <!-- Gender -->
             <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
-              <i class="fa-solid fa-venus-mars text-[#2463eb] text-[15px] mb-1"></i>
+              <i class="fa-solid fa-user text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الجنس</span>
-              <span id="infoGender" class="text-[11.5px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
+              <span id="infoGender" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
 
+            <!-- Country -->
             <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-solid fa-location-dot text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الدولة</span>
-              <span id="infoCountry" class="text-[11.5px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
+              <span id="infoCountry" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
           </div>
         </section>
 
-        <!-- 4. Navigation Link Tabs (المنشورات، الأصدقاء، الصور، المواضيع) -->
+        <!-- 4. Navigation Link Buttons (المنشورات، الأصدقاء، الصور، المواضيع) -->
         <section class="w-full px-4 py-3 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <nav id="profileLinksBar" class="grid grid-cols-4 gap-2" aria-label="أقسام الملف الشخصي">
             <button type="button" data-section="posts"
-              class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-sm transition cursor-pointer">
-              <i class="fa-solid fa-file-lines text-[16px] mb-1"></i>
-              <span class="text-[11px] font-bold">المنشورات</span>
+              class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-[0_4px_12px_rgba(36,99,235,0.22)] transition cursor-pointer">
+              <i class="fa-regular fa-file-lines text-[17px] mb-1"></i>
+              <span class="text-[11.5px] font-bold">المنشورات</span>
               <span id="countPosts" class="text-[10.5px] opacity-90 font-semibold">0</span>
             </button>
 
@@ -209,83 +232,161 @@
               class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
               <i class="fa-solid fa-user-group text-[16px] mb-1"></i>
-              <span class="text-[11px] font-bold">الأصدقاء</span>
+              <span class="text-[11.5px] font-bold">الأصدقاء</span>
               <span id="countFriends" class="text-[10.5px] font-semibold" style="color: var(--text-muted)">0</span>
             </button>
 
             <button type="button" data-section="photos"
               class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-              <i class="fa-solid fa-images text-[16px] mb-1"></i>
-              <span class="text-[11px] font-bold">الصور</span>
+              <i class="fa-regular fa-image text-[17px] mb-1"></i>
+              <span class="text-[11.5px] font-bold">الصور</span>
               <span id="countPhotos" class="text-[10.5px] font-semibold" style="color: var(--text-muted)">0</span>
             </button>
 
             <button type="button" data-section="topics"
               class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition cursor-pointer"
               style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-              <i class="fa-solid fa-comments text-[16px] mb-1"></i>
-              <span class="text-[11px] font-bold">المواضيع</span>
+              <i class="fa-regular fa-comments text-[17px] mb-1"></i>
+              <span class="text-[11.5px] font-bold">المواضيع</span>
               <span id="countTopics" class="text-[10.5px] font-semibold" style="color: var(--text-muted)">0</span>
             </button>
           </nav>
         </section>
 
-        <!-- 5. Dynamic Tab Content Area (Posts / Friends / Photos / Topics) -->
+        <!-- 5. Dynamic Tab Content Area (Full Width) -->
         <section id="tabContentArea" class="w-full flex flex-col gap-2 animate-fade-in">
           <div class="w-full px-4 py-6 text-center text-[12.5px] border-y" style="background: var(--surface); border-color: var(--border-soft); color: var(--text-muted)">
-            جاري تحميل المحتوى...
+            جاري تحميل محتوى الملف الشخصي...
           </div>
         </section>
 
       </div>
     </main>
 
-    <!-- Block Confirmation Modal -->
-    <div id="blockConfirmModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-5 z-50">
-      <div class="w-full max-w-[310px] rounded-2xl p-5 shadow-2xl text-center animate-fade-in" style="background: var(--surface)">
-        <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center mx-auto mb-3 text-[20px]">
+    <!-- ==================== QUICK CHAT MODAL ==================== -->
+    <div id="chatModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 shadow-2xl animate-sheet flex flex-col max-h-[76%]" style="background: var(--surface)">
+        <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-soft)">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="chatModalAvatar" src="./logo.png" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+            <div class="min-w-0">
+              <div id="chatModalName" class="text-[14px] font-bold truncate" style="color: var(--text-main)">—</div>
+              <div id="chatModalStatus" class="text-[11px] font-semibold text-emerald-600">متصل الآن</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <a id="openFullChatLink" href="./messages.html" title="فتح المحادثة الكاملة"
+               class="leqaa-icon-btn !w-8 !h-8 !rounded-full no-underline">
+              <i class="fa-solid fa-up-right-from-square text-[11px]"></i>
+            </a>
+            <button id="closeChatModal" type="button" aria-label="إغلاق المحادثة" class="leqaa-icon-btn !w-8 !h-8 !rounded-full">
+              <i class="fa-solid fa-xmark text-[13px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="chatMessagesList" class="flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col gap-2 min-h-[160px] max-h-[260px]"></div>
+
+        <form id="quickChatForm" class="flex items-center gap-2 pt-2 border-t" style="border-color: var(--border-soft)">
+          <input type="text" id="chatInput" autocomplete="off" required placeholder="اكتب رسالتك هنا..."
+                 class="flex-1 border rounded-xl px-3 py-2 text-[13px] outline-none" />
+          <button type="submit" class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] px-4 py-2 rounded-xl active:scale-95 transition cursor-pointer">
+            إرسال
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== QUICK COMMENTS MODAL (For Profile Posts) ==================== -->
+    <div id="postCommentModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet max-h-[78%] flex flex-col" style="background: var(--surface)">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">التعليقات</span>
+          <button type="button" onclick="closePostCommentModal()" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
+            <i class="fa-solid fa-xmark text-[12px]"></i>
+          </button>
+        </div>
+        <div id="postCommentsList" class="flex-1 overflow-y-auto no-scrollbar space-y-2 mb-3 max-h-[220px]"></div>
+        <form id="postCommentForm" class="flex items-center gap-2">
+          <input id="postCommentInput" type="text" required placeholder="اكتب تعليقك..."
+                 class="flex-1 border rounded-xl px-3 py-2 text-[12.5px] outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold cursor-pointer">إرسال</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== BLOCK CONFIRMATION MODAL ==================== -->
+    <div id="blockConfirmModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-center justify-center p-5 z-50">
+      <div class="w-full max-w-[320px] rounded-2xl p-5 shadow-2xl text-center animate-fade-in" style="background: var(--surface)">
+        <div class="w-12 h-12 rounded-full bg-[#fef2f2] text-[#dc2626] flex items-center justify-center mx-auto mb-3 border border-[#fecaca] text-[20px]">
           <i class="fa-solid fa-ban"></i>
         </div>
-        <h3 class="text-[15px] font-extrabold mb-1.5" style="color: var(--text-main)">تأكيد الحظر</h3>
-        <p class="text-[12px] leading-relaxed mb-4" style="color: var(--text-muted)">
-          هل أنت متأكد من حظر هذا المستخدم؟ لن يتمكن من مراسلتك أو إرسال طلب صداقة.
+        <h3 class="text-[16px] font-extrabold mb-1.5" style="color: var(--text-main)">تأكيد الحظر</h3>
+        <p class="text-[12.5px] leading-relaxed mb-4" style="color: var(--text-muted)">
+          هل أنت متأكد من حظر هذا المستخدم؟ لن يتمكن من مراسلتك أو إرسال طلب صداقة حتى تقوم بإلغاء الحظر.
         </p>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="confirmBlockBtn" type="button" class="bg-red-600 hover:bg-red-700 text-white text-[12.5px] font-bold py-2.5 rounded-xl cursor-pointer">تأكيد الحظر</button>
-          <button id="cancelBlockBtn" type="button" class="bg-slate-100 text-slate-700 text-[12.5px] font-bold py-2.5 rounded-xl cursor-pointer">إلغاء</button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="confirmBlockBtn" type="button" class="bg-[#dc2626] hover:bg-red-700 text-white text-[13px] font-bold py-2.5 rounded-xl active:scale-95 transition cursor-pointer">
+            تأكيد الحظر
+          </button>
+          <button id="cancelBlockBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[13px] font-bold py-2.5 rounded-xl active:scale-95 transition cursor-pointer">
+            إلغاء
+          </button>
         </div>
       </div>
+    </div>
+
+    <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
+    <div id="photoLightbox" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex-col items-center justify-center p-4 z-50">
+      <button type="button" onclick="closePhotoLightbox()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-lg cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="معاينة الصورة" class="max-w-full max-h-[75%] rounded-2xl object-contain shadow-2xl" />
+      <a id="lightboxDetailsBtn" href="#" class="hidden mt-3 px-4 py-2 rounded-full bg-[#2463eb] text-white text-[12px] font-bold no-underline">
+        فتح تفاصيل الصورة والروابط
+      </a>
     </div>
   </div>
 
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
-    const COVER_PRESETS = [
+    // ==================== SVG PRESETS & ORANGE EVOLUTION ART ====================
+    const coverPresets = [
       `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d63ed"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov0)"/><circle cx="340" cy="30" r="65" fill="rgba(255,255,255,0.12)"/><circle cx="65" cy="135" r="75" fill="rgba(255,255,255,0.1)"/><path d="M0 120 Q120 75 240 115 T400 95 L400 160 L0 160 Z" fill="rgba(255,255,255,0.08)"/></svg>`,
-      `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov1)"/><circle cx="200" cy="80" r="90" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16"/></svg>`,
-      `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov2)"/><polygon points="0,160 140,40 280,160" fill="rgba(255,255,255,0.09)"/></svg>`,
-      `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov3)"/><circle cx="90" cy="40" r="40" fill="rgba(255,255,255,0.14)"/></svg>`
+      `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov1)"/><circle cx="200" cy="80" r="90" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16"/><circle cx="330" cy="120" r="45" fill="rgba(96,165,250,0.22)"/></svg>`,
+      `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov2)"/><polygon points="0,160 140,40 280,160" fill="rgba(255,255,255,0.09)"/><polygon points="180,160 320,30 400,120 400,160" fill="rgba(255,255,255,0.12)"/></svg>`,
+      `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov3)"/><circle cx="90" cy="40" r="40" fill="rgba(255,255,255,0.14)"/><circle cx="310" cy="110" r="60" fill="rgba(255,255,255,0.1)"/></svg>`
     ];
 
     const orangeSliceSVG = `<svg width="26" height="26" viewBox="0 0 36 36" class="animate-pop-in shrink-0" title="شيف برتقال"><path d="M4 22 A14 14 0 0 0 32 22 Z" fill="#f97316" stroke="#ea580c" stroke-width="1.5"/><path d="M7 22 A11 11 0 0 0 29 22 Z" fill="#ffedd5"/><path d="M9 22 A9 9 0 0 0 27 22 Z" fill="#fb923c"/><line x1="18" y1="22" x2="18" y2="31" stroke="#fff7ed" stroke-width="1.4"/><line x1="18" y1="22" x2="11.5" y2="28.5" stroke="#fff7ed" stroke-width="1.4"/><line x1="18" y1="22" x2="24.5" y2="28.5" stroke="#fff7ed" stroke-width="1.4"/></svg>`;
-    const wholeOrangeSVG = `<svg width="28" height="28" viewBox="0 0 36 36" class="animate-pop-in shrink-0" title="برتقالة كاملة"><circle cx="18" cy="20" r="12" fill="#f97316" stroke="#ea580c" stroke-width="1.5"/><circle cx="14" cy="16" r="3.2" fill="#fdba74" opacity="0.65"/><path d="M18 8 C18 4, 24 3, 27 6 C24 9, 20 9, 18 8 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/></svg>`;
-    const vOrangeSVG = `<svg width="32" height="32" viewBox="0 0 40 40" class="animate-pop-in shrink-0 drop-shadow-sm" title="برتقالة V الذهبية"><defs><linearGradient id="vGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="60%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M13 10 L15.5 4 L20 7.5 L24.5 4 L27 10 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.1"/><circle cx="20" cy="23" r="13" fill="url(#vGrad)" stroke="#facc15" stroke-width="1.8"/><text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="sans-serif">V</text></svg>`;
 
+    const wholeOrangeSVG = `<svg width="28" height="28" viewBox="0 0 36 36" class="animate-pop-in shrink-0" title="برتقالة كاملة"><circle cx="18" cy="20" r="12" fill="#f97316" stroke="#ea580c" stroke-width="1.5"/><circle cx="14" cy="16" r="3.2" fill="#fdba74" opacity="0.65"/><path d="M18 8 C18 4, 24 3, 27 6 C24 9, 20 9, 18 8 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/><line x1="18" y1="8" x2="17" y2="4.5" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
+    const vOrangeSVG = `<svg width="32" height="32" viewBox="0 0 40 40" class="animate-pop-in shrink-0 drop-shadow-sm" title="برتقالة V الذهبية"><defs><linearGradient id="vGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="60%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M13 10 L15.5 4 L20 7.5 L24.5 4 L27 10 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="23" r="13" fill="url(#vGrad)" stroke="#facc15" stroke-width="1.8"/><text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="sans-serif">V</text></svg>`;
+
+    // ==================== STATE ====================
     const params = new URLSearchParams(window.location.search);
     const requestedUid = params.get('uid');
 
     let currentAuthUser = null;
     let targetUid = null;
+    let listenersStartedFor = null;
     let profileData = null;
+    let allUsersMap = {};
+
     let activeSection = 'posts';
     let userPosts = [];
     let userFriends = [];
-    let userPhotos = [];
+    let galleryPhotos = [];
+    let albumPhotos = [];
     let userTopics = [];
-    let isBlocked = false;
+
+    let blockedSet = new Set(JSON.parse(localStorage.getItem('leqaa_blocked') || '[]'));
     let friendRequested = false;
+    let isAlreadyFriend = false;
+    let activeCommentPostId = null;
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -303,12 +404,11 @@
     function formatJoinDate(data) {
       if (data.joinDate && data.joinDate !== '—') return data.joinDate;
       const ts = data.createdAt || (currentAuthUser && targetUid === currentAuthUser.uid && currentAuthUser.metadata?.creationTime ? Date.parse(currentAuthUser.metadata.creationTime) : null);
-      if (ts) {
-        return new Date(ts).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
-      }
+      if (ts) return new Date(ts).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
       return 'عضو في لقاء العرب';
     }
 
+    // Exact Base-6 Orange Evolution Formula
     function calcLevelInfo(rawPoints) {
       const pts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Number(rawPoints)) : 0;
       const level = Math.max(1, Math.min(100, Math.floor(pts / 100)));
@@ -319,6 +419,19 @@
       return { pts, level, pointsIntoLevel, vOranges, wholeOranges, slices };
     }
 
+    function getCombinedUserPhotos() {
+      const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
+      const visibleAlbum = albumPhotos.filter((ph) => {
+        if (isOwn) return true;
+        if (ph.privacy === 'private') return false;
+        if (ph.privacy === 'friends') return isAlreadyFriend;
+        return true;
+      });
+      const merged = [...galleryPhotos, ...visibleAlbum];
+      return merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    // ==================== RENDER PROFILE HEADER & LEVEL ====================
     function renderProfile() {
       if (!profileData) return;
       const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
@@ -329,29 +442,33 @@
       if (profileData.cover) {
         coverBox.innerHTML = `<img src="${profileData.cover}" alt="صورة الغلاف" class="w-full h-full object-cover" />`;
       } else {
-        const presetIdx = Number(profileData.coverPresetIdx) || 0;
-        coverBox.innerHTML = COVER_PRESETS[presetIdx] || COVER_PRESETS[0];
+        const idx = Number(profileData.coverPresetIdx) || 0;
+        coverBox.innerHTML = coverPresets[idx] || coverPresets[0];
       }
 
       document.getElementById('profileAvatar').src = profileData.avatar || './logo.png';
-      document.getElementById('onlineDot').className = `absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white ${profileData.online ? 'bg-emerald-500' : 'bg-slate-400'}`;
+      const showOnline = profileData.appearOnline !== false && profileData.online === true;
+      document.getElementById('onlineDot').className = `absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white ${showOnline ? 'bg-emerald-500' : 'bg-slate-400'}`;
+      document.getElementById('onlineDot').title = showOnline ? 'متصل الآن' : 'غير متصل';
 
-      // 2. Name, VIP Red Rule & Badge
+      // 2. Username, VIP Red Rule & Verified
       const isVip = info.vOranges >= 1 || profileData.isVip === true || profileData.role === 'admin';
       const nameEl = document.getElementById('profileUsername');
       nameEl.textContent = profileData.name || 'عضو لقاء العرب';
       nameEl.classList.toggle('vip-name-glow', isVip);
       document.getElementById('vipCrownIcon').classList.toggle('hidden', !isVip);
       document.getElementById('vipRedBadge').classList.toggle('hidden', !isVip);
-      document.getElementById('verifiedIcon').classList.toggle('hidden', profileData.role !== 'admin');
+      document.getElementById('verifiedIcon').classList.toggle('hidden', !(profileData.role === 'admin' || profileData.badge === 'عضو موثق'));
 
       document.getElementById('profileBadgePill').textContent = profileData.badge || (profileData.role === 'admin' ? 'المدير العام' : 'عضو نشط');
       document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
-      // 3. Level, Points & Orange Evolution
+      // 3. Level, Points & Progress Bar
       document.getElementById('levelValue').textContent = info.level;
       document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
-      document.getElementById('levelProgressBar').style.width = `${info.level >= 100 ? 100 : info.pointsIntoLevel}%`;
+
+      const pct = info.level >= 100 ? 100 : info.pointsIntoLevel;
+      document.getElementById('levelProgressBar').style.width = `${pct}%`;
       document.getElementById('nextLevelHint').textContent =
         info.level >= 100
           ? 'وصلت إلى أقصى مستوى (100)!'
@@ -384,118 +501,322 @@
       for (let i = 0; i < info.slices; i++) iconsHTML += orangeSliceSVG;
       document.getElementById('orangeIconsRow').innerHTML = iconsHTML;
 
-      // 4. Member Info
+      // 4. Member Info Card
       document.getElementById('infoJoinDate').textContent = formatJoinDate(profileData);
       const showDemo = profileData.showDemo !== false || isOwn;
       document.getElementById('infoGender').textContent = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
       document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق 🇮🇶') : 'مخفي';
 
-      // 5. Own vs Other Controls
-      document.getElementById('editProfileGear').classList.toggle('hidden', !isOwn);
+      // 5. Controls Visibility (Own vs Other)
+      document.getElementById('openEditProfileBtn').classList.toggle('hidden', !isOwn);
       document.getElementById('ownUserActions').classList.toggle('hidden', !isOwn);
       document.getElementById('otherUserActions').classList.toggle('hidden', isOwn);
 
-      if (!isOwn) {
-        document.getElementById('messageUserLink').href = `./messages.html?uid=${encodeURIComponent(targetUid)}`;
-        updateOtherActionButtons();
-      }
+      if (!isOwn) updateActionButtonsUI();
     }
 
-    function updateOtherActionButtons() {
+    function updateActionButtonsUI() {
+      const isBlocked = blockedSet.has(targetUid);
       const addBtn = document.getElementById('addFriendBtn');
       const addText = document.getElementById('addFriendText');
+      const addIcon = document.getElementById('addFriendIcon');
+      const msgBtn = document.getElementById('messageUserBtn');
+      const blockBtn = document.getElementById('blockUserBtn');
       const blockText = document.getElementById('blockUserText');
       const blockedBanner = document.getElementById('blockedBanner');
 
       blockedBanner.classList.toggle('hidden', !isBlocked);
       blockText.textContent = isBlocked ? 'إلغاء الحظر' : 'حظر';
+      blockBtn.className = isBlocked
+        ? 'flex items-center justify-center gap-1.5 bg-[#dc2626] hover:bg-red-700 text-white border border-[#dc2626] text-[12px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer'
+        : 'flex items-center justify-center gap-1.5 bg-[#fef2f2] hover:bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] text-[12.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer';
+
       addBtn.disabled = isBlocked;
+      msgBtn.disabled = isBlocked;
       addBtn.classList.toggle('opacity-45', isBlocked);
-      addText.textContent = friendRequested ? 'تم الإرسال ✓' : 'إضافة';
-    }
+      addBtn.classList.toggle('pointer-events-none', isBlocked);
+      msgBtn.classList.toggle('opacity-45', isBlocked);
+      msgBtn.classList.toggle('pointer-events-none', isBlocked);
 
-    // ================= RENDER ACTIVE TAB CONTENT =================
-    function renderActiveSection() {
-      document.getElementById('countPosts').textContent = userPosts.length;
-      document.getElementById('countFriends').textContent = userFriends.length;
-      document.getElementById('countPhotos').textContent = userPhotos.length;
-      document.getElementById('countTopics').textContent = userTopics.length;
-
-      const area = document.getElementById('tabContentArea');
-
-      if (activeSection === 'posts') {
-        if (!userPosts.length) {
-          area.innerHTML = `<div class="w-full px-4 py-6 text-center text-[12.5px] border-y" style="background: var(--surface); border-color: var(--border-soft); color: var(--text-muted)">لا توجد منشورات لهذا العضو بعد.</div>`;
-          return;
-        }
-        area.innerHTML = userPosts.map((p) => {
-          const likesCount = p.likes ? Object.keys(p.likes).length : 0;
-          const commentsCount = p.comments ? Object.keys(p.comments).length : 0;
-          const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
-          const imgsHtml = imgs.length === 1
-            ? `<img src="${imgs[0]}" onclick="window.open('${imgs[0]}','_blank')" class="w-full max-h-[220px] object-cover rounded-xl mb-2.5 cursor-pointer" />`
-            : imgs.length > 1
-              ? `<div class="grid grid-cols-2 gap-1.5 mb-2.5">${imgs.map((s) => `<img src="${s}" onclick="window.open('${s}','_blank')" class="w-full aspect-square object-cover rounded-xl cursor-pointer" />`).join('')}</div>`
-              : '';
-
-          return `
-            <article class="w-full px-4 py-3.5 border-y" style="background: var(--surface); border-color: var(--border-soft)">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[13px] font-extrabold" style="color: var(--text-main)">${escapeHtml(p.authorName || profileData?.name || 'عضو')}</span>
-                <span class="text-[11px]" style="color: var(--text-muted)">${timeAgo(p.createdAt)}</span>
-              </div>
-              <p class="text-[13px] leading-relaxed mb-2.5 whitespace-pre-line" style="color: var(--text-body)">${escapeHtml(p.text)}</p>
-              ${imgsHtml}
-              <div class="flex items-center gap-4 pt-2 border-t text-[12px] font-bold" style="border-color: var(--border-soft); color: var(--text-muted)">
-                <span><i class="fa-regular fa-thumbs-up text-[#2463eb] ml-1"></i>${likesCount}</span>
-                <span><i class="fa-regular fa-comment ml-1"></i>${commentsCount}</span>
-                <a href="./index.html" class="mr-auto text-[11.5px] text-[#2463eb] no-underline">عرض بالمجتمع «</a>
-              </div>
-            </article>`;
-        }).join('');
-      } else if (activeSection === 'friends') {
-        if (!userFriends.length) {
-          area.innerHTML = `<div class="w-full px-4 py-6 text-center text-[12.5px] border-y" style="background: var(--surface); border-color: var(--border-soft); color: var(--text-muted)">لا يوجد أصدقاء مضافون بعد.</div>`;
-          return;
-        }
-        area.innerHTML = userFriends.map((f) => `
-          <div class="w-full px-4 py-3 border-y flex items-center justify-between gap-2" style="background: var(--surface); border-color: var(--border-soft)">
-            <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 no-underline">
-              <img src="${f.avatar || './logo.png'}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
-              <div class="text-[13px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(f.name || 'صديق')}</div>
-            </a>
-            <a href="./messages.html?uid=${encodeURIComponent(f.uid)}" class="px-3 py-1.5 rounded-xl text-[11.5px] font-bold no-underline" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">مراسلة</a>
-          </div>`).join('');
-      } else if (activeSection === 'photos') {
-        if (!userPhotos.length) {
-          area.innerHTML = `<div class="w-full px-4 py-6 text-center text-[12.5px] border-y" style="background: var(--surface); border-color: var(--border-soft); color: var(--text-muted)">لا توجد صور منشورة بعد.</div>`;
-          return;
-        }
-        area.innerHTML = `
-          <div class="w-full grid grid-cols-3 gap-2 px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
-            ${userPhotos.map((ph) => `
-              <a href="${ph.isGallery ? `./photo_view.html?id=${encodeURIComponent(ph.id)}` : ph.url}" target="${ph.isGallery ? '_self' : '_blank'}"
-                class="aspect-square rounded-xl overflow-hidden bg-slate-200 block">
-                <img src="${ph.thumb || ph.url}" class="w-full h-full object-cover" />
-              </a>`).join('')}
-          </div>`;
-      } else if (activeSection === 'topics') {
-        if (!userTopics.length) {
-          area.innerHTML = `<div class="w-full px-4 py-6 text-center text-[12.5px] border-y" style="background: var(--surface); border-color: var(--border-soft); color: var(--text-muted)">لا توجد مواضيع في المنتدى بعد.</div>`;
-          return;
-        }
-        area.innerHTML = userTopics.map((t) => `
-          <a href="./topic_view.html?id=${encodeURIComponent(t.id)}" class="block w-full px-4 py-3.5 border-y no-underline" style="background: var(--surface); border-color: var(--border-soft)">
-            <div class="text-[13.5px] font-bold mb-1" style="color: var(--text-main)">${escapeHtml(t.title)}</div>
-            <div class="flex items-center gap-3 text-[11.5px] font-semibold" style="color: var(--text-muted)">
-              <span>المشاهدات: ${t.views || 0}</span>
-              <span>الردود: ${t.replies ? Object.keys(t.replies).length : 0}</span>
-            </div>
-          </a>`).join('');
+      if (isAlreadyFriend) {
+        addText.textContent = 'أصدقاء';
+        addIcon.className = 'fa-solid fa-user-check text-[13px]';
+        addBtn.className = `flex items-center justify-center gap-1.5 bg-emerald-600 text-white text-[12px] font-bold py-2.5 px-2 rounded-xl shadow-sm transition cursor-pointer ${isBlocked ? 'opacity-45 pointer-events-none' : ''}`;
+      } else if (friendRequested) {
+        addText.textContent = 'تم الإرسال';
+        addIcon.className = 'fa-solid fa-check text-[13px]';
+        addBtn.className = `flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-bold py-2.5 px-2 rounded-xl shadow-sm active:scale-95 transition cursor-pointer ${isBlocked ? 'opacity-45 pointer-events-none' : ''}`;
+      } else {
+        addText.textContent = 'إضافة';
+        addIcon.className = 'fa-solid fa-user-plus text-[13px]';
+        addBtn.className = `flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition cursor-pointer ${isBlocked ? 'opacity-45 pointer-events-none' : ''}`;
       }
     }
 
-    // Tab Switcher
+    // ==================== RENDER 4 TABS CONTENT (POSTS / FRIENDS / PHOTOS / TOPICS) ====================
+    function renderActiveSection() {
+      const combinedPhotos = getCombinedUserPhotos();
+      document.getElementById('countPosts').textContent = userPosts.length;
+      document.getElementById('countFriends').textContent = userFriends.length;
+      document.getElementById('countPhotos').textContent = combinedPhotos.length;
+      document.getElementById('countTopics').textContent = userTopics.length;
+
+      const area = document.getElementById('tabContentArea');
+      area.innerHTML = '';
+
+      const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
+      const profileVip = profileData && (calcLevelInfo(profileData.points).vOranges >= 1 || profileData.isVip === true || profileData.role === 'admin');
+
+      if (activeSection === 'posts') {
+        if (!userPosts.length) {
+          area.innerHTML = `
+            <div class="w-full px-4 py-7 text-center border-y" style="background: var(--surface); border-color: var(--border-soft)">
+              <i class="fa-regular fa-file-lines text-[24px] text-slate-400 mb-2 block"></i>
+              <p class="text-[12.5px] font-bold" style="color: var(--text-muted)">لا توجد منشورات لهذا العضو بعد.</p>
+              ${isOwn ? `<a href="./index.html" class="inline-block mt-2.5 px-4 py-1.5 rounded-full bg-[#2463eb] text-white text-[11.5px] font-bold no-underline">+ نشر أول منشور في المجتمع</a>` : ''}
+            </div>`;
+          return;
+        }
+
+        userPosts.forEach((post) => {
+          const likesObj = post.likes || {};
+          const likesCount = Object.keys(likesObj).length;
+          const liked = currentAuthUser && likesObj[currentAuthUser.uid];
+          const commentsCount = post.comments ? Object.keys(post.comments).length : 0;
+          const imgs = Array.isArray(post.images) && post.images.length ? post.images : (post.image ? [post.image] : []);
+
+          const imgsHtml = imgs.length === 1
+            ? `<img src="${imgs[0]}" onclick="openPhotoLightbox('${imgs[0]}', '')" class="w-full max-h-[230px] object-cover rounded-xl mb-3 cursor-pointer border" style="border-color: var(--border-soft)" />`
+            : imgs.length > 1
+              ? `<div class="grid grid-cols-2 gap-1.5 mb-3">${imgs.map((src) => `<img src="${src}" onclick="openPhotoLightbox('${src}', '')" class="w-full aspect-square object-cover rounded-xl cursor-pointer border" style="border-color: var(--border-soft)" />`).join('')}</div>`
+              : '';
+
+          const card = document.createElement('article');
+          card.className = 'w-full px-4 py-4 border-y animate-fade-in';
+          card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${post.authorAvatar || profileData?.avatar || './logo.png'}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />
+                <span class="text-[13.5px] font-bold truncate ${profileVip ? 'text-[#dc2626]' : ''}" style="${profileVip ? '' : 'color: var(--text-main)'}">${escapeHtml(post.authorName || profileData?.name || 'عضو')}</span>
+              </div>
+              <span class="text-[11px] shrink-0" style="color: var(--text-muted)">${timeAgo(post.createdAt)}</span>
+            </div>
+            <p class="text-[13.5px] leading-relaxed mb-3 whitespace-pre-line" style="color: var(--text-body)">${escapeHtml(post.text)}</p>
+            ${imgsHtml}
+            <div class="flex items-center gap-4 border-t pt-2.5" style="border-color: var(--border-soft)">
+              <button type="button" onclick="likeProfilePost('${post.id}')" class="flex items-center gap-1.5 text-[12px] font-bold cursor-pointer ${liked ? 'text-[#2463eb]' : ''}" style="${liked ? '' : 'color: var(--text-muted)'}">
+                <i class="${liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
+                <span>${liked ? 'أعجبني' : 'إعجاب'} (${likesCount})</span>
+              </button>
+              <button type="button" onclick="openPostComments('${post.id}')" class="flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer" style="color: var(--text-muted)">
+                <i class="fa-regular fa-comment"></i>
+                <span>تعليق (${commentsCount})</span>
+              </button>
+            </div>`;
+          area.appendChild(card);
+        });
+
+      } else if (activeSection === 'friends') {
+        if (!userFriends.length) {
+          area.innerHTML = `
+            <div class="w-full px-4 py-7 text-center border-y" style="background: var(--surface); border-color: var(--border-soft)">
+              <i class="fa-solid fa-user-group text-[24px] text-slate-400 mb-2 block"></i>
+              <p class="text-[12.5px] font-bold" style="color: var(--text-muted)">لا يوجد أصدقاء مضافون بعد.</p>
+            </div>`;
+          return;
+        }
+
+        userFriends.forEach((f) => {
+          const liveUser = allUsersMap[f.uid] || {};
+          const fPts = liveUser.points || 0;
+          const fInfo = calcLevelInfo(fPts);
+          const fVip = fInfo.vOranges >= 1 || liveUser.isVip === true || liveUser.role === 'admin';
+          const fName = liveUser.name || f.name || 'صديق';
+          const fAvatar = liveUser.avatar || f.avatar || './logo.png';
+
+          const card = document.createElement('div');
+          card.className = 'w-full px-4 py-3.5 border-y flex items-center justify-between gap-2 animate-fade-in';
+          card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
+          card.innerHTML = `
+            <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
+              <img src="${fAvatar}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[13.5px] font-bold truncate ${fVip ? 'text-[#dc2626]' : ''}" style="${fVip ? '' : 'color: var(--text-main)'}">${escapeHtml(fName)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted)">المستوى ${fInfo.level} ${fVip ? '· برتقالة V' : ''}</div>
+              </div>
+            </a>
+            <a href="./messages.html?uid=${encodeURIComponent(f.uid)}"
+               class="text-[11.5px] font-bold px-3.5 py-1.5 rounded-xl no-underline shrink-0 transition"
+               style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">
+              مراسلة
+            </a>`;
+          area.appendChild(card);
+        });
+
+      } else if (activeSection === 'photos') {
+        if (!combinedPhotos.length) {
+          area.innerHTML = `
+            <div class="w-full px-4 py-7 text-center border-y" style="background: var(--surface); border-color: var(--border-soft)">
+              <i class="fa-regular fa-images text-[24px] text-slate-400 mb-2 block"></i>
+              <p class="text-[12.5px] font-bold" style="color: var(--text-muted)">لا توجد صور منشورة لهذا العضو بعد.</p>
+              ${isOwn ? `<a href="./photos.html" class="inline-block mt-2.5 px-4 py-1.5 rounded-full bg-[#2463eb] text-white text-[11.5px] font-bold no-underline">+ رفع صورة جديدة</a>` : ''}
+            </div>`;
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'w-full grid grid-cols-3 gap-2 px-4 py-4 border-y animate-fade-in';
+        grid.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
+        grid.innerHTML = combinedPhotos.map((ph) => {
+          const detailLink = ph.isGallery ? `./photo_view.html?id=${encodeURIComponent(ph.id)}` : '';
+          return `
+            <div onclick="openPhotoLightbox('${ph.url}', '${detailLink}')"
+                 class="aspect-square rounded-xl overflow-hidden bg-slate-200 cursor-pointer hover:opacity-90 transition border"
+                 style="border-color: var(--border-soft)">
+              <img src="${ph.thumb || ph.url}" alt="" class="w-full h-full object-cover" />
+            </div>`;
+        }).join('');
+        area.appendChild(grid);
+
+      } else if (activeSection === 'topics') {
+        if (isOwn) {
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'w-full px-4 py-3 border-y';
+          btnWrap.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
+          btnWrap.innerHTML = `
+            <a href="./forums.html"
+               class="block w-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 rounded-xl shadow-sm text-center no-underline transition">
+              + إضافة موضوع جديد في المنتدى
+            </a>`;
+          area.appendChild(btnWrap);
+        }
+
+        if (!userTopics.length) {
+          const empty = document.createElement('div');
+          empty.className = 'w-full px-4 py-7 text-center border-y';
+          empty.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
+          empty.innerHTML = `
+            <i class="fa-regular fa-comments text-[24px] text-slate-400 mb-2 block"></i>
+            <p class="text-[12.5px] font-bold" style="color: var(--text-muted)">لا توجد مواضيع لهذا العضو في المنتدى بعد.</p>`;
+          area.appendChild(empty);
+          return;
+        }
+
+        userTopics.forEach((t) => {
+          const repliesCount = t.replies ? Object.keys(t.replies).length : 0;
+          const card = document.createElement('a');
+          card.href = `./topic_view.html?id=${encodeURIComponent(t.id)}`;
+          card.className = 'block w-full px-4 py-3.5 border-y no-underline animate-fade-in';
+          card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
+          card.innerHTML = `
+            <div class="text-[13.5px] font-bold mb-1.5" style="color: var(--text-main)">${escapeHtml(t.title)}</div>
+            <div class="flex items-center gap-3 text-[11.5px] font-semibold" style="color: var(--text-muted)">
+              <span><i class="fa-regular fa-eye ml-1"></i>المشاهدات: ${t.views || 0}</span>
+              <span><i class="fa-regular fa-comment ml-1"></i>الردود: ${repliesCount}</span>
+            </div>`;
+          area.appendChild(card);
+        });
+      }
+    }
+
+    // ==================== POST LIKE & COMMENTS INSIDE PROFILE ====================
+    window.likeProfilePost = async (postId) => {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
+      const { db, ref, set, remove, push } = window.LaqaaFB;
+      const p = userPosts.find((x) => x.id === postId);
+      const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
+      const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
+      if (isLiked) await remove(r);
+      else {
+        await set(r, true);
+        if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
+          const me = Laqaa.getUser();
+          await push(ref(db, `notifications/${p.authorUid}`), {
+            type: 'like',
+            text: `أعجب ${me.name || 'عضو'} بمنشورك في المجتمع`,
+            link: `./profile.html?uid=${p.authorUid}`,
+            read: false,
+            createdAt: Date.now()
+          });
+        }
+      }
+    };
+
+    window.openPostComments = (postId) => {
+      activeCommentPostId = postId;
+      renderPostCommentsModal();
+      const m = document.getElementById('postCommentModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    };
+
+    window.closePostCommentModal = () => {
+      const m = document.getElementById('postCommentModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      activeCommentPostId = null;
+    };
+
+    function renderPostCommentsModal() {
+      const p = userPosts.find((x) => x.id === activeCommentPostId);
+      const box = document.getElementById('postCommentsList');
+      const list = p && p.comments ? Object.values(p.comments).sort((a, b) => a.createdAt - b.createdAt) : [];
+      if (!list.length) {
+        box.innerHTML = `<div class="text-center py-4 text-[12px]" style="color: var(--text-muted)">لا توجد تعليقات بعد</div>`;
+        return;
+      }
+      box.innerHTML = list.map((c) => `
+        <div class="rounded-xl p-2.5 border" style="background: var(--surface-soft); border-color: var(--border-soft)">
+          <div class="flex items-center justify-between text-[11px] mb-0.5">
+            <strong style="color: var(--text-main)">${escapeHtml(c.authorName)}</strong>
+            <span style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
+          </div>
+          <p class="text-[12.5px]" style="color: var(--text-body)">${escapeHtml(c.text)}</p>
+        </div>`).join('');
+    }
+
+    document.getElementById('postCommentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentAuthUser || !activeCommentPostId) return Laqaa.toast('سجّل الدخول أولاً');
+      const text = document.getElementById('postCommentInput').value.trim();
+      if (!text) return;
+      const { db, ref, push } = window.LaqaaFB;
+      const me = Laqaa.getUser();
+      await push(ref(db, `posts/${activeCommentPostId}/comments`), {
+        authorUid: currentAuthUser.uid,
+        authorName: me.name || 'عضو',
+        text,
+        createdAt: Date.now()
+      });
+      const p = userPosts.find((x) => x.id === activeCommentPostId);
+      if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
+        await push(ref(db, `notifications/${p.authorUid}`), {
+          type: 'comment',
+          text: `علّق ${me.name || 'عضو'} على منشورك`,
+          link: `./profile.html?uid=${p.authorUid}`,
+          read: false,
+          createdAt: Date.now()
+        });
+      }
+      document.getElementById('postCommentInput').value = '';
+      Laqaa.toast('تم إضافة تعليقك');
+    });
+
+    // ==================== LIGHTBOX ====================
+    window.openPhotoLightbox = (url, detailLink) => {
+      document.getElementById('lightboxImg').src = url;
+      const btn = document.getElementById('lightboxDetailsBtn');
+      if (detailLink) { btn.href = detailLink; btn.classList.remove('hidden'); }
+      else btn.classList.add('hidden');
+      const m = document.getElementById('photoLightbox');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    };
+    window.closePhotoLightbox = () => {
+      const m = document.getElementById('photoLightbox');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+    document.getElementById('photoLightbox').addEventListener('click', (e) => { if (e.target.id === 'photoLightbox') closePhotoLightbox(); });
+
+    // ==================== TAB SWITCHING ====================
     document.getElementById('profileLinksBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.profile-link-btn');
       if (!btn) return;
@@ -505,16 +826,21 @@
         b.style.background = 'var(--surface-soft)';
         b.style.borderColor = 'var(--border)';
         b.style.color = 'var(--text-body)';
+        const cnt = b.querySelector('span:last-child');
+        if (cnt) cnt.style.color = 'var(--text-muted)';
       });
-      btn.className = 'profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-sm transition cursor-pointer';
+      btn.className = 'profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-[0_4px_12px_rgba(36,99,235,0.22)] transition cursor-pointer';
       btn.style.background = '#2463eb';
       btn.style.color = '#ffffff';
+      const activeCnt = btn.querySelector('span:last-child');
+      if (activeCnt) activeCnt.style.color = '#ffffff';
       renderActiveSection();
     });
 
-    // Actions: Add Friend, Block, Share
+    // ==================== 3 OTHER-USER ACTIONS (ADD FRIEND, QUICK CHAT, BLOCK) ====================
     document.getElementById('addFriendBtn').addEventListener('click', async () => {
-      if (!currentAuthUser || !targetUid || isBlocked) return Laqaa.toast('سجّل الدخول أولاً');
+      if (!currentAuthUser || !targetUid || blockedSet.has(targetUid)) return Laqaa.toast('سجّل الدخول أولاً');
+      if (isAlreadyFriend) return Laqaa.toast('أنتما أصدقاء بالفعل');
       const { db, ref, set, remove } = window.LaqaaFB;
       const reqRef = ref(db, `friends/${targetUid}/requests/${currentAuthUser.uid}`);
       if (friendRequested) {
@@ -523,51 +849,126 @@
         Laqaa.toast('تم إلغاء طلب الصداقة');
       } else {
         const me = Laqaa.getUser();
-        await set(reqRef, { uid: currentAuthUser.uid, name: me.name, avatar: me.avatar || './logo.png', time: Date.now() });
+        await set(reqRef, { uid: currentAuthUser.uid, name: me.name || 'عضو', avatar: me.avatar || './logo.png', time: Date.now() });
         friendRequested = true;
         Laqaa.toast('تم إرسال طلب الصداقة بنجاح');
       }
-      updateOtherActionButtons();
+      updateActionButtonsUI();
     });
 
-    const blockModal = document.getElementById('blockConfirmModal');
+    // Quick Chat Modal Connected Live to Firebase private_messages
+    const chatModal = document.getElementById('chatModal');
+    let quickChatId = null;
+
+    document.getElementById('messageUserBtn').addEventListener('click', () => {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للمراسلة');
+      if (blockedSet.has(targetUid)) return;
+      quickChatId = [currentAuthUser.uid, targetUid].sort().join('_');
+
+      document.getElementById('chatModalName').textContent = profileData?.name || 'عضو';
+      document.getElementById('chatModalAvatar').src = profileData?.avatar || './logo.png';
+      document.getElementById('chatModalStatus').textContent = profileData?.online ? 'متصل الآن' : 'غير متصل';
+      document.getElementById('openFullChatLink').href = `./messages.html?uid=${encodeURIComponent(targetUid)}`;
+
+      const { db, ref, onValue, update } = window.LaqaaFB;
+      onValue(ref(db, `private_messages/${quickChatId}`), (snap) => {
+        const box = document.getElementById('chatMessagesList');
+        if (!snap.exists()) {
+          box.innerHTML = `<div class="text-center py-6 text-[12px]" style="color: var(--text-muted)">ابدأ المحادثة مع ${escapeHtml(profileData?.name || 'العضو')} 👋</div>`;
+          return;
+        }
+        const val = snap.val();
+        const msgs = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const markRead = {};
+        msgs.forEach((m) => { if (m.to === currentAuthUser.uid && m.read === false) markRead[`${m.id}/read`] = true; });
+        if (Object.keys(markRead).length) update(ref(db, `private_messages/${quickChatId}`), markRead).catch(() => {});
+
+        box.innerHTML = msgs.map((m) => {
+          const isMe = m.from === currentAuthUser.uid;
+          return `
+            <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
+              <div class="max-w-[82%] px-3 py-2 rounded-2xl text-[12.5px] leading-relaxed ${isMe ? 'bg-[#2463eb] text-white rounded-br-sm' : 'rounded-bl-sm border'}"
+                   style="${isMe ? '' : 'background: var(--surface-soft); border-color: var(--border); color: var(--text-main)'}">
+                ${escapeHtml(m.text || (m.image ? '📷 صورة' : ''))}
+              </div>
+              <span class="text-[10px] mt-0.5 px-1" style="color: var(--text-muted)">${m.createdAt ? new Date(m.createdAt).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+            </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+
+      chatModal.classList.remove('hidden'); chatModal.classList.add('flex');
+      setTimeout(() => document.getElementById('chatInput').focus(), 100);
+    });
+
+    function closeQuickChat() { chatModal.classList.add('hidden'); chatModal.classList.remove('flex'); }
+    document.getElementById('closeChatModal').addEventListener('click', closeQuickChat);
+    chatModal.addEventListener('click', (e) => { if (e.target === chatModal) closeQuickChat(); });
+
+    document.getElementById('quickChatForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!quickChatId || !currentAuthUser) return;
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      const { db, ref, push } = window.LaqaaFB;
+      await push(ref(db, `private_messages/${quickChatId}`), {
+        from: currentAuthUser.uid,
+        to: targetUid,
+        text,
+        image: '',
+        read: false,
+        edited: false,
+        createdAt: Date.now()
+      });
+      inp.value = '';
+    });
+
+    // Block / Unblock
+    const blockConfirmModal = document.getElementById('blockConfirmModal');
     document.getElementById('blockUserBtn').addEventListener('click', () => {
-      if (isBlocked) {
-        isBlocked = false;
-        updateOtherActionButtons();
+      if (blockedSet.has(targetUid)) {
+        blockedSet.delete(targetUid);
+        localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedSet)));
+        updateActionButtonsUI();
         Laqaa.toast('تم إلغاء حظر المستخدم');
       } else {
-        blockModal.classList.remove('hidden'); blockModal.classList.add('flex');
+        blockConfirmModal.classList.remove('hidden'); blockConfirmModal.classList.add('flex');
       }
     });
     document.getElementById('cancelBlockBtn').addEventListener('click', () => {
-      blockModal.classList.add('hidden'); blockModal.classList.remove('flex');
+      blockConfirmModal.classList.add('hidden'); blockConfirmModal.classList.remove('flex');
     });
     document.getElementById('confirmBlockBtn').addEventListener('click', () => {
-      isBlocked = true; friendRequested = false;
-      blockModal.classList.add('hidden'); blockModal.classList.remove('flex');
-      updateOtherActionButtons();
-      Laqaa.toast('تم حظر المستخدم');
+      blockedSet.add(targetUid);
+      localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedSet)));
+      blockConfirmModal.classList.add('hidden'); blockConfirmModal.classList.remove('flex');
+      updateActionButtonsUI();
+      Laqaa.toast('تم حظر المستخدم بنجاح');
     });
 
+    // Share Profile
     document.getElementById('shareProfileBtn').addEventListener('click', () => {
-      const url = `${window.location.origin}${window.location.pathname}?uid=${targetUid || ''}`;
-      Laqaa.copyText(url, 'تم نسخ رابط الملف الشخصي');
+      const url = `${window.location.origin}${window.location.pathname}?uid=${encodeURIComponent(targetUid || '')}`;
+      Laqaa.copyText(url, 'تم نسخ رابط الملف الشخصي!');
     });
 
-    // Realtime Firebase Listeners for Target User
+    // ==================== REALTIME FIREBASE LISTENERS ====================
     function startProfileListeners(uid) {
-      if (!window.LaqaaFB) return;
+      if (!uid || !window.LaqaaFB || listenersStartedFor === uid) return;
+      listenersStartedFor = uid;
       const { db, ref, onValue } = window.LaqaaFB;
 
-      // 1. User Profile (Live Points & Level!)
-      onValue(ref(db, `users/${uid}`), (snap) => {
-        if (!snap.exists()) {
+      // 1. All Users Map (for live friend levels/names & target user data)
+      onValue(ref(db, 'users'), (snap) => {
+        allUsersMap = snap.exists() ? snap.val() : {};
+        if (allUsersMap[uid]) {
+          profileData = { uid, ...allUsersMap[uid] };
+          renderProfile();
+        } else {
           document.getElementById('profileUsername').textContent = 'المستخدم غير موجود';
-          return;
         }
-        profileData = { uid, ...snap.val() };
-        renderProfile();
+        renderActiveSection();
       });
 
       // 2. User Posts
@@ -581,24 +982,41 @@
             .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
         renderActiveSection();
+        if (activeCommentPostId) renderPostCommentsModal();
       });
 
-      // 3. User Friends
+      // 3. User Friends List & Relationship Check
       onValue(ref(db, `friends/${uid}/list`), (snap) => {
-        userFriends = snap.exists() ? Object.values(snap.val()) : [];
+        userFriends = snap.exists() ? Object.keys(snap.val()).map((k) => ({ uid: k, ...snap.val()[k] })) : [];
+        isAlreadyFriend = Boolean(currentAuthUser && userFriends.some((f) => f.uid === currentAuthUser.uid));
+        if (currentAuthUser && uid !== currentAuthUser.uid) updateActionButtonsUI();
         renderActiveSection();
       });
 
-      // 4. User Photos (Gallery + Private Public Photos)
+      // 4. Friend Request Status (If viewing another user)
+      onValue(ref(db, `friends/${uid}/requests`), (snap) => {
+        friendRequested = Boolean(currentAuthUser && snap.exists() && snap.val()[currentAuthUser.uid]);
+        if (currentAuthUser && uid !== currentAuthUser.uid) updateActionButtonsUI();
+      });
+
+      // 5. User Photos (Both Public Gallery & User Album)
       onValue(ref(db, 'photos'), (snap) => {
-        const galleryList = snap.exists()
-          ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k], isGallery: true })).filter((p) => p.uploaderUid === uid)
+        galleryPhotos = snap.exists()
+          ? Object.keys(snap.val())
+              .map((k) => ({ id: k, ...snap.val()[k], isGallery: true }))
+              .filter((p) => p.uploaderUid === uid)
           : [];
-        userPhotos = galleryList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         renderActiveSection();
       });
 
-      // 5. User Forum Topics
+      onValue(ref(db, `user_photos/${uid}`), (snap) => {
+        albumPhotos = snap.exists()
+          ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k], isGallery: false }))
+          : [];
+        renderActiveSection();
+      });
+
+      // 6. User Forum Topics
       onValue(ref(db, 'forums'), (snap) => {
         if (!snap.exists()) userTopics = [];
         else {
@@ -612,20 +1030,26 @@
       });
     }
 
+    function tryBootProfile() {
+      const uid = requestedUid || (currentAuthUser ? currentAuthUser.uid : null);
+      if (uid && window.LaqaaFB) {
+        targetUid = uid;
+        startProfileListeners(targetUid);
+      }
+    }
+
     window.addEventListener('laqaa:auth', (e) => {
       currentAuthUser = e.detail?.user || null;
-      const uid = requestedUid || (currentAuthUser ? currentAuthUser.uid : null);
-      if (!uid) {
+      if (!requestedUid && !currentAuthUser) {
         window.location.href = './auth.html';
         return;
       }
-      if (uid !== targetUid) {
-        targetUid = uid;
-        startProfileListeners(targetUid);
-      } else {
-        renderProfile();
-      }
+      tryBootProfile();
+      if (profileData) renderProfile();
     });
+
+    window.addEventListener('laqaa:fb-ready', tryBootProfile);
+    if (window.LaqaaFB) tryBootProfile();
   </script>
 </body>
 </html>
