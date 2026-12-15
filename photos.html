@@ -20,7 +20,7 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar px-3.5 pt-3 pb-6 space-y-3.5">
 
-      <!-- 1. Upload Box (منفذ رفع الصور) -->
+      <!-- 1. Upload Box -->
       <section class="leqaa-card p-4">
         <div class="flex items-center justify-between mb-3">
           <h1 class="text-[15px] font-extrabold flex items-center gap-2" style="color: var(--primary-title)">
@@ -57,7 +57,7 @@
         </form>
       </section>
 
-      <!-- 2. Uploaded Photos Grid (الصور المرفوعة تحت منفذ الرفع) -->
+      <!-- 2. Uploaded Photos Grid -->
       <section>
         <div class="flex items-center justify-between mb-2.5 px-0.5">
           <h2 class="text-[14px] font-extrabold" style="color: var(--primary-title)">أحدث الصور المرفوعة</h2>
@@ -76,6 +76,7 @@
   <script>
     let currentAuthUser = null;
     let selectedFile = null;
+    let allGalleryPhotos = [];
 
     const dropZone = document.getElementById('dropZone');
     const photoFile = document.getElementById('photoFile');
@@ -88,6 +89,35 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderPhotosGrid() {
+      photosCountPill.textContent = `${allGalleryPhotos.length} صورة`;
+      if (!allGalleryPhotos.length) {
+        photosGrid.innerHTML = `<div class="col-span-2 leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد صور مرفوعة بعد، ارفع أول صورة الآن!</div>`;
+        return;
+      }
+
+      photosGrid.innerHTML = allGalleryPhotos.map((ph) => `
+        <article class="leqaa-card p-2 flex flex-col gap-2">
+          <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}" class="block relative aspect-square rounded-xl overflow-hidden bg-slate-200">
+            <img src="${ph.thumb || ph.url}" alt="${escapeHtml(ph.title)}" class="w-full h-full object-cover" />
+            <span class="absolute top-1.5 left-1.5 bg-slate-900/65 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full">
+              ${escapeHtml(ph.sizeText || '')}
+            </span>
+          </a>
+          <div class="px-0.5">
+            <div class="text-[12px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة')}</div>
+            <div class="text-[10.5px] font-semibold mt-0.5" style="color: var(--text-muted)">
+              ${Laqaa.renderNameHtml(ph.uploaderUid, { name: ph.uploaderName }, { href: `./profile.html?uid=${encodeURIComponent(ph.uploaderUid || '')}`, className: 'font-semibold', style: 'color: var(--text-muted)' })}
+            </div>
+          </div>
+          <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}"
+            class="w-full py-1.5 rounded-lg bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold text-center no-underline flex items-center justify-center gap-1 active:scale-95 transition">
+            <i class="fa-solid fa-circle-info text-[11px]"></i>
+            <span>التفاصيل</span>
+          </a>
+        </article>`).join('');
     }
 
     dropZone.addEventListener('click', () => photoFile.click());
@@ -124,7 +154,7 @@
 
       try {
         const uploaded = await window.LaqaaFB.uploadToImgBB(selectedFile);
-        const { db, ref, push } = window.LaqaaFB;
+        const { db, ref, push, awardPoints } = window.LaqaaFB;
         const u = Laqaa.getUser();
         const title = document.getElementById('photoTitle').value.trim() || 'صورة من معرض لقاء العرب';
 
@@ -138,13 +168,14 @@
           uploaderName: u.name || 'عضو',
           createdAt: Date.now()
         });
+        const ptRes = await awardPoints(currentAuthUser.uid, 'photo');
 
         selectedFile = null;
         photoFile.value = '';
         document.getElementById('photoTitle').value = '';
         dropPrompt.classList.remove('hidden');
         previewBox.classList.add('hidden');
-        Laqaa.toast('تم رفع الصورة بنجاح!');
+        Laqaa.toast(ptRes?.delta ? `تم رفع الصورة (+${ptRes.delta} نقطة)!` : 'تم رفع الصورة بنجاح!');
       } catch (err) {
         Laqaa.toast('فشل رفع الصورة: ' + (err.message || 'حاول مجدداً'));
       } finally {
@@ -154,48 +185,35 @@
       }
     });
 
+    let photosStarted = false;
     function initPhotosListener() {
-      if (!window.LaqaaFB) return;
+      if (photosStarted || !window.LaqaaFB) return;
+      photosStarted = true;
       const { db, ref, onValue } = window.LaqaaFB;
       onValue(ref(db, 'photos'), (snap) => {
         if (!snap.exists()) {
-          photosCountPill.textContent = '0 صورة';
-          photosGrid.innerHTML = `<div class="col-span-2 leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">لا توجد صور مرفوعة بعد، ارفع أول صورة الآن!</div>`;
-          return;
+          allGalleryPhotos = [];
+        } else {
+          const val = snap.val();
+          allGalleryPhotos = Object.keys(val)
+            .map((k) => ({ id: k, ...val[k] }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
-        const val = snap.val();
-        const list = Object.keys(val)
-          .map((k) => ({ id: k, ...val[k] }))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        photosCountPill.textContent = `${list.length} صورة`;
-        photosGrid.innerHTML = list.map((ph) => `
-          <article class="leqaa-card p-2 flex flex-col gap-2">
-            <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}" class="block relative aspect-square rounded-xl overflow-hidden bg-slate-200">
-              <img src="${ph.thumb || ph.url}" alt="${escapeHtml(ph.title)}" class="w-full h-full object-cover" />
-              <span class="absolute top-1.5 left-1.5 bg-slate-900/65 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full">
-                ${escapeHtml(ph.sizeText || '')}
-              </span>
-            </a>
-            <div class="px-0.5">
-              <div class="text-[12px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة')}</div>
-              <div class="text-[10.5px] font-semibold truncate" style="color: var(--text-muted)">${escapeHtml(ph.uploaderName || 'عضو')}</div>
-            </div>
-            <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}"
-              class="w-full py-1.5 rounded-lg bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold text-center no-underline flex items-center justify-center gap-1 active:scale-95 transition">
-              <i class="fa-solid fa-circle-info text-[11px]"></i>
-              <span>التفاصيل</span>
-            </a>
-          </article>`).join('');
+        renderPhotosGrid();
       });
     }
 
     window.addEventListener('laqaa:auth', (e) => {
       currentAuthUser = e.detail?.user || null;
     });
+    window.addEventListener('laqaa:users-updated', () => renderPhotosGrid());
 
-    if (window.LaqaaFB) initPhotosListener();
-    else window.addEventListener('laqaa:fb-ready', initPhotosListener);
+    if (window.LaqaaFB) {
+      if (window.LaqaaFB.authReady) currentAuthUser = window.LaqaaFB.currentUser;
+      initPhotosListener();
+    } else {
+      window.addEventListener('laqaa:fb-ready', initPhotosListener);
+    }
   </script>
 </body>
 </html>
