@@ -467,7 +467,20 @@
       const isLiked = topicData?.likes && topicData.likes[currentUser.uid];
       const r = ref(db, `forums/${topicId}/likes/${currentUser.uid}`);
       if (isLiked) await remove(r);
-      else await set(r, true);
+      else {
+        await set(r, true);
+        if (topicData && topicData.authorUid && topicData.authorUid !== currentUser.uid) {
+          const me = Laqaa.getUser();
+          const { push } = window.LaqaaFB;
+          await push(ref(db, `notifications/${topicData.authorUid}`), {
+            type: 'like',
+            text: `أعجب ${me.name || 'عضو'} بموضوعك: ${topicData.title || ''}`,
+            link: `./topic_view.html?id=${encodeURIComponent(topicId)}`,
+            read: false,
+            createdAt: Date.now()
+          });
+        }
+      }
     });
     document.getElementById('deleteTopicBtn').addEventListener('click', () => openDeleteModal({ type: 'topic' }));
 
@@ -555,6 +568,15 @@
           image: imgUrl,
           createdAt: Date.now()
         });
+        if (topicData && topicData.authorUid && topicData.authorUid !== currentUser.uid) {
+          await push(ref(db, `notifications/${topicData.authorUid}`), {
+            type: 'comment',
+            text: `ردّ ${u.name || 'عضو'} على موضوعك: ${topicData.title || ''}`,
+            link: `./topic_view.html?id=${encodeURIComponent(topicId)}`,
+            read: false,
+            createdAt: Date.now()
+          });
+        }
         replyEditor.innerHTML = '';
         pendingReplyFile = null;
         replyImageInput.value = '';
