@@ -8,18 +8,14 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
-  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
 
   <style>
-    /* Smooth iOS-Style Blue Toggle Switch */
     .ios-switch {
       position: relative;
       display: inline-block;
@@ -51,7 +47,6 @@
     .ios-switch input:checked + .ios-slider { background-color: #2463eb; }
     .ios-switch input:checked + .ios-slider:before { transform: translateX(-18px); }
 
-    /* Smooth Accordion Transition */
     .accordion-body {
       display: grid;
       grid-template-rows: 0fr;
@@ -71,7 +66,7 @@
 
   <div id="appShell" class="app-shell">
 
-    <!-- 1. TOP STICKY BAR (Back | Title + Unsaved Pill | Quick Save) -->
+    <!-- 1. TOP STICKY BAR -->
     <header class="h-[54px] px-3.5 flex items-center justify-between border-b shrink-0 z-20"
             style="background: var(--surface); border-color: var(--border)">
       <button id="topBackBtn" type="button" aria-label="رجوع"
@@ -95,39 +90,37 @@
       </button>
     </header>
 
-    <!-- SCROLLABLE CONTENT (Uniform Full-Width Sections) -->
+    <!-- SCROLLABLE CONTENT -->
     <main class="app-main no-scrollbar pb-6 flex flex-col gap-2.5">
 
-      <!-- 2. COVER PHOTO & AVATAR EDITOR SECTION (Full Width) -->
+      <!-- 2. COVER PHOTO & AVATAR EDITOR -->
       <section class="w-full border-b pb-4" style="background: var(--surface); border-color: var(--border)">
         <div class="relative w-full h-[135px] overflow-hidden bg-[#2463eb]">
           <div id="coverDisplay" class="w-full h-full"></div>
           <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
 
-          <!-- Compact Glass Button: تغيير الغلاف -->
           <button id="changeCoverBtn" type="button"
             class="absolute top-3 left-3 bg-slate-900/40 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer">
             <i class="fa-solid fa-camera text-[11px]"></i>
             <span>تغيير الغلاف</span>
           </button>
 
-          <!-- Inline Mini-Palette of 4 Preset Cover Gradients (Bottom-Left) -->
           <div class="absolute bottom-2.5 left-3 bg-white/85 backdrop-blur-md border border-white/60 rounded-full px-2 py-1 flex items-center gap-1.5 shadow-sm">
             <span class="text-[9.5px] font-bold text-[#2f5597] pl-0.5">خلفيات:</span>
             <div id="coverPresetsRow" class="flex items-center gap-1.5"></div>
           </div>
         </div>
 
-        <!-- Overlapping Circular Avatar (78px) & Live Preview -->
         <div class="px-4 -mt-[39px] relative z-10 flex flex-col items-center text-center">
-          <div class="relative w-[78px] h-[78px]">
+          <div class="leqaa-av-box w-[78px] h-[78px]">
             <img id="avatarDisplay" src="./logo.png" alt="الصورة الشخصية"
                  class="w-[78px] h-[78px] rounded-full object-cover border-[3.5px] border-white shadow-md bg-blue-50" />
+            <span id="previewAvatarLvl" class="leqaa-av-lvl lg !bottom-0.5 !right-0.5">Lv.1</span>
             <span id="previewOnlineDot" title="متصل الآن"
-                  class="absolute bottom-1 right-0.5 w-3.5 h-3.5 rounded-full bg-[#22c55e] border-2 border-white"></span>
+                  class="absolute top-1 right-0.5 w-3.5 h-3.5 rounded-full bg-[#22c55e] border-2 border-white"></span>
 
             <button id="changeAvatarBtn" type="button" aria-label="تغيير الصورة الشخصية" title="تغيير الصورة الشخصية"
-              class="absolute bottom-0 left-0 w-7 h-7 rounded-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white border-2 border-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer">
+              class="absolute bottom-0 left-0 w-7 h-7 rounded-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white border-2 border-white shadow-md flex items-center justify-center active:scale-90 transition cursor-pointer z-10">
               <i class="fa-solid fa-camera text-[11px]"></i>
             </button>
             <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
@@ -135,10 +128,11 @@
 
           <p id="uploadStatusText" class="hidden text-[11px] font-bold text-[#2463eb] mt-1.5">جاري رفع الصورة...</p>
 
-          <!-- Live Name Preview -->
-          <h2 id="liveNamePreview" class="mt-2 text-[15.5px] font-bold leading-snug" style="color: var(--text-main)">—</h2>
+          <div class="mt-2 flex items-center justify-center gap-1">
+            <h2 id="liveNamePreview" class="text-[15.5px] font-bold leading-snug" style="color: var(--text-main)">—</h2>
+            <i id="liveVerifiedPreview" class="hidden fa-solid fa-circle-check text-[#1d9bf0] text-[14px]" title="حساب موثق"></i>
+          </div>
 
-          <!-- Level / Rank Tiny Badge -->
           <span class="mt-1 inline-flex items-center gap-1 border text-[10.5px] font-bold px-2.5 py-0.5 rounded-full"
                 style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">
             <span id="liveLevelBadge">المستوى 1</span>
@@ -146,19 +140,17 @@
             <span id="liveRankBadge">عضو نشط</span>
           </span>
 
-          <!-- Live Bio Preview -->
           <p id="liveBioPreview" class="mt-1.5 text-[11.5px] leading-relaxed max-w-[320px]" style="color: var(--text-muted)"></p>
         </div>
       </section>
 
-      <!-- 3. BASIC INFORMATION FORM (المعلومات الأساسية) -->
+      <!-- 3. BASIC INFORMATION FORM -->
       <section class="w-full border-y px-4 py-4 flex flex-col gap-3.5" style="background: var(--surface); border-color: var(--border)">
         <div class="flex items-center gap-2">
           <span class="w-1 h-4 rounded-full bg-[#2463eb]"></span>
           <h3 class="text-[13px] font-bold" style="color: var(--primary-title)">المعلومات الأساسية</h3>
         </div>
 
-        <!-- Display Name (max 30 chars) -->
         <div class="flex flex-col gap-1">
           <div class="flex items-center justify-between">
             <label for="displayNameInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">الاسم الظاهر</label>
@@ -168,7 +160,6 @@
                  class="w-full border rounded-[11px] py-2 px-3 text-[13px] font-medium outline-none transition" />
         </div>
 
-        <!-- Bio (max 160 chars) -->
         <div class="flex flex-col gap-1">
           <div class="flex items-center justify-between">
             <label for="bioInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">النبذة الشخصية</label>
@@ -178,7 +169,6 @@
                     class="w-full border rounded-[11px] py-2 px-3 text-[13px] font-medium leading-relaxed outline-none resize-none transition"></textarea>
         </div>
 
-        <!-- Gender Segmented Toggle -->
         <div class="flex flex-col gap-1">
           <span class="text-[11.5px] font-bold" style="color: var(--text-body)">الجنس</span>
           <div id="genderSegmented" class="grid grid-cols-2 gap-1.5 p-1 rounded-[11px] border" style="background: var(--surface-soft); border-color: var(--border)">
@@ -187,7 +177,6 @@
           </div>
         </div>
 
-        <!-- Country Select Dropdown -->
         <div class="flex flex-col gap-1">
           <label for="countrySelect" class="text-[11.5px] font-bold" style="color: var(--text-body)">الدولة</label>
           <select id="countrySelect" class="w-full border rounded-[11px] py-2 px-3 text-[13px] font-medium outline-none transition cursor-pointer">
@@ -209,7 +198,6 @@
           </select>
         </div>
 
-        <!-- Birthdate + Read-only Join Date Chip -->
         <div class="flex flex-col gap-2">
           <div class="flex flex-col gap-1">
             <label for="birthdateInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">تاريخ الميلاد</label>
@@ -224,7 +212,7 @@
         </div>
       </section>
 
-      <!-- 4. CONTACT & ACCOUNT SECTION (بيانات الحساب) -->
+      <!-- 4. CONTACT & ACCOUNT SECTION -->
       <section class="w-full border-y px-4 py-4 flex flex-col gap-3.5" style="background: var(--surface); border-color: var(--border)">
         <div class="flex items-center gap-2">
           <span class="w-1 h-4 rounded-full bg-[#2463eb]"></span>
@@ -245,7 +233,7 @@
         </div>
       </section>
 
-      <!-- 5. PRIVACY & PREFERENCES (الخصوصية والتفضيلات) -->
+      <!-- 5. PRIVACY & PREFERENCES -->
       <section class="w-full border-y px-4 py-4 flex flex-col gap-3" style="background: var(--surface); border-color: var(--border)">
         <div class="flex items-center gap-2">
           <span class="w-1 h-4 rounded-full bg-[#2463eb]"></span>
@@ -287,7 +275,7 @@
         </div>
       </section>
 
-      <!-- 6. CHANGE PASSWORD COLLAPSIBLE ACCORDION -->
+      <!-- 6. CHANGE PASSWORD ACCORDION -->
       <section class="w-full border-y px-4 py-3.5" style="background: var(--surface); border-color: var(--border)">
         <button id="passwordAccordionBtn" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2">
@@ -399,7 +387,7 @@
       </div>
     </div>
 
-    <!-- 9. UNSAVED CHANGES CONFIRMATION MODAL -->
+    <!-- 9. UNSAVED CHANGES MODAL -->
     <div id="unsavedModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet text-center" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
@@ -435,6 +423,7 @@
     let currentAvatarUrl = './logo.png';
     let currentGender = 'ذكر';
     let isDirty = false;
+    let loadedForUid = null;
 
     const unsavedPill = document.getElementById('unsavedPill');
     const coverDisplay = document.getElementById('coverDisplay');
@@ -493,7 +482,6 @@
       document.getElementById('previewOnlineDot').classList.toggle('hidden', !toggleOnlineStatus.checked);
     }
 
-    // Cover & Avatar Upload to ImgBB
     document.getElementById('changeCoverBtn').addEventListener('click', () => document.getElementById('coverFileInput').click());
     document.getElementById('changeAvatarBtn').addEventListener('click', () => document.getElementById('avatarFileInput').click());
 
@@ -532,7 +520,6 @@
     document.getElementById('avatarFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'avatar'));
     document.getElementById('coverFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'cover'));
 
-    // Form Listeners
     [displayNameInput, bioInput].forEach((el) => el.addEventListener('input', () => { updateLivePreview(); setDirty(true); }));
     [countrySelect, birthdateInput, phoneInput, toggleFriendReq, toggleOnlineStatus, toggleShowDemo, toggleNotifications].forEach((el) => {
       el.addEventListener('change', () => { updateLivePreview(); setDirty(true); });
@@ -546,7 +533,6 @@
       setDirty(true);
     });
 
-    // Password Accordion & Eye Toggles
     document.getElementById('passwordAccordionBtn').addEventListener('click', () => {
       const open = document.getElementById('passwordAccordionBody').classList.toggle('open');
       document.getElementById('passwordAccordionBtn').setAttribute('aria-expanded', String(open));
@@ -594,7 +580,6 @@
       }
     });
 
-    // Save Action
     async function saveProfile() {
       if (!currentUser || !window.LaqaaFB) return;
       const name = displayNameInput.value.trim();
@@ -617,7 +602,7 @@
       btn.disabled = true;
 
       try {
-        const { db, ref, update } = window.LaqaaFB;
+        const { db, ref, update, setupPresence } = window.LaqaaFB;
         const updates = {
           uid: currentUser.uid,
           name,
@@ -642,6 +627,7 @@
 
         await update(ref(db, `users/${currentUser.uid}`), updates);
         Laqaa.setUser({ ...Laqaa.getUser(), ...updates });
+        setupPresence(currentUser.uid, toggleOnlineStatus.checked);
 
         if (newP && currentUser.email && window.LaqaaFB.sendPasswordResetEmail) {
           await window.LaqaaFB.sendPasswordResetEmail(window.LaqaaFB.auth, currentUser.email).catch(() => {});
@@ -687,17 +673,21 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     });
 
-    // Load User Profile Data
-    window.addEventListener('laqaa:auth', (e) => {
-      const { user, profile } = e.detail || {};
+    function loadEditProfile(user, profile) {
       if (!user) { window.location.href = './auth.html'; return; }
+      if (loadedForUid === user.uid) return;
+      loadedForUid = user.uid;
       currentUser = user;
       currentProfile = profile || {};
 
-      const pts = Number(currentProfile.points) || 0;
-      const lvl = Math.max(1, Math.min(100, Math.floor(pts / 100)));
-      document.getElementById('liveLevelBadge').textContent = `المستوى ${lvl}`;
-      document.getElementById('liveRankBadge').textContent = currentProfile.badge || (currentProfile.role === 'admin' ? 'المدير العام' : 'عضو نشط');
+      const rank = Laqaa.calcRank(currentProfile.points || 0, currentProfile);
+      document.getElementById('liveLevelBadge').textContent = `المستوى ${rank.level}`;
+      document.getElementById('liveRankBadge').textContent = currentProfile.badge || (rank.isAdmin ? 'المدير العام' : 'عضو نشط');
+      const avLvl = document.getElementById('previewAvatarLvl');
+      avLvl.textContent = `Lv.${rank.level}`;
+      avLvl.classList.toggle('vip', rank.isVip);
+      document.getElementById('liveVerifiedPreview').classList.toggle('hidden', !rank.isVerified);
+      if (rank.isVip) document.getElementById('liveNamePreview').classList.add('leqaa-vip-name');
 
       displayNameInput.value = currentProfile.name || '';
       bioInput.value = currentProfile.bio || '';
@@ -725,7 +715,10 @@
       renderGender();
       updateLivePreview();
       setDirty(false);
-    });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => loadEditProfile(e.detail?.user, e.detail?.profile));
+    if (window.LaqaaFB?.authReady) loadEditProfile(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
   </script>
 </body>
 </html>
