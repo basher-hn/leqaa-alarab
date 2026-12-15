@@ -25,7 +25,7 @@
           <i class="fa-solid fa-bell text-[#2463eb]"></i>
           <span>الإشعارات</span>
         </h1>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <button id="markAllBtn" type="button" class="text-[11.5px] font-bold text-[#2463eb] hover:underline cursor-pointer">تحديد الكل كمقروء</button>
           <button id="clearAllBtn" type="button" class="text-[11.5px] font-bold text-red-500 hover:underline cursor-pointer">مسح الكل</button>
         </div>
@@ -42,6 +42,7 @@
   <script>
     let myUid = null;
     let notifs = [];
+    let notifUnsub = null;
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -56,6 +57,24 @@
       return `منذ ${Math.floor(diff / 86400)} يوم`;
     }
 
+    function getNotifVisual(type) {
+      switch (type) {
+        case 'like':
+          return { icon: 'fa-heart', bg: 'rgba(239, 68, 68, 0.12)', color: '#ef4444' };
+        case 'comment':
+        case 'reply':
+          return { icon: 'fa-comment-dots', bg: 'var(--soft-blue-bg)', color: 'var(--primary)' };
+        case 'friend':
+          return { icon: 'fa-user-check', bg: 'rgba(16, 185, 129, 0.14)', color: '#10b981' };
+        case 'admin':
+        case 'points':
+        case 'badge':
+          return { icon: 'fa-crown', bg: 'rgba(245, 158, 11, 0.16)', color: '#d97706' };
+        default:
+          return { icon: 'fa-bell', bg: 'var(--soft-blue-bg)', color: 'var(--primary)' };
+      }
+    }
+
     function renderNotifs() {
       const box = document.getElementById('notifList');
       if (!notifs.length) {
@@ -63,34 +82,59 @@
           <div class="leqaa-card p-8 text-center">
             <i class="fa-regular fa-bell-slash text-[28px] text-slate-400 mb-2 block"></i>
             <div class="text-[13px] font-bold" style="color: var(--text-main)">لا توجد إشعارات جديدة</div>
-            <div class="text-[11.5px] mt-1" style="color: var(--text-muted)">ستظهر هنا تنبيهات الرسائل وطلبات الصداقة والردود</div>
+            <div class="text-[11.5px] mt-1" style="color: var(--text-muted)">ستظهر هنا تنبيهات الإعجابات والتعليقات والردود وقبول الصداقة وإشعارات الإدارة</div>
           </div>`;
         return;
       }
 
-      box.innerHTML = notifs.map((n) => `
-        <div onclick="openNotif('${n.id}', '${n.link || ''}')"
-          class="leqaa-card p-3 flex items-center justify-between gap-2.5 cursor-pointer transition ${n.read ? 'opacity-75' : 'border-r-4 border-r-[#2463eb]'}">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: var(--soft-blue-bg); color: var(--primary)">
-              <i class="fa-solid ${n.type === 'message' ? 'fa-envelope' : n.type === 'friend' ? 'fa-user-plus' : 'fa-bell'} text-[14px]"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="text-[12.5px] font-bold leading-snug" style="color: var(--text-main)">${escapeHtml(n.text)}</p>
-              <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">${timeAgo(n.createdAt)}</span>
+      box.innerHTML = notifs.map((n) => {
+        const v = getNotifVisual(n.type);
+        return `
+          <div data-notif-id="${escapeHtml(n.id)}" data-notif-link="${escapeHtml(n.link || '')}"
+            class="js-notif-card leqaa-card p-3 flex items-center justify-between gap-2.5 cursor-pointer transition ${n.read ? 'opacity-75' : 'border-r-4 border-r-[#2463eb]'}">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: ${v.bg}; color: ${v.color}">
+                <i class="fa-solid ${v.icon} text-[14px]"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-[12.5px] font-bold leading-snug break-words" style="color: var(--text-main)">${escapeHtml(n.text)}</p>
+                <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">${timeAgo(n.createdAt)}</span>
+              </div>
             </div>
-          </div>
-          ${!n.read ? '<span class="w-2.5 h-2.5 rounded-full bg-[#2463eb] shrink-0"></span>' : ''}
-        </div>`).join('');
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!n.read ? '<span class="w-2.5 h-2.5 rounded-full bg-[#2463eb]"></span>' : ''}
+              <button type="button" data-del-id="${escapeHtml(n.id)}" aria-label="حذف الإشعار"
+                class="js-del-notif w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-[12px]"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
-    window.openNotif = async (id, link) => {
-      if (myUid && window.LaqaaFB) {
+    document.getElementById('notifList').addEventListener('click', async (e) => {
+      const delBtn = e.target.closest('.js-del-notif');
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.delId;
+        if (myUid && id && window.LaqaaFB) {
+          const { db, ref, remove } = window.LaqaaFB;
+          await remove(ref(db, `notifications/${myUid}/${id}`));
+          Laqaa.toast('تم حذف الإشعار');
+        }
+        return;
+      }
+
+      const card = e.target.closest('.js-notif-card');
+      if (!card) return;
+      const id = card.dataset.notifId;
+      const link = card.dataset.notifLink;
+      if (myUid && id && window.LaqaaFB) {
         const { db, ref, update } = window.LaqaaFB;
-        await update(ref(db, `notifications/${myUid}/${id}`), { read: true });
+        await update(ref(db, `notifications/${myUid}/${id}`), { read: true }).catch(() => {});
       }
       if (link) window.location.href = link;
-    };
+    });
 
     document.getElementById('markAllBtn').addEventListener('click', async () => {
       if (!myUid || !notifs.length) return;
@@ -108,23 +152,40 @@
       Laqaa.toast('تم مسح جميع الإشعارات');
     });
 
-    window.addEventListener('laqaa:auth', (e) => {
-      const user = e.detail?.user;
+    function initNotifs(user) {
       if (!user) {
         window.location.href = './auth.html';
         return;
       }
+      if (myUid === user.uid && notifUnsub) return;
+      if (notifUnsub) notifUnsub();
+
       myUid = user.uid;
-      const { db, ref, onValue } = window.LaqaaFB;
-      onValue(ref(db, `notifications/${myUid}`), (snap) => {
-        if (!snap.exists()) notifs = [];
-        else {
+      const { db, ref, onValue, remove } = window.LaqaaFB;
+      notifUnsub = onValue(ref(db, `notifications/${myUid}`), (snap) => {
+        if (!snap.exists()) {
+          notifs = [];
+        } else {
           const val = snap.val();
-          notifs = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          notifs = [];
+          Object.keys(val).forEach((k) => {
+            const item = val[k];
+            if (!item) return;
+            // تنظيف تلقائي لأي إشعار قديم من نوع message لضمان الفصل التام
+            if (item.type === 'message') {
+              remove(ref(db, `notifications/${myUid}/${k}`)).catch(() => {});
+              return;
+            }
+            notifs.push({ id: k, ...item });
+          });
+          notifs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
         renderNotifs();
       });
-    });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => initNotifs(e.detail?.user || null));
+    if (window.LaqaaFB?.authReady) initNotifs(window.LaqaaFB.currentUser);
   </script>
 </body>
 </html>
