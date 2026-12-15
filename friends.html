@@ -179,7 +179,7 @@
         const live = Laqaa.getLiveUser(f.uid, f);
         return `
           <article onclick="openMiniProfile('${f.uid}')"
-            class="leqaa-card ${live.rank.isVip ? 'leqaa-vip-card' : ''} !rounded-[16px] p-3 flex items-center justify-between gap-2.5 cursor-pointer animate-fade-up">
+            class="leqaa-card ${Laqaa.getVipCardClass(f.uid, live)} !rounded-[16px] p-3 flex items-center justify-between gap-2.5 cursor-pointer animate-fade-up">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${Laqaa.renderAvatarHtml(f.uid, live, { sizeClass: 'w-[46px] h-[46px]', showOnline: true })}
               <div class="min-w-0 flex-1">

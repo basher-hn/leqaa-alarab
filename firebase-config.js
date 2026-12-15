@@ -68,20 +68,21 @@ const DEFAULT_POINTS_CONFIG = {
 
 // باقات اشتراك VIP المعتمدة
 const VIP_PLANS = {
-  none:      { id: "none",      label: "بدون VIP",        shortLabel: "",          durationMs: 0 },
-  daily:     { id: "daily",     label: "مشترك VIP يومي",   shortLabel: "VIP يومي",   durationMs: 24 * 60 * 60 * 1000 },
-  weekly:    { id: "weekly",    label: "مشترك VIP أسبوعي", shortLabel: "VIP أسبوعي", durationMs: 7 * 24 * 60 * 60 * 1000 },
-  monthly:   { id: "monthly",   label: "مشترك VIP شهري",   shortLabel: "VIP شهري",   durationMs: 30 * 24 * 60 * 60 * 1000 },
-  yearly:    { id: "yearly",    label: "مشترك VIP سنوي",   shortLabel: "VIP سنوي",   durationMs: 365 * 24 * 60 * 60 * 1000 },
-  permanent: { id: "permanent", label: "مشترك VIP دائم",   shortLabel: "VIP دائم",   durationMs: 0, ownerOnly: true }
+  none:      { id: "none",      tier: "none",    icon: "fa-gem",   label: "بدون VIP",              shortLabel: "",          durationMs: 0 },
+  daily:     { id: "daily",     tier: "daily",   icon: "fa-bolt",  label: "مشترك VIP يومي",         shortLabel: "VIP يومي",   durationMs: 24 * 60 * 60 * 1000 },
+  weekly:    { id: "weekly",    tier: "weekly",  icon: "fa-star",  label: "مشترك VIP أسبوعي",       shortLabel: "VIP أسبوعي", durationMs: 7 * 24 * 60 * 60 * 1000 },
+  monthly:   { id: "monthly",   tier: "monthly", icon: "fa-gem",   label: "مشترك VIP شهري",         shortLabel: "VIP شهري",   durationMs: 30 * 24 * 60 * 60 * 1000 },
+  yearly:    { id: "yearly",    tier: "royal",   icon: "fa-crown", label: "مشترك VIP سنوي (ملكي)",  shortLabel: "VIP سنوي",   durationMs: 365 * 24 * 60 * 60 * 1000 },
+  permanent: { id: "permanent", tier: "royal",   icon: "fa-crown", label: "مشترك VIP دائم (الملكي)", shortLabel: "VIP دائم",   durationMs: 0, ownerOnly: true }
 };
 
 // غرف الدردشة العامة المتعددة
 const CHAT_ROOMS = [
-  { id: "general", name: "الديوانية العامة", icon: "fa-comments",       path: "public_chat" },
-  { id: "poetry",  name: "الشعر والخواطر",   icon: "fa-feather-pointed", path: "chat_rooms/poetry" },
-  { id: "games",   name: "المسابقات",        icon: "fa-trophy",          path: "chat_rooms/games" },
-  { id: "sports",  name: "الرياضة",          icon: "fa-futbol",          path: "chat_rooms/sports" }
+  { id: "general",    name: "الديوانية العامة", icon: "fa-comments",        path: "public_chat" },
+  { id: "vip_lounge", name: "ديوانية VIP",      icon: "fa-crown",           path: "chat_rooms/vip_lounge", vipOnly: true },
+  { id: "poetry",     name: "الشعر والخواطر",   icon: "fa-feather-pointed", path: "chat_rooms/poetry" },
+  { id: "games",      name: "المسابقات",        icon: "fa-trophy",          path: "chat_rooms/games" },
+  { id: "sports",     name: "الرياضة",          icon: "fa-futbol",          path: "chat_rooms/sports" }
 ];
 
 function getChatRoom(roomId) {
@@ -165,26 +166,38 @@ function getServerNow() {
 
 // فحص حالة اشتراك VIP بتوقيت السيرفر الدقيق (الدائم حصري للمدير العام فقط)
 function getVipInfo(u = {}) {
-  if (!u) return { active: false, plan: "none", label: "", shortLabel: "", remainingText: "", until: 0, isPermanent: false };
+  const empty = {
+    active: false, plan: "none", tier: "none", icon: "fa-gem",
+    label: "", shortLabel: "", remainingText: "", until: 0,
+    isPermanent: false, vipTitle: "", ghostMode: false, canGhost: false, canTitle: false
+  };
+  if (!u) return empty;
   const plan = String(u.vipPlan || "none");
   const until = Number(u.vipUntil) || 0;
   const now = getServerNow();
+  const customTitle = String(u.vipTitle || "").trim();
 
   if (plan === "permanent" && u.uid === ADMIN_UID) {
     return {
       active: true,
       plan: "permanent",
+      tier: "royal",
+      icon: "fa-crown",
       label: VIP_PLANS.permanent.label,
       shortLabel: VIP_PLANS.permanent.shortLabel,
       remainingText: "عضوية دائمة",
       until: 0,
-      isPermanent: true
+      isPermanent: true,
+      vipTitle: customTitle,
+      ghostMode: u.vipGhostMode === true,
+      canGhost: true,
+      canTitle: true
     };
   }
 
   const meta = VIP_PLANS[plan];
   if (!meta || plan === "none" || plan === "permanent" || until <= now) {
-    return { active: false, plan: "none", label: "", shortLabel: "", remainingText: "", until: 0, isPermanent: false };
+    return empty;
   }
 
   const remMs = until - now;
@@ -194,14 +207,23 @@ function getVipInfo(u = {}) {
     ? `متبقي ${remHours} ساعة`
     : (remDays === 1 ? "متبقي يوم واحد" : (remDays === 2 ? "متبقي يومان" : `متبقي ${remDays} يوم`));
 
+  const canGhost = plan === "monthly" || plan === "yearly";
+  const canTitle = plan === "weekly" || plan === "monthly" || plan === "yearly";
+
   return {
     active: true,
     plan,
+    tier: meta.tier,
+    icon: meta.icon,
     label: meta.label,
     shortLabel: meta.shortLabel,
     remainingText,
     until,
-    isPermanent: false
+    isPermanent: false,
+    vipTitle: canTitle ? customTitle : "",
+    ghostMode: canGhost && u.vipGhostMode === true,
+    canGhost,
+    canTitle
   };
 }
 
@@ -504,6 +526,8 @@ async function recordProfileVisit(targetUid) {
   try {
     const me = auth.currentUser;
     if (!me || !targetUid || targetUid === me.uid) return;
+    const myProf = window.LaqaaFB?.currentProfile;
+    if (myProf && getVipInfo({ uid: me.uid, ...myProf }).ghostMode) return;
     await set(ref(db, `profile_visitors/${targetUid}/${me.uid}`), {
       uid: me.uid,
       visitedAt: Date.now()

@@ -234,7 +234,7 @@
 
         return `
           <article onclick="openPrivateChat('${u.uid}')"
-            class="leqaa-card ${Laqaa.getVipInfo(u).active ? 'leqaa-vip-card' : ''} !rounded-[15px] p-3 border-r-[4px] ${isBlk ? 'border-r-[#ef4444]' : hasUnread ? 'border-r-[#ff4d67]' : 'border-r-[#2463eb]'} flex items-center justify-between gap-2.5 cursor-pointer">
+            class="leqaa-card ${Laqaa.getVipCardClass(u.uid, u)} !rounded-[15px] p-3 border-r-[4px] ${isBlk ? 'border-r-[#ef4444]' : hasUnread ? 'border-r-[#ff4d67]' : 'border-r-[#2463eb]'} flex items-center justify-between gap-2.5 cursor-pointer">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: 'w-[44px] h-[44px]', radiusClass: 'rounded-[12px]', imgClass: 'border-2 border-white shadow-sm', showOnline: true, isBlocked: isBlk })}
               <div class="min-w-0 flex-1">
@@ -242,7 +242,7 @@
                   ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13.5px] font-extrabold', style: 'color: var(--text-main)' })}
                   ${u.lastAt ? `<span class="text-[10px] shrink-0" style="color: var(--text-muted)">${formatTime(u.lastAt)}</span>` : ''}
                 </div>
-                <div class="text-[11px] truncate mt-0.5 ${hasUnread ? 'font-bold' : 'font-semibold'}" style="color: ${isBlk ? '#ef4444' : hasUnread ? 'var(--text-main)' : 'var(--text-muted)'}">
+                <div class="vip-muted-text text-[11px] truncate mt-0.5 ${hasUnread ? 'font-bold' : 'font-semibold'}" style="color: ${isBlk ? '#ef4444' : hasUnread ? 'var(--text-main)' : 'var(--text-muted)'}">
                   ${escapeHtml(subText)}
                 </div>
               </div>

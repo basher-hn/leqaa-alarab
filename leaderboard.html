@@ -86,7 +86,7 @@
         podiumBox.innerHTML = order.map(({ u, pos, medalCls, hCls, badgeBg }) => {
           const rank = Laqaa.calcRank(u.points || 0, u);
           return `
-            <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} p-2.5 ${hCls} flex flex-col items-center text-center no-underline">
+            <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="leqaa-card ${Laqaa.getVipCardClass(u.uid, u)} p-2.5 ${hCls} flex flex-col items-center text-center no-underline">
               <i class="fa-solid ${pos === 1 ? 'fa-crown' : 'fa-medal'} ${medalCls} text-[15px] mb-1.5"></i>
               ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: pos === 1 ? 'w-14 h-14' : 'w-11 h-11', showOnline: true })}
               <div class="mt-2 w-full flex justify-center">
@@ -113,7 +113,7 @@
         const rank = Laqaa.calcRank(u.points || 0, u);
         return `
           <a href="./profile.html?uid=${encodeURIComponent(u.uid)}"
-             class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} p-3 flex items-center justify-between gap-2.5 no-underline">
+             class="leqaa-card ${Laqaa.getVipCardClass(u.uid, u)} p-3 flex items-center justify-between gap-2.5 no-underline">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[11.5px] font-extrabold shrink-0"
                     style="background: var(--surface-soft); color: var(--primary-title)">#${num}</span>
@@ -123,7 +123,7 @@
                   ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13px] font-extrabold', style: 'color: var(--text-main)' })}
                   ${rank.isStaff ? Laqaa.renderRolePillHtml(u.uid, u) : ''}
                 </div>
-                <div class="text-[11px] font-semibold mt-0.5 truncate" style="color: var(--text-muted)">
+                <div class="vip-muted-text text-[11px] font-semibold mt-0.5 truncate" style="color: var(--text-muted)">
                   المستوى ${rank.level} • ${rank.tierText}
                 </div>
               </div>

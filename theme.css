@@ -564,18 +564,15 @@ body {
 [data-theme="dark"] input::placeholder,
 [data-theme="dark"] textarea::placeholder { color: var(--text-muted) !important; }
 
-
 /* =========================================================
-   تحديث v6: نظام VIP الذهبي المتوهج + الحالات + تثبيت المواضيع
-   (أيقونات Font Awesome فقط — تصميم جوال مريح بدون تزاحم)
+   تحديث v7: نظام VIP رباعي الطبقات (يومي / أسبوعي / شهري / ملكي)
+   تصاميم 3D زجاجية فاخرة للجوال + أيقونات Font Awesome فقط
    ========================================================= */
 :root {
-  --vip-gold: #d97706;
-  --vip-gold-bright: #f59e0b;
-  --vip-gold-soft: #fffbeb;
-  --vip-gold-border: rgba(245, 158, 11, 0.44);
-  --vip-card-grad: linear-gradient(135deg, rgba(254, 243, 199, 0.56) 0%, rgba(255, 255, 255, 0.98) 58%, rgba(254, 249, 195, 0.44) 100%);
-  --vip-profile-grad: linear-gradient(180deg, rgba(254, 243, 199, 0.55) 0%, #ffffff 58%);
+  --vip-gold: #b45309;
+  --vip-gold-bright: #d97706;
+  --vip-gold-soft: #fef9eb;
+  --vip-gold-border: rgba(217, 119, 6, 0.42);
 }
 
 [data-theme="dark"] {
@@ -583,25 +580,151 @@ body {
   --vip-gold-bright: #f59e0b;
   --vip-gold-soft: rgba(245, 158, 11, 0.14);
   --vip-gold-border: rgba(251, 191, 36, 0.46);
-  --vip-card-grad: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(30, 41, 59, 0.98) 60%, rgba(217, 119, 6, 0.11) 100%);
-  --vip-profile-grad: linear-gradient(180deg, rgba(245, 158, 11, 0.17) 0%, #1e293b 58%);
 }
 
-@keyframes vipPulseRing {
-  0%, 100% { box-shadow: 0 0 0 2px #f59e0b, 0 0 10px rgba(245, 158, 11, 0.55); }
-  50% { box-shadow: 0 0 0 2.5px #fbbf24, 0 0 16px rgba(251, 191, 36, 0.85); }
+/* ---------- حركات ناعمة وخفيفة على بطارية الجوال ---------- */
+@keyframes vipGoldSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
-.leqaa-av-box.is-vip > img {
+@keyframes vipShimmerSweep {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+@keyframes vipSoftGlow {
+  0%, 100% { box-shadow: 0 0 0 2px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.45); }
+  50%      { box-shadow: 0 0 0 2.5px #fde047, 0 0 18px rgba(251, 191, 36, 0.78); }
+}
+
+@keyframes vipDiamondGlow {
+  0%, 100% { box-shadow: 0 0 0 2.5px #f59e0b, 0 0 14px rgba(253, 224, 71, 0.55), 0 0 24px rgba(255, 255, 255, 0.35); }
+  50%      { box-shadow: 0 0 0 3px #fef08a, 0 0 22px rgba(251, 191, 36, 0.9), 0 0 30px rgba(255, 255, 255, 0.55); }
+}
+
+@keyframes vipRoyalOrbit {
+  0%, 100% { box-shadow: 0 0 0 2.5px #eab308, 0 0 16px rgba(234, 179, 8, 0.65), 0 0 28px rgba(180, 83, 9, 0.4); }
+  50%      { box-shadow: 0 0 0 3px #fde047, 0 0 24px rgba(253, 224, 71, 0.95), 0 0 36px rgba(245, 158, 11, 0.55); }
+}
+
+/* ---------- إطارات الصور الشخصية المتحركة حسب باقة VIP ---------- */
+.leqaa-av-box.is-vip-daily > img {
   border: 2px solid #f59e0b !important;
-  animation: vipPulseRing 2.6s ease-in-out infinite;
+  animation: vipSoftGlow 3s ease-in-out infinite;
 }
 
-.leqaa-av-box.is-vip-lg > img {
-  border: 3.5px solid #fbbf24 !important;
-  animation: vipPulseRing 2.6s ease-in-out infinite;
+.leqaa-av-box.is-vip-weekly > img {
+  border: 2.5px solid #d97706 !important;
+  animation: vipSoftGlow 2.4s ease-in-out infinite;
+}
+.leqaa-av-box.is-vip-weekly::before,
+.leqaa-av-box.is-vip-monthly::before,
+.leqaa-av-box.is-vip-royal::before {
+  content: "";
+  position: absolute;
+  inset: -3.5px;
+  border-radius: 999px;
+  padding: 2.5px;
+  background: conic-gradient(from 0deg, #b45309, #fde047, #ffffff, #f59e0b, #78350f, #fde047, #b45309);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: vipGoldSpin 4.8s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+.leqaa-av-box.is-vip-monthly > img {
+  border: 2px solid #fef08a !important;
+  animation: vipDiamondGlow 2.4s ease-in-out infinite;
+}
+.leqaa-av-box.is-vip-royal > img {
+  border: 2.5px solid #fbbf24 !important;
+  animation: vipRoyalOrbit 2.4s ease-in-out infinite;
+}
+.leqaa-av-box.is-vip-lg::before {
+  inset: -4.5px;
+  padding: 3.5px;
 }
 
+/* تاج صغير فوق الصورة للملكي (السنوي والدائم) */
+.leqaa-av-crown {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fbbf24;
+  font-size: 13px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+  z-index: 6;
+  pointer-events: none;
+}
+.leqaa-av-box.is-vip-lg .leqaa-av-crown {
+  top: -16px;
+  font-size: 20px;
+}
+
+/* ---------- أسماء مشتركي VIP اللامعة والمتحركة ---------- */
+.leqaa-vip-name-daily {
+  background: linear-gradient(90deg, #92400e, #d97706, #f59e0b, #92400e);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: vipShimmerSweep 4.5s linear infinite;
+}
+
+.leqaa-vip-name-weekly {
+  background: linear-gradient(90deg, #78350f, #d97706, #fbbf24, #b45309, #78350f);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: vipShimmerSweep 3.8s linear infinite;
+}
+
+.leqaa-vip-name-monthly {
+  background: linear-gradient(90deg, #92400e, #f59e0b, #fde047, #d97706, #92400e);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: vipShimmerSweep 3.2s linear infinite;
+}
+
+.leqaa-vip-name-royal {
+  background: linear-gradient(90deg, #fde047, #ffffff, #f59e0b, #fde047);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: vipShimmerSweep 3s linear infinite;
+}
+
+/* لوحة الاسم الفخمة (ذهبي على أسود) للملف الشخصي للشهري والملكي */
+.leqaa-vip-plaque-monthly {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2c251d 0%, #443728 50%, #262018 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.leqaa-vip-plaque-royal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0d0b09 0%, #1f1912 52%, #090807 100%);
+  border: 1.5px solid #eab308;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.14), 0 8px 22px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.3);
+}
+
+/* ---------- شارات VIP الذهبية ---------- */
 .leqaa-vip-pill {
   display: inline-flex;
   align-items: center;
@@ -609,48 +732,322 @@ body {
   font-size: 9.5px;
   font-weight: 800;
   line-height: 1.1;
-  padding: 2.5px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 55%, #b45309 100%);
   color: #ffffff;
-  border: 1px solid rgba(253, 224, 71, 0.65);
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+  border: 1px solid rgba(253, 224, 71, 0.7);
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
+.leqaa-vip-pill.royal {
+  background: linear-gradient(135deg, #1c1610 0%, #2d2317 50%, #14100b 100%);
+  color: #fde047;
+  border: 1px solid #eab308;
+  box-shadow: 0 3px 12px rgba(234, 179, 8, 0.3), inset 0 1px 0 rgba(253, 224, 71, 0.28);
+}
+
+.leqaa-vip-pill.monthly {
+  background: linear-gradient(135deg, #78603a 0%, #a88752 50%, #6b532e 100%);
+  color: #fffbeb;
+  border: 1px solid rgba(254, 240, 138, 0.8);
+}
+
 .leqaa-vip-gem {
-  color: var(--vip-gold-bright);
+  color: #f59e0b;
   font-size: 0.86em;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
 }
 
-.leqaa-vip-card {
-  background: var(--vip-card-grad) !important;
-  border-color: var(--vip-gold-border) !important;
-  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.11) !important;
+/* =========================================================
+   بطاقات المنشورات والمواضيع والدردشة حسب طبقة VIP
+   ========================================================= */
+
+/* 1) يومي: ذهبي كريمي زجاجي 3D ناعم */
+.leqaa-vip-daily {
+  background: linear-gradient(145deg, #fffdf6 0%, #fdf3d8 52%, #fffaf0 100%) !important;
+  border: 1px solid rgba(217, 119, 6, 0.38) !important;
+  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+[data-theme="dark"] .leqaa-vip-daily {
+  background: linear-gradient(145deg, rgba(217, 119, 6, 0.16) 0%, #1e2430 65%, rgba(245, 158, 11, 0.1) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
 }
 
-.leqaa-vip-topic {
-  background: var(--vip-card-grad) !important;
-  border-color: var(--vip-gold-border) !important;
-  border-right-color: #f59e0b !important;
-  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.12) !important;
+/* 2) أسبوعي: ذهبي أغنى 3D بحواف بارزة */
+.leqaa-vip-weekly {
+  background: linear-gradient(145deg, #fef6dc 0%, #f5dfa8 55%, #fcf1cf 100%) !important;
+  border: 1.5px solid rgba(180, 83, 9, 0.45) !important;
+  box-shadow: 0 8px 22px rgba(180, 83, 9, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+[data-theme="dark"] .leqaa-vip-weekly {
+  background: linear-gradient(145deg, rgba(180, 83, 9, 0.24) 0%, #1c1914 60%, rgba(217, 119, 6, 0.16) 100%) !important;
+  border-color: rgba(251, 191, 36, 0.48) !important;
 }
 
-.leqaa-vip-bubble {
-  background: var(--vip-card-grad) !important;
-  border-color: var(--vip-gold-border) !important;
-  box-shadow: 0 3px 12px rgba(217, 119, 6, 0.12) !important;
+/* 3) شهري: ذهبي ماسي زجاجي 3D بلمعة فاخرة */
+.leqaa-vip-monthly {
+  background: linear-gradient(135deg, #fdf8ea 0%, #e7d5ad 48%, #f8efd9 100%) !important;
+  border: 1.5px solid rgba(180, 130, 50, 0.6) !important;
+  box-shadow: 0 10px 24px rgba(146, 100, 30, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.9) !important;
+}
+[data-theme="dark"] .leqaa-vip-monthly {
+  background: linear-gradient(135deg, #272017 0%, #1c1813 55%, #2b2318 100%) !important;
+  border-color: rgba(253, 224, 71, 0.5) !important;
 }
 
-.leqaa-vip-profile-hero {
-  background: var(--vip-profile-grad) !important;
-  border-bottom-color: var(--vip-gold-border) !important;
+/* 4) سنوي ودائم (الملكي): أسود فحمي فاخر بحواف ذهبية 3D */
+.leqaa-vip-royal {
+  background: linear-gradient(145deg, #17130f 0%, #0e0c09 55%, #1d1710 100%) !important;
+  border: 1.5px solid rgba(234, 179, 8, 0.72) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(253, 224, 71, 0.25) !important;
+  color: #f8fafc !important;
+}
+.leqaa-vip-royal p,
+.leqaa-vip-royal .vip-body-text {
+  color: #f1f5f9 !important;
+}
+.leqaa-vip-royal .vip-muted-text {
+  color: #d6c5a3 !important;
+}
+.leqaa-vip-royal .vip-divider {
+  border-color: rgba(234, 179, 8, 0.24) !important;
 }
 
+/* حدود جانبية ذهبية لمواضيع VIP في المنتدى */
+.leqaa-vip-daily.topic-card-pressable,
+.leqaa-vip-weekly.topic-card-pressable,
+.leqaa-vip-monthly.topic-card-pressable,
+.leqaa-vip-royal.topic-card-pressable {
+  border-right-width: 3.5px !important;
+  border-right-color: #eab308 !important;
+}
+
+/* =========================================================
+   تحوّل صفحة الملف الشخصي بالكامل حسب باقة VIP (4 تصاميم مطابقة)
+   ========================================================= */
+
+/* 1. بروفايل VIP يومي (ذهبي كريمي زجاجي 3D ناعم) */
+.app-shell.vip-profile-daily {
+  background: linear-gradient(180deg, #fdf8ea 0%, #f7edd4 100%) !important;
+}
+.app-shell.vip-profile-daily .leqaa-header {
+  background: rgba(253, 248, 234, 0.92) !important;
+  border-bottom-color: rgba(217, 119, 6, 0.22) !important;
+}
+.app-shell.vip-profile-daily .leqaa-icon-btn {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(217, 119, 6, 0.28) !important;
+  color: #92400e !important;
+}
+.app-shell.vip-profile-daily .vip-surface-card {
+  background: linear-gradient(155deg, rgba(255, 253, 246, 0.96) 0%, rgba(252, 241, 212, 0.9) 100%) !important;
+  border-color: rgba(217, 119, 6, 0.32) !important;
+  box-shadow: 0 8px 22px rgba(180, 83, 9, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+.app-shell.vip-profile-daily .vip-action-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #f7e6bf 100%) !important;
+  border: 1px solid rgba(217, 119, 6, 0.42) !important;
+  color: #78350f !important;
+  box-shadow: 0 4px 10px rgba(180, 83, 9, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+.app-shell.vip-profile-daily .vip-progress-fill {
+  background: linear-gradient(90deg, #b45309, #f59e0b, #fde047) !important;
+}
+.app-shell.vip-profile-daily .leqaa-bottom-nav {
+  background: rgba(253, 248, 234, 0.95) !important;
+  border-top-color: rgba(217, 119, 6, 0.24) !important;
+}
+.app-shell.vip-profile-daily .leqaa-nav-link.active {
+  background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+  color: #92400e !important;
+}
+
+/* 2. بروفايل VIP أسبوعي (ذهبي أغنى 3D + شريط سفلي برونزي داكن) */
+.app-shell.vip-profile-weekly {
+  background: linear-gradient(180deg, #f8ecc9 0%, #eed79e 100%) !important;
+}
+.app-shell.vip-profile-weekly .leqaa-header {
+  background: rgba(250, 240, 212, 0.94) !important;
+  border-bottom-color: rgba(180, 83, 9, 0.28) !important;
+}
+.app-shell.vip-profile-weekly .leqaa-icon-btn {
+  background: rgba(255, 251, 238, 0.9) !important;
+  border-color: rgba(180, 83, 9, 0.34) !important;
+  color: #78350f !important;
+}
+.app-shell.vip-profile-weekly .vip-surface-card {
+  background: linear-gradient(155deg, rgba(254, 246, 222, 0.96) 0%, rgba(242, 218, 160, 0.9) 100%) !important;
+  border-color: rgba(180, 83, 9, 0.42) !important;
+  box-shadow: 0 10px 24px rgba(146, 64, 14, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.app-shell.vip-profile-weekly .vip-action-btn {
+  background: linear-gradient(180deg, #fef6de 0%, #ebd08c 100%) !important;
+  border: 1.5px solid rgba(180, 83, 9, 0.5) !important;
+  color: #5c2808 !important;
+  box-shadow: 0 5px 12px rgba(146, 64, 14, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.app-shell.vip-profile-weekly .vip-progress-fill {
+  background: linear-gradient(90deg, #92400e, #d97706, #fbbf24) !important;
+}
+.app-shell.vip-profile-weekly .leqaa-bottom-nav {
+  background: linear-gradient(180deg, #2e2418 0%, #1f1810 100%) !important;
+  border-top-color: rgba(245, 158, 11, 0.45) !important;
+}
+.app-shell.vip-profile-weekly .leqaa-nav-link { color: #cbb68a !important; }
+.app-shell.vip-profile-weekly .leqaa-nav-link.active {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde047 !important;
+}
+
+/* 3. بروفايل VIP شهري (ذهبي ماسي 3D فاخر بلمعة شامبين) */
+.app-shell.vip-profile-monthly {
+  background: linear-gradient(180deg, #f5eedb 0%, #e4d4b0 100%) !important;
+}
+.app-shell.vip-profile-monthly .leqaa-header {
+  background: rgba(247, 240, 222, 0.94) !important;
+  border-bottom-color: rgba(161, 120, 48, 0.35) !important;
+}
+.app-shell.vip-profile-monthly .leqaa-icon-btn {
+  background: rgba(255, 252, 245, 0.92) !important;
+  border-color: rgba(161, 120, 48, 0.4) !important;
+  color: #5c4318 !important;
+}
+.app-shell.vip-profile-monthly .vip-surface-card {
+  background: linear-gradient(145deg, rgba(255, 252, 243, 0.97) 0%, rgba(231, 213, 173, 0.92) 55%, rgba(249, 240, 218, 0.95) 100%) !important;
+  border: 1.5px solid rgba(180, 134, 52, 0.55) !important;
+  box-shadow: 0 12px 28px rgba(120, 84, 24, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
+}
+.app-shell.vip-profile-monthly .vip-action-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #e4d1a6 100%) !important;
+  border: 1.5px solid rgba(161, 120, 48, 0.58) !important;
+  color: #463210 !important;
+  box-shadow: 0 5px 14px rgba(120, 84, 24, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+.app-shell.vip-profile-monthly .vip-progress-fill {
+  background: linear-gradient(90deg, #855e1e, #d97706, #fef08a, #b45309) !important;
+  background-size: 200% auto;
+  animation: vipShimmerSweep 3.5s linear infinite;
+}
+.app-shell.vip-profile-monthly .leqaa-bottom-nav {
+  background: rgba(244, 234, 208, 0.96) !important;
+  border-top-color: rgba(161, 120, 48, 0.38) !important;
+}
+.app-shell.vip-profile-monthly .leqaa-nav-link { color: #6e5832 !important; }
+.app-shell.vip-profile-monthly .leqaa-nav-link.active {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.2), rgba(253, 224, 71, 0.3)) !important;
+  color: #78480a !important;
+}
+
+/* 4. بروفايل VIP الملكي (السنوي والدائم: أسود فحمي × ذهبي 3D بالكامل) */
+.app-shell.vip-profile-royal {
+  background: radial-gradient(circle at top center, #201910 0%, #0d0b09 55%, #070605 100%) !important;
+  color: #f8fafc !important;
+}
+.app-shell.vip-profile-royal .leqaa-header {
+  background: rgba(14, 12, 9, 0.94) !important;
+  border-bottom-color: rgba(234, 179, 8, 0.35) !important;
+}
+.app-shell.vip-profile-royal .leqaa-header [style*="--primary-title"] {
+  color: #fde047 !important;
+}
+.app-shell.vip-profile-royal .leqaa-header [style*="--text-muted"] {
+  color: #cbb68a !important;
+}
+.app-shell.vip-profile-royal .leqaa-icon-btn {
+  background: rgba(34, 27, 18, 0.92) !important;
+  border-color: rgba(234, 179, 8, 0.45) !important;
+  color: #fbbf24 !important;
+}
+.app-shell.vip-profile-royal .vip-surface-card {
+  background: linear-gradient(155deg, rgba(28, 22, 16, 0.96) 0%, rgba(14, 11, 8, 0.98) 100%) !important;
+  border-color: rgba(234, 179, 8, 0.45) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(253, 224, 71, 0.22) !important;
+  color: #f8fafc !important;
+}
+.app-shell.vip-profile-royal .vip-surface-card h2,
+.app-shell.vip-profile-royal .vip-surface-card .vip-gold-accent {
+  color: #fde047 !important;
+}
+.app-shell.vip-profile-royal .vip-surface-card .vip-sub-tile {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(234, 179, 8, 0.26) !important;
+}
+.app-shell.vip-profile-royal .vip-action-btn {
+  background: linear-gradient(180deg, #271f14 0%, #14100a 100%) !important;
+  border: 1.5px solid rgba(234, 179, 8, 0.65) !important;
+  color: #fde047 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(253, 224, 71, 0.28) !important;
+}
+.app-shell.vip-profile-royal .vip-progress-fill {
+  background: linear-gradient(90deg, #b45309, #eab308, #fef08a, #d97706) !important;
+  background-size: 200% auto;
+  animation: vipShimmerSweep 2.8s linear infinite;
+}
+.app-shell.vip-profile-royal .vip-text-main { color: #f8fafc !important; }
+.app-shell.vip-profile-royal .vip-text-muted { color: #d1bfa0 !important; }
+.app-shell.vip-profile-royal .leqaa-bottom-nav {
+  background: rgba(12, 10, 8, 0.96) !important;
+  border-top-color: rgba(234, 179, 8, 0.4) !important;
+}
+.app-shell.vip-profile-royal .leqaa-nav-link { color: #a89673 !important; }
+.app-shell.vip-profile-royal .leqaa-nav-link.active {
+  background: rgba(234, 179, 8, 0.16) !important;
+  color: #fde047 !important;
+}
+
+/* =========================================================
+   بطاقة الدخولية الملكية لمشتركي VIP داخل غرف الدردشة
+   ========================================================= */
+.leqaa-vip-entry {
+  align-self: center;
+  width: 94%;
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.leqaa-vip-entry.daily {
+  background: linear-gradient(135deg, #fffdf5 0%, #fef0c7 100%);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  color: #78350f;
+  box-shadow: 0 4px 14px rgba(180, 83, 9, 0.12);
+}
+
+.leqaa-vip-entry.weekly {
+  background: linear-gradient(135deg, #fef3c7 0%, #f4d68c 100%);
+  border: 1.5px solid rgba(180, 83, 9, 0.55);
+  color: #5c2808;
+  box-shadow: 0 5px 16px rgba(180, 83, 9, 0.18);
+}
+
+.leqaa-vip-entry.monthly {
+  background: linear-gradient(135deg, #2d2419 0%, #4b3c28 50%, #241c13 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.75);
+  color: #fef3c7;
+  box-shadow: 0 6px 18px rgba(146, 64, 14, 0.28);
+}
+
+.leqaa-vip-entry.royal {
+  background: linear-gradient(135deg, #0d0b09 0%, #241b11 50%, #090806 100%);
+  border: 1.5px solid #eab308;
+  color: #fde047;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), 0 0 14px rgba(234, 179, 8, 0.22);
+}
+
+/* =========================================================
+   شارة تثبيت الموضوع في الزاوية العليا اليسرى + الحالات
+   ========================================================= */
 .leqaa-pin-corner {
   position: absolute;
   top: 10px;
@@ -669,9 +1066,12 @@ body {
   z-index: 3;
 }
 
-.leqaa-vip-topic .leqaa-pin-corner {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  border-color: rgba(253, 224, 71, 0.7);
+.leqaa-vip-daily .leqaa-pin-corner,
+.leqaa-vip-weekly .leqaa-pin-corner,
+.leqaa-vip-monthly .leqaa-pin-corner,
+.leqaa-vip-royal .leqaa-pin-corner {
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  border-color: rgba(253, 224, 71, 0.8);
   color: #ffffff;
 }
 
@@ -687,6 +1087,7 @@ body {
   box-shadow: 0 0 0 2px rgba(36, 99, 235, 0.35);
 }
 
+/* شريط حالات الأعضاء (ستوري 24 ساعة) */
 .story-ring {
   padding: 2.5px;
   border-radius: 999px;
@@ -695,16 +1096,47 @@ body {
   align-items: center;
   justify-content: center;
 }
-.story-ring.vip {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24, #d97706);
+.story-ring.vip-daily,
+.story-ring.vip-weekly {
+  background: linear-gradient(135deg, #f59e0b, #fde047, #b45309);
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+.story-ring.vip-monthly {
+  background: conic-gradient(from 0deg, #b45309, #fef08a, #ffffff, #f59e0b, #b45309);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+}
+.story-ring.vip-royal {
+  background: conic-gradient(from 0deg, #0f0d0a, #fde047, #f59e0b, #0f0d0a, #fde047);
+  box-shadow: 0 0 14px rgba(234, 179, 8, 0.72);
 }
 .story-ring.seen {
   background: var(--border);
+  box-shadow: none;
 }
 .story-ring-inner {
   padding: 2px;
   border-radius: 999px;
   background: var(--surface);
   display: flex;
+}
+
+/* تنسيق بطاقات منشورات الواجهة الرئيسية v7 */
+.feed-post-card {
+  border-radius: 20px;
+  overflow: hidden;
+}
+.feed-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 0.18s ease, transform 0.14s ease, color 0.18s ease;
+  cursor: pointer;
+}
+.feed-action-btn:active {
+  transform: scale(0.94);
 }

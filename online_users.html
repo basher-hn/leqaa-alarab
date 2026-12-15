@@ -68,7 +68,7 @@
       box.innerHTML = list.map((u) => {
         const rank = Laqaa.calcRank(u.points || 0, u);
         return `
-          <article class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} p-3 flex items-center justify-between gap-2.5">
+          <article class="leqaa-card ${Laqaa.getVipCardClass(u.uid, u)} p-3 flex items-center justify-between gap-2.5">
             <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
               ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: 'w-11 h-11', showOnline: true })}
               <div class="min-w-0">
@@ -76,7 +76,7 @@
                   ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13.5px] font-extrabold', style: 'color: var(--text-main)' })}
                   ${Laqaa.renderRolePillHtml(u.uid, u)}
                 </div>
-                <div class="text-[11px] font-semibold truncate mt-0.5" style="color: var(--text-muted)">
+                <div class="vip-muted-text text-[11px] font-semibold truncate mt-0.5" style="color: var(--text-muted)">
                   المستوى ${rank.level} • ${rank.tierText} • ${escapeHtml(u.country || 'العراق')}
                 </div>
               </div>

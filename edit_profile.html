@@ -283,6 +283,31 @@
         </div>
       </section>
 
+      <!-- 5B. VIP EXCLUSIVE SETTINGS (تظهر لمشتركي VIP فقط) -->
+      <section id="vipSettingsSection" class="hidden w-full border-y px-4 py-4 flex flex-col gap-3.5" style="background: var(--vip-gold-soft); border-color: var(--vip-gold-border)">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-crown text-amber-500 text-[14px]"></i>
+            <h3 class="text-[13px] font-extrabold" style="color: var(--vip-gold)">إعدادات عضوية VIP الحصرية</h3>
+          </div>
+          <span id="vipSettingsPlanPill"></span>
+        </div>
+
+        <div id="vipTitleRow" class="flex flex-col gap-1">
+          <label for="vipTitleInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">اللقب الملكي المخصص (يظهر بملفك والدخولية)</label>
+          <input id="vipTitleInput" type="text" maxlength="30" autocomplete="off" placeholder="مثال: قيصر اللقاء أو ملك الديوانية..."
+                 class="w-full border rounded-[11px] py-2 px-3 text-[13px] font-semibold outline-none transition" />
+        </div>
+
+        <div id="vipGhostRow" class="pt-1 flex items-center justify-between gap-3 border-t" style="border-color: var(--vip-gold-border)">
+          <div class="min-w-0">
+            <div class="text-[12.5px] font-bold" style="color: var(--text-main)">التصفح الخفي (الشبح)</div>
+            <div class="text-[11px]" style="color: var(--text-muted)">زيارة ملفات الأعضاء بدون ظهور اسمك في قائمة الزوار</div>
+          </div>
+          <label class="ios-switch"><input id="toggleVipGhost" type="checkbox" /><span class="ios-slider"></span></label>
+        </div>
+      </section>
+
       <!-- 6. CHANGE PASSWORD ACCORDION -->
       <section class="w-full border-y px-4 py-3.5" style="background: var(--surface); border-color: var(--border)">
         <button id="passwordAccordionBtn" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 cursor-pointer">
@@ -449,6 +474,8 @@
     const toggleShowDemo = document.getElementById('toggleShowDemo');
     const toggleNotifications = document.getElementById('toggleNotifications');
     const toggleSound = document.getElementById('toggleSound');
+    const vipTitleInput = document.getElementById('vipTitleInput');
+    const toggleVipGhost = document.getElementById('toggleVipGhost');
     const currentPassInput = document.getElementById('currentPassInput');
     const newPassInput = document.getElementById('newPassInput');
     const confirmPassInput = document.getElementById('confirmPassInput');
@@ -529,8 +556,8 @@
     document.getElementById('avatarFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'avatar'));
     document.getElementById('coverFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'cover'));
 
-    [displayNameInput, bioInput].forEach((el) => el.addEventListener('input', () => { updateLivePreview(); setDirty(true); }));
-    [countrySelect, birthdateInput, phoneInput, toggleFriendReq, toggleOnlineStatus, toggleShowDemo, toggleNotifications, toggleSound].forEach((el) => {
+    [displayNameInput, bioInput, vipTitleInput].forEach((el) => el.addEventListener('input', () => { updateLivePreview(); setDirty(true); }));
+    [countrySelect, birthdateInput, phoneInput, toggleFriendReq, toggleOnlineStatus, toggleShowDemo, toggleNotifications, toggleSound, toggleVipGhost].forEach((el) => {
       el.addEventListener('change', () => { updateLivePreview(); setDirty(true); });
     });
 
@@ -629,6 +656,12 @@
           enableNotifications: toggleNotifications.checked,
           enableSound: toggleSound.checked
         };
+        const activeVip = Laqaa.getVipInfo({ uid: currentUser.uid, ...(currentProfile || {}) });
+        if (activeVip.active) {
+          if (activeVip.canTitle) updates.vipTitle = vipTitleInput.value.trim().slice(0, 30);
+          if (activeVip.canGhost) updates.vipGhostMode = toggleVipGhost.checked;
+        }
+
         // لا نعدّل uid أو joinDate لأن قواعد Firebase تحميهما بعد الإنشاء
 
         await update(ref(db, `users/${currentUser.uid}`), updates);
@@ -715,6 +748,18 @@
       toggleShowDemo.checked = currentProfile.showDemo !== false;
       toggleNotifications.checked = currentProfile.enableNotifications !== false;
       toggleSound.checked = currentProfile.enableSound !== false;
+      const myVip = Laqaa.getVipInfo({ uid: user.uid, ...currentProfile });
+      const vipSec = document.getElementById('vipSettingsSection');
+      if (myVip.active && (myVip.canTitle || myVip.canGhost)) {
+        vipSec.classList.remove('hidden');
+        document.getElementById('vipSettingsPlanPill').innerHTML = Laqaa.renderVipPillHtml(user.uid, currentProfile);
+        document.getElementById('vipTitleRow').classList.toggle('hidden', !myVip.canTitle);
+        document.getElementById('vipGhostRow').classList.toggle('hidden', !myVip.canGhost);
+        vipTitleInput.value = currentProfile.vipTitle || '';
+        toggleVipGhost.checked = currentProfile.vipGhostMode === true;
+      } else {
+        vipSec.classList.add('hidden');
+      }
 
       const joinTxt = currentProfile.joinDate
         || (currentProfile.createdAt ? new Date(currentProfile.createdAt).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' }) : null)

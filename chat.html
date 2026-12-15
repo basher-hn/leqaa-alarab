@@ -270,10 +270,14 @@
 
       document.getElementById('roomsBar').innerHTML = rooms.map((r) => {
         const active = r.id === activeRoomId;
+        const isVipRoom = Boolean(r.vipOnly);
+        const pillStyle = active
+          ? (isVipRoom ? 'background: linear-gradient(135deg, #1a140d, #b45309); color: #fde047; border-color: #eab308;' : '')
+          : (isVipRoom ? 'background: var(--vip-gold-soft); border-color: var(--vip-gold-border); color: var(--vip-gold);' : 'background: var(--surface); border-color: var(--border); color: var(--text-body);');
         return `
           <button type="button" data-room="${r.id}"
-            class="js-room-pill px-3 py-1.5 rounded-full text-[11.5px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${active ? 'bg-[#2463eb] text-white shadow-xs' : 'border'}"
-            style="${active ? '' : 'background: var(--surface); border-color: var(--border); color: var(--text-body)'}">
+            class="js-room-pill px-3 py-1.5 rounded-full text-[11.5px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition border ${active && !isVipRoom ? 'bg-[#2463eb] text-white border-[#2463eb] shadow-xs' : ''}"
+            style="${pillStyle}">
             <i class="fa-solid ${r.icon} text-[11px]"></i>
             <span>${r.name}</span>
           </button>`;
@@ -323,6 +327,7 @@
     }
 
     function renderMessages(scrollToBottom = true) {
+      if (isRoomLoading || roomLoadError) return;
       const prevScrollTop = chatMessages.scrollTop;
       const wasNearBottom = (chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight) < 80;
 
@@ -343,31 +348,57 @@
       }
 
       messages.forEach((msg) => {
+        // بطاقة الدخولية الملكية لمشتركي VIP
+        if (msg.type === 'vip_entry') {
+          const liveVip = Laqaa.getLiveUser(msg.uid, { name: msg.name, avatar: msg.avatar });
+          const tier = msg.vipTier || (liveVip.rank.isVip ? liveVip.rank.vip.tier : 'daily');
+          const icon = msg.vipIcon || (liveVip.rank.isVip ? liveVip.rank.vip.icon : 'fa-crown');
+          const lbl = msg.vipLabel || 'مشترك VIP';
+          const titleTxt = msg.vipTitle ? ` • ${escapeHtml(msg.vipTitle)}` : '';
+
+          const entryEl = document.createElement('a');
+          entryEl.href = `./profile.html?uid=${encodeURIComponent(msg.uid || '')}`;
+          entryEl.className = `leqaa-vip-entry ${tier} no-underline animate-pop`;
+          entryEl.innerHTML = `
+            ${Laqaa.renderAvatarHtml(msg.uid, liveVip, { sizeClass: 'w-8 h-8', lvlSize: 'xs', showLevel: false })}
+            <div class="min-w-0 text-right flex-1">
+              <div class="text-[12px] font-extrabold truncate flex items-center gap-1.5">
+                <i class="fa-solid ${icon} text-[11px] shrink-0"></i>
+                <span class="truncate">انضم ${escapeHtml(liveVip.name)}</span>
+              </div>
+              <div class="text-[10.5px] opacity-85 truncate font-semibold">${escapeHtml(lbl)}${titleTxt}</div>
+            </div>
+            <span class="text-[9.5px] opacity-75 shrink-0">${formatTime(msg.createdAt)}</span>`;
+          chatMessages.appendChild(entryEl);
+          return;
+        }
+
         const isSent = currentUser && msg.uid === currentUser.uid;
         const liveSender = Laqaa.getLiveUser(msg.uid, { name: msg.name, avatar: msg.avatar, role: msg.role });
-        const isVipBubble = liveSender.rank.isVip;
+        const vipBubbleCls = Laqaa.getVipCardClass(msg.uid, liveSender);
+        const isRoyal = liveSender.rank.isVip && liveSender.rank.vip.tier === 'royal';
 
         const row = document.createElement('div');
         row.className = `flex ${isSent ? 'justify-start' : 'justify-end'} animate-pop`;
 
         const bubble = document.createElement('div');
         bubble.dataset.msgId = msg.id;
-        bubble.className = `msg-bubble ${isVipBubble ? 'leqaa-vip-bubble' : ''} max-w-[85%] rounded-[16px] ${isSent ? 'rounded-tr-[4px]' : 'rounded-tl-[4px]'} px-3 py-2 border shadow-xs cursor-pointer`;
-        if (!isVipBubble) {
+        bubble.className = `msg-bubble ${vipBubbleCls} max-w-[85%] rounded-[16px] ${isSent ? 'rounded-tr-[4px]' : 'rounded-tl-[4px]'} px-3 py-2 border shadow-xs cursor-pointer`;
+        if (!vipBubbleCls) {
           bubble.style.cssText = isSent
             ? 'background: var(--soft-blue-bg); border-color: var(--soft-blue-border);'
             : 'background: var(--surface); border-color: var(--border);';
         }
 
         const replyQuoteHtml = msg.replyTo && msg.replyTo.name
-          ? `<div class="rounded-lg px-2.5 py-1.5 mb-1.5 border-r-[3px] border-r-[#2463eb] text-[11px]" style="background: rgba(36,99,235,0.07)">
-               <div class="font-extrabold text-[#2463eb] truncate"><i class="fa-solid fa-reply ml-1 text-[9.5px]"></i>${escapeHtml(msg.replyTo.name)}</div>
-               <div class="truncate" style="color: var(--text-muted)">${escapeHtml(msg.replyTo.text || 'صورة مرفقة')}</div>
+          ? `<div class="rounded-lg px-2.5 py-1.5 mb-1.5 border-r-[3px] ${isRoyal ? 'border-r-amber-400' : 'border-r-[#2463eb]'} text-[11px]" style="background: ${isRoyal ? 'rgba(255,255,255,0.06)' : 'rgba(36,99,235,0.07)'}">
+               <div class="font-extrabold ${isRoyal ? 'text-amber-300' : 'text-[#2463eb]'} truncate"><i class="fa-solid fa-reply ml-1 text-[9.5px]"></i>${escapeHtml(msg.replyTo.name)}</div>
+               <div class="truncate" style="color: ${isRoyal ? '#d6c5a3' : 'var(--text-muted)'}">${escapeHtml(msg.replyTo.text || 'صورة مرفقة')}</div>
              </div>`
           : '';
 
         bubble.innerHTML = `
-          <div class="flex items-center gap-1.5 mb-1.5 pb-1 border-b" style="border-color: var(--border-soft)">
+          <div class="vip-divider flex items-center gap-1.5 mb-1.5 pb-1 border-b" style="border-color: var(--border-soft)">
             <a href="./profile.html?uid=${encodeURIComponent(msg.uid || '')}" onclick="event.stopPropagation()" class="shrink-0 no-underline">
               ${Laqaa.renderAvatarHtml(msg.uid, { name: msg.name, avatar: msg.avatar, role: msg.role }, { sizeClass: 'w-7 h-7', lvlSize: 'xs', imgClass: 'border border-white' })}
             </a>
@@ -376,10 +407,10 @@
           </div>
           ${replyQuoteHtml}
           ${msg.image ? `<img src="${msg.image}" data-caption="${escapeHtml(msg.text || '')}" class="js-msg-img w-full max-w-[230px] max-h-[195px] object-cover rounded-xl mb-1.5 cursor-pointer" />` : ''}
-          ${msg.text ? `<p class="text-[13px] font-semibold leading-relaxed break-words" style="color: var(--text-main)">${escapeHtml(msg.text)}</p>` : ''}
-          <div class="flex items-center justify-end gap-1 mt-1 text-[10px] font-medium" style="color: var(--text-muted)">
+          ${msg.text ? `<p class="vip-body-text text-[13px] font-semibold leading-relaxed break-words" style="color: ${isRoyal ? '#f8fafc' : 'var(--text-main)'}">${escapeHtml(msg.text)}</p>` : ''}
+          <div class="vip-muted-text flex items-center justify-end gap-1 mt-1 text-[10px] font-medium" style="color: ${isRoyal ? '#d6c5a3' : 'var(--text-muted)'}">
             <span>${formatTime(msg.createdAt)}</span>
-            ${isSent ? '<i class="fa-solid fa-check-double text-[#2463eb] text-[10px]"></i>' : ''}
+            ${isSent ? `<i class="fa-solid fa-check-double ${isRoyal ? 'text-amber-400' : 'text-[#2463eb]'} text-[10px]"></i>` : ''}
           </div>`;
 
         row.appendChild(bubble);
@@ -641,26 +672,116 @@
         clearReply();
         document.getElementById('imageFileInput').value = '';
         imagePreviewStrip.classList.add('hidden');
-      } catch {
-        Laqaa.toast('تعذر إرسال الرسالة');
+      } catch (err) {
+        const denied = String(err?.code || err?.message || '').toLowerCase().includes('permission');
+        Laqaa.toast(denied ? 'صلاحية الإرسال مرفوضة — انشر database.rules.json الجديد في Firebase' : 'تعذر إرسال الرسالة');
       } finally {
         document.getElementById('sendBtn').disabled = false;
         sendIcon.className = 'fa-solid fa-paper-plane text-[15px]';
       }
     });
 
+    let isRoomLoading = false;
+    let roomLoadError = false;
+
+    function canEnterVipRoom() {
+      if (!currentUser) return false;
+      if (myRole().isStaff) return true;
+      return Boolean(Laqaa.getVipInfo({ uid: currentUser.uid, ...(currentProfile || {}) }).active);
+    }
+
+    async function maybeSendVipEntrance(room) {
+      try {
+        if (!currentUser || !currentProfile || !window.LaqaaFB) return;
+        const vip = Laqaa.getVipInfo({ uid: currentUser.uid, ...currentProfile });
+        if (!vip.active) return;
+        if (room.vipOnly && !canEnterVipRoom()) return;
+        if (isRoomLocked && !myRole().isStaff) return;
+        if (!myRole().isStaff && window.LaqaaFB.getMuteRemaining(currentProfile) > 0) return;
+
+        const key = `leqaa_vip_entry_${room.id}`;
+        const lastSent = Number(localStorage.getItem(key)) || 0;
+        if (Date.now() - lastSent < 12 * 60 * 1000) return; // مرة واحدة كل 12 دقيقة منعاً للتكرار
+        localStorage.setItem(key, String(Date.now()));
+
+        const { db, ref, push } = window.LaqaaFB;
+        await push(ref(db, room.path), {
+          type: 'vip_entry',
+          uid: currentUser.uid,
+          name: currentProfile.name || 'عضو VIP',
+          avatar: currentProfile.avatar || './logo.png',
+          vipTier: vip.tier || 'daily',
+          vipLabel: vip.label || 'مشترك VIP',
+          vipIcon: vip.icon || 'fa-crown',
+          vipTitle: vip.vipTitle || '',
+          createdAt: Date.now()
+        });
+      } catch {}
+    }
+
     function subscribeActiveRoom() {
       if (!window.LaqaaFB) return;
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
       const { db, ref, onValue, query, limitToLast, getChatRoom } = window.LaqaaFB;
-      const room = getChatRoom(activeRoomId);
-      chatMessages.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)">جاري تحميل ${room.name}...</div>`;
-      roomUnsub = onValue(query(ref(db, room.path), limitToLast(60)), (s) => {
-        messages = s.exists()
-          ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
-          : [];
-        renderMessages(true);
-      });
+      const expectedRoomId = activeRoomId;
+      const room = getChatRoom(expectedRoomId);
+
+      // تفريغ رسائل الغرفة السابقة فوراً حتى لا تظهر في الغرفة الجديدة
+      messages = [];
+      isRoomLoading = true;
+      roomLoadError = false;
+
+      if (room.vipOnly && window.LaqaaFB.authReady && !canEnterVipRoom()) {
+        isRoomLoading = false;
+        roomLoadError = true;
+        chatMessages.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-10 px-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-3 border border-amber-400/50"
+                 style="background: linear-gradient(135deg, #17130f, #b45309); color: #fde047;">
+              <i class="fa-solid fa-crown text-[24px]"></i>
+            </div>
+            <h2 class="text-[15px] font-extrabold mb-1" style="color: var(--text-main)">ديوانية VIP الحصرية</h2>
+            <p class="text-[12px] leading-relaxed max-w-[270px] mb-4" style="color: var(--text-muted)">
+              هذه الغرفة مخصصة حصرياً لمشتركي باقات VIP والطاقم الإداري فقط.
+            </p>
+            <a href="./vip.html" class="px-5 py-2.5 rounded-xl text-white text-[12.5px] font-extrabold no-underline shadow-md"
+               style="background: linear-gradient(135deg, #b45309, #f59e0b);">
+              <i class="fa-solid fa-gem ml-1.5"></i>استكشف باقات VIP
+            </a>
+          </div>`;
+        return;
+      }
+
+      chatMessages.innerHTML = `<div class="text-center py-8 text-[12px]" style="color: var(--text-muted)"><i class="fa-solid fa-spinner fa-spin ml-1.5"></i>جاري تحميل ${room.name}...</div>`;
+
+      roomUnsub = onValue(
+        query(ref(db, room.path), limitToLast(60)),
+        (s) => {
+          if (activeRoomId !== expectedRoomId) return;
+          isRoomLoading = false;
+          roomLoadError = false;
+          messages = s.exists()
+            ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+            : [];
+          renderMessages(true);
+          maybeSendVipEntrance(room);
+        },
+        (err) => {
+          if (activeRoomId !== expectedRoomId) return;
+          isRoomLoading = false;
+          roomLoadError = true;
+          messages = [];
+          chatMessages.innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center text-center py-10 px-4">
+              <i class="fa-solid fa-shield-halved text-amber-500 text-[28px] mb-2"></i>
+              <p class="text-[13px] font-bold" style="color: var(--text-main)">تعذر فتح ${room.name}</p>
+              <p class="text-[11.5px] mt-1 leading-relaxed" style="color: var(--text-muted)">
+                يرجى التأكد من نشر ملف <strong>database.rules.json</strong> الجديد (v6) في Firebase Console ثم تحديث الصفحة.
+              </p>
+            </div>`;
+          console.error("Room read error:", err);
+        }
+      );
     }
 
     let chatStarted = false;
@@ -678,7 +799,14 @@
       currentUser = user || null;
       currentProfile = profile || null;
       updateLockUI();
-      renderMessages(false);
+      if (window.LaqaaFB?.getChatRoom) {
+        const r = window.LaqaaFB.getChatRoom(activeRoomId);
+        if (r.vipOnly && roomLoadError && canEnterVipRoom()) subscribeActiveRoom();
+        else {
+          renderMessages(false);
+          if (currentUser && currentProfile) maybeSendVipEntrance(r);
+        }
+      }
     }
 
     window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));

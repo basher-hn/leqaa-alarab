@@ -338,7 +338,12 @@
         style: 'color: var(--text-main)'
       });
       document.getElementById('tvAuthorBadgeWrap').innerHTML = Laqaa.renderRolePillHtml(topicData.authorUid, liveAuthor) + (liveAuthor.rank.isVip ? ' ' + Laqaa.renderVipPillHtml(topicData.authorUid, liveAuthor) : '');
-      document.getElementById('mainTopicArticle')?.classList.toggle('leqaa-vip-topic', liveAuthor.rank.isVip);
+      const artEl = document.getElementById('mainTopicArticle');
+      if (artEl) {
+        artEl.classList.remove('leqaa-vip-daily', 'leqaa-vip-weekly', 'leqaa-vip-monthly', 'leqaa-vip-royal');
+        const vc = Laqaa.getVipCardClass(topicData.authorUid, liveAuthor);
+        if (vc) artEl.classList.add(vc);
+      }
       document.getElementById('tvDate').textContent = timeAgo(topicData.createdAt);
       document.getElementById('viewsCount').textContent = topicData.views || 1;
 
@@ -399,7 +404,7 @@
         });
 
         return `
-          <div class="border rounded-[13px] p-2.5 flex flex-col gap-2 animate-fade-up ${liveR.rank.isVip ? 'leqaa-vip-card' : ''}" style="background: var(--surface-soft); border-color: var(--border)">
+          <div class="border rounded-[13px] p-2.5 flex flex-col gap-2 animate-fade-up ${Laqaa.getVipCardClass(r.authorUid, liveR)}" style="background: var(--surface-soft); border-color: var(--border)">
             <div class="flex items-center justify-between gap-2 pb-1.5 border-b" style="border-color: var(--border-soft)">
               <a href="./profile.html?uid=${encodeURIComponent(r.authorUid || '')}" class="flex items-center gap-2 min-w-0 no-underline">
                 ${Laqaa.renderAvatarHtml(r.authorUid, liveR, { sizeClass: 'w-[36px] h-[36px]', radiusClass: 'rounded-[9px]', lvlSize: 'xs' })}

@@ -198,7 +198,13 @@
       };
     },
 
-    // صورة العضو + المستوى داخل الصورة + إطار VIP الذهبي المتوهج + نقطة الاتصال
+    getVipCardClass(uid, fallback = {}) {
+      const u = this.getLiveUser(uid, fallback);
+      if (!u.rank.isVip) return '';
+      return `leqaa-vip-${u.rank.vip.tier || 'daily'}`;
+    },
+
+    // صورة العضو + المستوى + الإطار الذهبي المتحرك حسب طبقة VIP + تاج الملكي
     renderAvatarHtml(uid, fallback = {}, opts = {}) {
       const u = this.getLiveUser(uid, fallback);
       const sizeClass = opts.sizeClass || 'w-11 h-11';
@@ -208,7 +214,12 @@
       const showLevel = opts.showLevel !== false;
       const showOnline = opts.showOnline === true;
       const dotStatus = opts.isBlocked ? 'blocked' : (u.isOnline ? 'online' : 'offline');
-      const vipCls = u.rank.isVip ? (lvlSize === 'lg' ? 'is-vip-lg' : 'is-vip') : '';
+
+      const vipTier = u.rank.isVip ? (u.rank.vip.tier || 'daily') : '';
+      const vipCls = vipTier ? `is-vip-${vipTier} ${lvlSize === 'lg' ? 'is-vip-lg' : ''}` : '';
+      const crownHtml = (vipTier === 'royal' && opts.showCrown !== false && lvlSize !== 'xs')
+        ? `<i class="fa-solid fa-crown leqaa-av-crown" title="${escapeHtml(u.rank.vip.label)}"></i>`
+        : '';
 
       const lvlLabel = u.rank.isMax ? 'MAX' : `Lv.${u.level}`;
       const lvlHtml = showLevel
@@ -220,26 +231,30 @@
 
       return `
         <span class="leqaa-av-box ${sizeClass} ${vipCls}">
+          ${crownHtml}
           <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" class="w-full h-full ${radiusClass} object-cover ${imgClass}" onerror="this.src='./logo.png'" />
           ${lvlHtml}
           ${dotHtml}
         </span>`;
     },
 
-    // اسم العضو + لون رتبته أو الأحمر الحصري للماكس + التوثيق + جوهرة VIP
+    // اسم العضو (أولوية لثيم VIP اللامع حسب الباقة ثم الأحمر للماكس ثم لون الرتبة)
     renderNameHtml(uid, fallback = {}, opts = {}) {
       const u = this.getLiveUser(uid, fallback);
-      const colorClass = u.rank.isRedName ? 'leqaa-max-name' : (u.rank.roleMeta.nameClass || '');
-      const cls = `${opts.className || ''} ${colorClass}`.trim();
+      const vipTier = u.rank.isVip ? (u.rank.vip.tier || 'daily') : '';
+      const colorClass = vipTier
+        ? `leqaa-vip-name-${vipTier}`
+        : (u.rank.isRedName ? 'leqaa-max-name' : (u.rank.roleMeta.nameClass || ''));
+      const cls = `${opts.className || ''}`.trim();
       const style = colorClass ? '' : (opts.style || '');
       const verifiedHtml = u.rank.isVerified
         ? `<i class="fa-solid fa-circle-check leqaa-verified-badge" title="حساب موثق"></i>`
         : '';
-      const vipGemHtml = (u.rank.isVip && opts.hideVipGem !== true)
-        ? `<i class="fa-solid fa-gem leqaa-vip-gem" title="${escapeHtml(u.rank.vip.label)}"></i>`
+      const vipIconHtml = (u.rank.isVip && opts.hideVipGem !== true)
+        ? `<i class="fa-solid ${u.rank.vip.icon || 'fa-gem'} leqaa-vip-gem" title="${escapeHtml(u.rank.vip.label)}"></i>`
         : '';
 
-      const inner = `<span class="truncate">${escapeHtml(u.name)}</span>${verifiedHtml}${vipGemHtml}`;
+      const inner = `<span class="truncate ${colorClass}">${escapeHtml(u.name)}</span>${verifiedHtml}${vipIconHtml}`;
       if (opts.href) {
         const stopAttr = opts.stopPropagation ? 'onclick="event.stopPropagation()"' : '';
         return `<a href="${escapeHtml(opts.href)}" ${stopAttr} class="leqaa-name-wrap no-underline ${cls}" ${style ? `style="${style}"` : ''}>${inner}</a>`;
@@ -260,10 +275,12 @@
     renderVipPillHtml(uid, fallback = {}, showRemaining = false) {
       const u = this.getLiveUser(uid, fallback);
       if (!u.rank.isVip) return '';
+      const tier = u.rank.vip.tier || 'daily';
+      const icon = u.rank.vip.icon || 'fa-gem';
       const txt = showRemaining && u.rank.vip.remainingText && !u.rank.vip.isPermanent
         ? `${u.rank.vip.label} • ${u.rank.vip.remainingText}`
         : u.rank.vip.label;
-      return `<span class="leqaa-vip-pill"><i class="fa-solid fa-gem text-[8.5px]"></i><span>${escapeHtml(txt)}</span></span>`;
+      return `<span class="leqaa-vip-pill ${tier}"><i class="fa-solid ${icon} text-[8.5px]"></i><span>${escapeHtml(txt)}</span></span>`;
     },
 
     getUser() {
@@ -304,7 +321,10 @@
       if (nameEl) nameEl.textContent = u.name || 'زائر لقاء العرب';
       if (verifiedEl) verifiedEl.classList.toggle('hidden', !(u.uid && rank.isVerified));
       if (avEl) avEl.src = u.avatar || './logo.png';
-      if (avBox) avBox.classList.toggle('is-vip', Boolean(u.uid && rank.isVip));
+      if (avBox) {
+        avBox.classList.remove('is-vip-daily', 'is-vip-weekly', 'is-vip-monthly', 'is-vip-royal');
+        if (u.uid && rank.isVip) avBox.classList.add(`is-vip-${rank.vip.tier || 'daily'}`);
+      }
       if (lvlEl) lvlEl.textContent = rank.isMax ? 'Lv.100 MAX' : `Lv.${rank.level}`;
       if (avLvlEl) {
         avLvlEl.textContent = rank.isMax ? 'MAX' : `Lv.${rank.level}`;

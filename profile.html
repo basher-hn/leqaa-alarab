@@ -30,7 +30,7 @@
     <main class="app-main no-scrollbar pb-5">
 
       <!-- 1. Cover Photo & Profile Avatar Section -->
-      <section id="profileHeroSection" class="w-full pb-4 border-b mb-2" style="background: var(--surface); border-color: var(--border-soft)">
+      <section id="profileHeroSection" class="vip-surface-card w-full pb-4 border-b mb-2.5" style="background: var(--surface); border-color: var(--border-soft)">
         <div class="relative h-[145px] w-full overflow-hidden">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
 
@@ -47,22 +47,26 @@
 
         <div class="px-4 -mt-[43px] relative z-10 flex flex-col items-center text-center">
           <div id="profileAvatarBox" class="leqaa-av-box w-[86px] h-[86px]">
+            <i id="profileRoyalCrown" class="hidden fa-solid fa-crown leqaa-av-crown"></i>
             <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
                  class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" onerror="this.src='./logo.png'" />
             <span id="profileAvatarLvl" class="leqaa-av-lvl lg" title="المستوى">Lv.1</span>
             <span id="onlineDot" title="غير متصل" class="leqaa-av-dot offline !w-4 !h-4 !bottom-1 !left-1"></span>
           </div>
 
-          <!-- Username + MAX Crown & Verified Checkmark -->
-          <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+          <!-- Username Plaque (يتحول للوحة فخمة ذهبية على أسود لمشتركي الشهري والملكي) -->
+          <div id="profileNameRow" class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+            <i id="profileTierIconRight" class="hidden fa-solid fa-crown text-amber-400 text-[14px]"></i>
             <span id="vipCrownIcon" class="hidden text-[#dc2626]" title="نخبة الماكس — برتقالة V">
               <i class="fa-solid fa-crown text-[15px]"></i>
             </span>
-            <h1 id="profileUsername" class="text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
+            <h1 id="profileUsername" class="vip-text-main text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
+            <i id="profileTierIconLeft" class="hidden fa-solid fa-crown text-amber-400 text-[14px]"></i>
             <span id="verifiedIcon" class="hidden text-[#1d9bf0]" title="حساب موثق">
               <i class="fa-solid fa-circle-check text-[16px]"></i>
             </span>
           </div>
+          <div id="profileCustomVipTitle" class="hidden mt-1.5 text-[11.5px] font-extrabold px-3 py-0.5 rounded-full border" style="background: var(--vip-gold-soft); border-color: var(--vip-gold-border); color: var(--vip-gold)"></div>
 
           <!-- Role Pill + MAX Pill -->
           <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
@@ -74,7 +78,7 @@
             </span>
           </div>
 
-          <p id="profileBio" class="mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
+          <p id="profileBio" class="vip-text-muted mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
 
           <div id="blockedBanner" class="hidden mt-3 w-full bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-ban text-[13px]"></i>
@@ -104,18 +108,18 @@
 
           <div id="ownUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
             <a href="./edit_profile.html"
-               class="flex items-center justify-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
+               class="vip-action-btn flex items-center justify-center gap-1 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[11.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
               <i class="fa-solid fa-user-pen text-[12px]"></i>
               <span>تعديل ملفي</span>
             </a>
             <a href="./user_photos.html"
-               class="flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition no-underline"
+               class="vip-action-btn flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition no-underline"
                style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
               <i class="fa-solid fa-images text-[12px]"></i>
               <span>ألبوم صوري</span>
             </a>
             <button id="openVisitorsBtn" type="button"
-               class="flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
+               class="vip-action-btn flex items-center justify-center gap-1 border text-[11.5px] font-bold py-2.5 px-2 rounded-xl active:scale-95 transition cursor-pointer"
                style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
               <i class="fa-solid fa-eye text-[12px] text-[#2463eb]"></i>
               <span>الزوار (<span id="visitorsCountNum">0</span>)</span>
@@ -128,7 +132,7 @@
       <div class="w-full flex flex-col gap-2">
 
         <!-- 2. Progressive Level (1-100 MAX at 55,000 pts) & Orange Evolution Card -->
-        <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+        <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div class="flex items-center gap-2 min-w-0">
               <span id="levelBadgePill" class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
@@ -137,13 +141,13 @@
               <span id="levelStageLabel" class="text-[11.5px] font-semibold whitespace-nowrap truncate" style="color: var(--text-muted)">مرحلة الأشياف</span>
             </div>
             <div class="flex items-baseline gap-1 shrink-0 whitespace-nowrap">
-              <span id="pointsValue" class="text-[15px] font-extrabold" style="color: var(--primary-title)">0</span>
+              <span id="pointsValue" class="vip-gold-accent text-[15px] font-extrabold" style="color: var(--primary-title)">0</span>
               <span class="text-[11.5px] font-semibold" style="color: var(--text-muted)">نقطة</span>
             </div>
           </div>
 
           <div class="w-full h-2.5 rounded-full overflow-hidden mb-1.5" style="background: var(--surface-soft)">
-            <div id="levelProgressBar" class="h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
+            <div id="levelProgressBar" class="vip-progress-fill h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
           <div class="flex items-center justify-between text-[11.5px] mb-3.5" style="color: var(--text-muted)">
             <span id="nextLevelHint">متبقي 100 نقطة للمستوى التالي</span>
@@ -151,7 +155,7 @@
           </div>
 
           <!-- Orange Rank Icons Display Box -->
-          <div class="rounded-xl p-3 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+          <div class="vip-sub-tile rounded-xl p-3 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-[12.5px] font-bold" style="color: var(--soft-blue-text)">أوسمة التفاعل (أشياف البرتقال)</span>
               <span id="orangeSummaryCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0"
@@ -167,22 +171,22 @@
         </section>
 
         <!-- 3. Member Info Card -->
-        <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+        <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <h2 class="text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
           <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
+            <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-regular fa-calendar text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">تاريخ الانضمام</span>
               <span id="infoJoinDate" class="text-[11px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
 
-            <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
+            <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-solid fa-user text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الجنس</span>
               <span id="infoGender" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
 
-            <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
+            <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-solid fa-location-dot text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الدولة</span>
               <span id="infoCountry" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
@@ -191,7 +195,7 @@
         </section>
 
         <!-- 4. Navigation Link Buttons -->
-        <section class="w-full px-4 py-3 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+        <section class="vip-surface-card w-full px-4 py-3 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <nav id="profileLinksBar" class="grid grid-cols-4 gap-2" aria-label="أقسام الملف الشخصي">
             <button type="button" data-section="posts"
               class="profile-link-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-[0_4px_12px_rgba(36,99,235,0.22)] transition cursor-pointer">
@@ -429,11 +433,50 @@
       dotEl.className = `leqaa-av-dot !w-4 !h-4 !bottom-1 !left-1 ${showOnline ? 'online' : 'offline'}`;
       dotEl.title = showOnline ? 'متصل الآن' : 'غير متصل';
 
-      // Username: Exclusive MAX Red OR Official Role Color
+      // تطبيق ثيم البروفايل الكامل حسب طبقة VIP (يومي / أسبوعي / شهري / ملكي سنوي-دائم)
+      const shellEl = document.getElementById('appShell');
+      const avBoxEl = document.getElementById('profileAvatarBox');
+      const royalCrownEl = document.getElementById('profileRoyalCrown');
+      const nameRowEl = document.getElementById('profileNameRow');
+      const tierIconR = document.getElementById('profileTierIconRight');
+      const tierIconL = document.getElementById('profileTierIconLeft');
+      const customTitleEl = document.getElementById('profileCustomVipTitle');
+
+      const vipTier = info.isVip ? (info.vip.tier || 'daily') : '';
+
+      shellEl?.classList.remove('vip-profile-daily', 'vip-profile-weekly', 'vip-profile-monthly', 'vip-profile-royal');
+      avBoxEl?.classList.remove('is-vip-daily', 'is-vip-weekly', 'is-vip-monthly', 'is-vip-royal', 'is-vip-lg');
+      if (vipTier) {
+        shellEl?.classList.add(`vip-profile-${vipTier}`);
+        avBoxEl?.classList.add(`is-vip-${vipTier}`, 'is-vip-lg');
+      }
+      royalCrownEl?.classList.toggle('hidden', vipTier !== 'royal');
+
+      // تنسيق لوحة الاسم حسب باقة VIP (الأولوية لثيم VIP مع بقاء شارة نخبة الماكس)
       const nameEl = document.getElementById('profileUsername');
       nameEl.textContent = profileData.name || 'عضو لقاء العرب';
-      nameEl.className = 'text-[19px] font-extrabold leading-tight transition-colors duration-300';
-      if (info.isRedName) {
+      nameEl.className = 'vip-text-main text-[19px] font-extrabold leading-tight transition-colors duration-300';
+      nameRowEl.className = 'mt-3 flex flex-wrap items-center justify-center gap-1.5';
+      tierIconR.classList.add('hidden');
+      tierIconL.classList.add('hidden');
+
+      if (vipTier) {
+        nameEl.classList.add(`leqaa-vip-name-${vipTier}`);
+        nameEl.style.color = '';
+        const iconCls = info.vip.icon || 'fa-gem';
+        if (vipTier === 'monthly') {
+          nameRowEl.className = 'mt-3 leqaa-vip-plaque-monthly';
+          tierIconR.className = `fa-solid ${iconCls} text-amber-200 text-[13px]`;
+          tierIconL.className = `fa-solid ${iconCls} text-amber-200 text-[13px]`;
+        } else if (vipTier === 'royal') {
+          nameRowEl.className = 'mt-3 leqaa-vip-plaque-royal';
+          tierIconR.className = `fa-solid ${iconCls} text-amber-400 text-[14px]`;
+          tierIconL.className = `fa-solid ${iconCls} text-amber-400 text-[14px]`;
+        } else {
+          tierIconL.className = `fa-solid ${iconCls} text-amber-500 text-[14px]`;
+          if (vipTier === 'weekly') tierIconR.className = `fa-solid ${iconCls} text-amber-500 text-[14px]`;
+        }
+      } else if (info.isRedName) {
         nameEl.classList.add('leqaa-max-name');
         nameEl.style.color = '';
       } else if (info.roleMeta.nameClass) {
@@ -443,19 +486,30 @@
         nameEl.style.color = 'var(--text-main)';
       }
 
-      document.getElementById('vipCrownIcon').classList.toggle('hidden', !info.isMax);
+      document.getElementById('vipCrownIcon').classList.toggle('hidden', !(info.isMax && !vipTier));
       document.getElementById('vipRedBadge').classList.toggle('hidden', !info.isMax);
       document.getElementById('verifiedIcon').classList.toggle('hidden', !info.isVerified);
 
-      document.getElementById('profileHeroSection')?.classList.toggle('leqaa-vip-profile-hero', info.isVip);
-      document.getElementById('profileAvatarBox')?.classList.toggle('is-vip-lg', info.isVip);
+      if (info.isVip && info.vip.vipTitle) {
+        customTitleEl.innerHTML = `<i class="fa-solid ${info.vip.icon} ml-1 text-[10px]"></i><span>${escapeHtml(info.vip.vipTitle)}</span>`;
+        customTitleEl.classList.remove('hidden');
+      } else {
+        customTitleEl.classList.add('hidden');
+      }
+
       document.getElementById('profileRolePillWrap').innerHTML = Laqaa.renderRolePillHtml(targetUid, profileData);
       document.getElementById('profileVipPlanWrap').innerHTML = info.isVip ? Laqaa.renderVipPillHtml(targetUid, profileData, true) : '';
       document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
       // Level, Points & Progress Bar
       const lvlPill = document.getElementById('levelBadgePill');
-      if (info.isMax) {
+      if (vipTier === 'royal') {
+        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#1d1710] border border-amber-400/70 text-amber-300 text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
+        lvlPill.innerHTML = info.isMax ? '<i class="fa-solid fa-crown ml-1 text-[10px]"></i>المستوى 100 MAX' : `<i class="fa-solid fa-crown ml-1 text-[10px]"></i>المستوى ${info.level} / 100`;
+      } else if (vipTier) {
+        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#b45309] to-[#f59e0b] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
+        lvlPill.innerHTML = info.isMax ? '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX' : `المستوى ${info.level} / 100`;
+      } else if (info.isMax) {
         lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#dc2626] to-[#f97316] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
         lvlPill.innerHTML = '<i class="fa-solid fa-lock ml-1 text-[10px]"></i>المستوى 100 MAX';
       } else {
@@ -583,7 +637,7 @@
               : '';
 
           const card = document.createElement('article');
-          card.className = 'w-full px-4 py-4 border-y animate-fade-in';
+          card.className = 'vip-surface-card w-full px-4 py-4 border-y animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <div class="flex items-center justify-between mb-2 gap-2">
@@ -621,7 +675,7 @@
         userFriends.forEach((f) => {
           const liveFriend = Laqaa.getLiveUser(f.uid, f);
           const card = document.createElement('div');
-          card.className = 'w-full px-4 py-3.5 border-y flex items-center justify-between gap-2 animate-fade-in';
+          card.className = 'vip-surface-card w-full px-4 py-3.5 border-y flex items-center justify-between gap-2 animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
@@ -695,7 +749,7 @@
           const repliesCount = t.replies ? Object.keys(t.replies).length : 0;
           const card = document.createElement('a');
           card.href = `./topic_view.html?id=${encodeURIComponent(t.id)}`;
-          card.className = 'block w-full px-4 py-3.5 border-y no-underline animate-fade-in';
+          card.className = 'vip-surface-card block w-full px-4 py-3.5 border-y no-underline animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <div class="text-[13.5px] font-bold mb-1.5" style="color: var(--text-main)">${escapeHtml(t.title)}</div>

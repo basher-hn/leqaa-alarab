@@ -568,7 +568,7 @@
         }
 
         return `
-          <article class="leqaa-card ${rank.isVip ? 'leqaa-vip-card' : ''} !rounded-[15px] p-3 flex flex-col gap-2.5 animate-fade-up">
+          <article class="leqaa-card ${Laqaa.getVipCardClass(m.uid, m)} !rounded-[15px] p-3 flex flex-col gap-2.5 animate-fade-up">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 ${Laqaa.renderAvatarHtml(m.uid, m, { sizeClass: 'w-[42px] h-[42px]', showOnline: true, isBlocked: m.banned })}
@@ -578,7 +578,7 @@
                     ${Laqaa.renderRolePillHtml(m.uid, m)}
                     ${rank.isVip ? Laqaa.renderVipPillHtml(m.uid, m, true) : ''}${rank.isMax ? '<span class="leqaa-role-pill leqaa-pill-max">MAX V</span>' : ''}
                   </div>
-                  <div class="text-[11px] font-medium mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
+                  <div class="vip-muted-text text-[11px] font-medium mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
                     <span class="font-bold" style="color: var(--primary-title)">${rank.pts.toLocaleString('en-US')} نقطة</span>
                     <span>•</span>
                     <span>المستوى ${rank.level}</span>
@@ -772,29 +772,40 @@
         return Laqaa.toast('اشتراك VIP الدائم حصري للمدير العام فقط', 'fa-lock');
       }
 
-      const planMeta = window.LaqaaFB.VIP_PLANS[planId];
-      if (!planMeta) return;
+      const planMeta = window.LaqaaFB?.VIP_PLANS?.[planId];
+      if (!planMeta) return Laqaa.toast('تأكد من رفع ملف firebase-config.js الجديد وتحديث الصفحة');
 
       const now = window.LaqaaFB.getServerNow();
       const vipUntil = (planId === 'none' || planId === 'permanent') ? 0 : (now + planMeta.durationMs);
       const { db, ref, update, sendNotification } = window.LaqaaFB;
 
-      await update(ref(db, `users/${m.uid}`), {
-        vipPlan: planId,
-        vipUntil
-      });
-      await addLog(planId === 'none' ? `إلغاء اشتراك VIP عن ${m.name}` : `تفعيل ${planMeta.label} للعضو ${m.name}`);
-      if (m.uid !== window.LaqaaFB.ADMIN_UID) {
-        await sendNotification(m.uid, {
-          type: 'vip',
-          text: planId === 'none'
-            ? 'تم إنهاء اشتراك VIP الخاص بحسابك من قِبل الإدارة'
-            : `مبروك! تم تفعيل ${planMeta.label} على حسابك بجميع المزايا الذهبية`,
-          link: './profile.html'
+      try {
+        await update(ref(db, `users/${m.uid}`), {
+          vipPlan: planId,
+          vipUntil
         });
+        await addLog(planId === 'none' ? `إلغاء اشتراك VIP عن ${m.name}` : `تفعيل ${planMeta.label} للعضو ${m.name}`);
+        if (m.uid !== window.LaqaaFB.ADMIN_UID) {
+          await sendNotification(m.uid, {
+            type: 'vip',
+            text: planId === 'none'
+              ? 'تم إنهاء اشتراك VIP الخاص بحسابك من قِبل الإدارة'
+              : `مبروك! تم تفعيل ${planMeta.label} على حسابك بجميع المزايا الذهبية`,
+            link: './profile.html'
+          });
+        }
+        closeModal('vipModal');
+        Laqaa.toast(planId === 'none' ? `تم إلغاء VIP عن ${m.name}` : `تم تفعيل ${planMeta.label} لـ ${m.name}`, 'fa-gem');
+      } catch (err) {
+        console.error('applyVipPlan error:', err);
+        const denied = String(err?.code || err?.message || '').toLowerCase().includes('permission');
+        Laqaa.toast(
+          denied
+            ? 'فشل التفعيل: انشر ملف database.rules.json الجديد في Firebase Console أولاً'
+            : 'حدث خطأ أثناء تفعيل باقة VIP',
+          'fa-triangle-exclamation'
+        );
       }
-      closeModal('vipModal');
-      Laqaa.toast(planId === 'none' ? `تم إلغاء VIP عن ${m.name}` : `تم تفعيل ${planMeta.label} لـ ${m.name}`, 'fa-gem');
     };
 
     // Admin/Owner: Ban / Unban
