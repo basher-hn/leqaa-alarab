@@ -263,10 +263,20 @@
       chatView.classList.remove('hidden');
       chatView.classList.add('flex');
 
-      const { db, ref, onValue } = window.LaqaaFB;
+      const { db, ref, onValue, update } = window.LaqaaFB;
       onValue(ref(db, `private_messages/${activeChatId}`), (snap) => {
         if (activeChatId !== getChatId(myUid, peerUid)) return;
         currentMsgs = snap.exists() ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
+        // Mark incoming unread messages as read
+        const markReadUpdates = {};
+        currentMsgs.forEach((m) => {
+          if (m.to === myUid && m.read === false) {
+            markReadUpdates[`${m.id}/read`] = true;
+          }
+        });
+        if (Object.keys(markReadUpdates).length > 0) {
+          update(ref(db, `private_messages/${activeChatId}`), markReadUpdates).catch(() => {});
+        }
         renderPrivateMessages();
       });
     };
@@ -438,15 +448,8 @@
           to: activePeerUid,
           text,
           image: imageUrl,
-          edited: false,
-          createdAt: Date.now()
-        });
-        const me = Laqaa.getUser();
-        await push(ref(db, `notifications/${activePeerUid}`), {
-          type: 'message',
-          text: `أرسل لك ${me.name || 'عضو'} رسالة خاصة جديدة`,
-          link: `./messages.html?uid=${myUid}`,
           read: false,
+          edited: false,
           createdAt: Date.now()
         });
         chatTextInput.value = '';
