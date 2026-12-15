@@ -189,6 +189,22 @@
           Laqaa._counts = cur;
           Laqaa.updateBadges(cur);
         });
+        onValue(ref(db, 'private_messages'), (snap) => {
+          let unreadMsgs = 0;
+          if (snap.exists()) {
+            const chats = snap.val();
+            Object.values(chats).forEach((chatObj) => {
+              if (!chatObj) return;
+              Object.values(chatObj).forEach((m) => {
+                if (m && m.to === user.uid && m.read === false) unreadMsgs++;
+              });
+            });
+          }
+          const cur = Laqaa._counts || { messages: 0, friends: 0, notifications: 0 };
+          cur.messages = unreadMsgs;
+          Laqaa._counts = cur;
+          Laqaa.updateBadges(cur);
+        });
       }
     } else {
       Laqaa.setUser(null);
