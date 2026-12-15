@@ -72,27 +72,27 @@
         return;
       }
 
-      box.innerHTML = list.map((u) => `
-        <article class="leqaa-card p-3 flex items-center justify-between gap-2.5">
-          <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
-            <div class="relative shrink-0">
-              <img src="${u.avatar || './logo.png'}" class="w-11 h-11 rounded-full object-cover border border-slate-200" />
-              <span class="absolute bottom-0 left-0 w-3 h-3 rounded-full border-2 border-white ${u.online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[13.5px] font-extrabold truncate ${u.role === 'admin' ? 'text-red-600' : ''}" style="${u.role === 'admin' ? '' : 'color: var(--text-main)'}">${escapeHtml(u.name || 'عضو')}</span>
-                <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">${escapeHtml(u.badge || 'عضو')}</span>
+      box.innerHTML = list.map((u) => {
+        const rank = Laqaa.calcRank(u.points || 0, u);
+        return `
+          <article class="leqaa-card p-3 flex items-center justify-between gap-2.5">
+            <a href="./profile.html?uid=${encodeURIComponent(u.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
+              ${Laqaa.renderAvatarHtml(u.uid, u, { sizeClass: 'w-11 h-11', showOnline: true })}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13.5px] font-extrabold', style: 'color: var(--text-main)' })}
+                  <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">${escapeHtml(u.badge || (rank.isAdmin ? 'مدير' : 'عضو'))}</span>
+                </div>
+                <div class="text-[11px] font-semibold truncate mt-0.5" style="color: var(--text-muted)">
+                  ${escapeHtml(u.country || 'العراق 🇮🇶')} • ${rank.pts.toLocaleString('en-US')} نقطة • ${rank.tierText}
+                </div>
               </div>
-              <div class="text-[11px] font-semibold truncate mt-0.5" style="color: var(--text-muted)">
-                ${escapeHtml(u.country || 'العراق 🇮🇶')} • ${u.points || 0} نقطة
-              </div>
-            </div>
-          </a>
-          <a href="./messages.html?uid=${encodeURIComponent(u.uid)}" class="leqaa-icon-btn !rounded-full" title="مراسلة">
-            <i class="fa-solid fa-envelope text-[13px]"></i>
-          </a>
-        </article>`).join('');
+            </a>
+            <a href="./messages.html?uid=${encodeURIComponent(u.uid)}" class="leqaa-icon-btn !rounded-full shrink-0" title="مراسلة">
+              <i class="fa-solid fa-envelope text-[13px]"></i>
+            </a>
+          </article>`;
+      }).join('');
     }
 
     document.getElementById('searchMembers').addEventListener('input', renderMembers);
@@ -112,13 +112,20 @@
       renderMembers();
     });
 
+    let membersStarted = false;
     function initMembers() {
-      if (!window.LaqaaFB) return;
+      if (membersStarted || !window.LaqaaFB) return;
+      membersStarted = true;
       const { db, ref, onValue } = window.LaqaaFB;
       onValue(ref(db, 'users'), (snap) => {
-        allMembers = snap.exists() ? Object.values(snap.val()) : [];
+        if (!snap.exists()) allMembers = [];
+        else {
+          const val = snap.val();
+          allMembers = Object.keys(val).map((k) => ({ uid: k, ...val[k] }));
+        }
         renderMembers();
       });
+      setInterval(renderMembers, 30000);
     }
 
     if (window.LaqaaFB) initMembers();
