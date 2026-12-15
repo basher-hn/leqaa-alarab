@@ -8,13 +8,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
-  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
 
@@ -36,7 +33,6 @@
 <body data-layout="none" data-page="auth">
 
   <div id="appShell" class="app-shell">
-    <!-- Top Mini Controls (Theme + Home) -->
     <div class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
       <a href="./index.html" class="pointer-events-auto w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center active:scale-95 transition" title="الرئيسية">
         <i class="fa-solid fa-house text-[14px]"></i>
@@ -141,87 +137,93 @@
       <!-- 4. TAB 2: REGISTER PANEL -->
       <main id="registerPanel" class="hidden px-4 mt-4 animate-panel">
         <div class="leqaa-card p-5 space-y-4">
-          <div class="rounded-2xl p-3.5 text-center border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
-            <div class="w-10 h-10 rounded-full bg-white text-[#2463eb] flex items-center justify-center mx-auto mb-2 text-[16px] shadow-xs">
-              <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <h2 class="text-[13.5px] font-extrabold mb-1" style="color: var(--primary-title)">انضم إلى مجتمع لقاء العرب</h2>
-            <p class="text-[11.5px] leading-relaxed font-medium" style="color: var(--text-muted)">
-              سجّل بضغطة زر عبر حساب جوجل (Gmail) أو أنشئ حسابك بالبريد الإلكتروني.
-            </p>
+          <div id="regClosedBanner" class="hidden rounded-2xl p-3.5 text-center border bg-amber-50 border-amber-200 text-amber-800">
+            <i class="fa-solid fa-lock text-[20px] mb-1 block"></i>
+            <div class="text-[13px] font-extrabold">التسجيل مغلق مؤقتاً من قِبل الإدارة</div>
+            <p class="text-[11.5px] mt-0.5">يمكن للأعضاء المسجلين مسبقاً تسجيل الدخول بشكل طبيعي.</p>
           </div>
 
-          <!-- Quick Google Register -->
-          <button id="googleRegisterBtn" type="button"
-            class="w-full p-3.5 rounded-2xl border-2 border-[#2463eb]/30 hover:border-[#2463eb] flex items-center justify-between gap-3 active:scale-[0.98] transition cursor-pointer"
-            style="background: var(--surface-soft)">
-            <div class="flex items-center gap-3 min-w-0 text-right">
-              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                <i class="fa-brands fa-google google-icon-colored text-[20px]"></i>
+          <div id="regFormWrapper" class="space-y-4">
+            <div class="rounded-2xl p-3.5 text-center border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+              <div class="w-10 h-10 rounded-full bg-white text-[#2463eb] flex items-center justify-center mx-auto mb-2 text-[16px] shadow-xs">
+                <i class="fa-solid fa-shield-halved"></i>
               </div>
-              <div class="min-w-0">
-                <div class="text-[13px] font-extrabold leading-snug" style="color: var(--text-main)">التسجيل السريع عبر جوجل</div>
-                <div class="text-[11px] font-semibold truncate" style="color: var(--text-muted)">حساب موثّق وفوري بدون كلمة مرور</div>
-              </div>
+              <h2 class="text-[13.5px] font-extrabold mb-1" style="color: var(--primary-title)">انضم إلى مجتمع لقاء العرب</h2>
+              <p class="text-[11.5px] leading-relaxed font-medium" style="color: var(--text-muted)">
+                سجّل بضغطة زر عبر حساب جوجل (Gmail) أو أنشئ حسابك بالبريد الإلكتروني.
+              </p>
             </div>
-            <i class="fa-solid fa-chevron-left text-[#2463eb] text-[12px]"></i>
-          </button>
 
-          <div class="flex items-center gap-3">
-            <div class="flex-1 h-px" style="background: var(--border)"></div>
-            <span class="text-[11px] font-bold" style="color: var(--text-muted)">أو بالبريد الإلكتروني</span>
-            <div class="flex-1 h-px" style="background: var(--border)"></div>
-          </div>
-
-          <!-- Email Registration Form -->
-          <form id="registerForm" class="space-y-3" novalidate>
-            <div>
-              <label for="regName" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الاسم الظاهر</label>
-              <input id="regName" type="text" maxlength="30" required placeholder="مثال: بشير العراقي"
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] outline-none" />
-            </div>
-            <div>
-              <label for="regEmail" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">البريد الإلكتروني</label>
-              <input id="regEmail" type="email" dir="ltr" required placeholder="yourname@gmail.com"
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] text-left outline-none" />
-            </div>
-            <div>
-              <label for="regPassword" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">كلمة المرور (6 أحرف على الأقل)</label>
-              <input id="regPassword" type="password" minlength="6" required placeholder="••••••••"
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] outline-none" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label for="regGender" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الجنس</label>
-                <select id="regGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
-                  <option value="ذكر">ذكر</option>
-                  <option value="أنثى">أنثى</option>
-                </select>
+            <button id="googleRegisterBtn" type="button"
+              class="w-full p-3.5 rounded-2xl border-2 border-[#2463eb]/30 hover:border-[#2463eb] flex items-center justify-between gap-3 active:scale-[0.98] transition cursor-pointer"
+              style="background: var(--surface-soft)">
+              <div class="flex items-center gap-3 min-w-0 text-right">
+                <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                  <i class="fa-brands fa-google google-icon-colored text-[20px]"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-extrabold leading-snug" style="color: var(--text-main)">التسجيل السريع عبر جوجل</div>
+                  <div class="text-[11px] font-semibold truncate" style="color: var(--text-muted)">حساب موثّق وفوري بدون كلمة مرور</div>
+                </div>
               </div>
-              <div>
-                <label for="regCountry" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الدولة</label>
-                <select id="regCountry" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
-                  <option value="العراق 🇮🇶">العراق 🇮🇶</option>
-                  <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
-                  <option value="مصر 🇪🇬">مصر 🇪🇬</option>
-                  <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
-                  <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
-                  <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
-                  <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
-                  <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
-                </select>
-              </div>
-            </div>
-            <button id="regSubmitBtn" type="submit"
-              class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_6px_16px_rgba(36,99,235,0.26)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
-              <i class="fa-solid fa-user-plus"></i>
-              <span>إنشاء الحساب والدخول</span>
+              <i class="fa-solid fa-chevron-left text-[#2463eb] text-[12px]"></i>
             </button>
-          </form>
+
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-px" style="background: var(--border)"></div>
+              <span class="text-[11px] font-bold" style="color: var(--text-muted)">أو بالبريد الإلكتروني</span>
+              <div class="flex-1 h-px" style="background: var(--border)"></div>
+            </div>
+
+            <form id="registerForm" class="space-y-3" novalidate>
+              <div>
+                <label for="regName" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الاسم الظاهر</label>
+                <input id="regName" type="text" maxlength="30" required placeholder="مثال: بشير العراقي"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] outline-none" />
+              </div>
+              <div>
+                <label for="regEmail" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">البريد الإلكتروني</label>
+                <input id="regEmail" type="email" dir="ltr" required placeholder="yourname@gmail.com"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] text-left outline-none" />
+              </div>
+              <div>
+                <label for="regPassword" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">كلمة المرور (6 أحرف على الأقل)</label>
+                <input id="regPassword" type="password" minlength="6" required placeholder="••••••••"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-[13px] outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="regGender" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الجنس</label>
+                  <select id="regGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
+                    <option value="ذكر">ذكر</option>
+                    <option value="أنثى">أنثى</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="regCountry" class="block text-[11.5px] font-bold mb-1" style="color: var(--primary-title)">الدولة</label>
+                  <select id="regCountry" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-[12.5px] outline-none">
+                    <option value="العراق 🇮🇶">العراق 🇮🇶</option>
+                    <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
+                    <option value="مصر 🇪🇬">مصر 🇪🇬</option>
+                    <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
+                    <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
+                    <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
+                    <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
+                    <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
+                  </select>
+                </div>
+              </div>
+              <button id="regSubmitBtn" type="submit"
+                class="w-full py-2.5 rounded-xl bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] text-white text-[13px] font-bold shadow-[0_6px_16px_rgba(36,99,235,0.26)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>إنشاء الحساب والدخول</span>
+              </button>
+            </form>
+          </div>
         </div>
       </main>
 
-      <!-- 5. TAB 3: FORGOT PASSWORD PANEL (Real Firebase Password Reset) -->
+      <!-- 5. TAB 3: FORGOT PASSWORD PANEL -->
       <main id="forgotPanel" class="hidden px-4 mt-4 animate-panel">
         <div class="leqaa-card p-5">
           <div class="text-center mb-4">
@@ -260,6 +262,26 @@
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
+    let registrationOpen = true;
+
+    function syncRegState() {
+      const closed = !registrationOpen;
+      document.getElementById('regClosedBanner').classList.toggle('hidden', !closed);
+      document.getElementById('regFormWrapper').classList.toggle('hidden', closed);
+    }
+
+    function watchRegSetting() {
+      if (!window.LaqaaFB) return;
+      const { db, ref, onValue } = window.LaqaaFB;
+      onValue(ref(db, 'settings/registrationOpen'), (snap) => {
+        registrationOpen = snap.val() !== false;
+        syncRegState();
+      });
+    }
+
+    if (window.LaqaaFB) watchRegSetting();
+    else window.addEventListener('laqaa:fb-ready', watchRegSetting);
+
     document.addEventListener('DOMContentLoaded', () => {
       const tabLoginBtn = document.getElementById('tabLoginBtn');
       const tabRegisterBtn = document.getElementById('tabRegisterBtn');
@@ -289,7 +311,6 @@
       tabForgotBtn.addEventListener('click', () => switchTab('forgot'));
       document.getElementById('loginToForgotLink').addEventListener('click', () => switchTab('forgot'));
 
-      // Toggle password visibility
       const loginPassword = document.getElementById('loginPassword');
       document.getElementById('toggleLoginPassBtn').addEventListener('click', () => {
         const isPass = loginPassword.type === 'password';
@@ -311,14 +332,22 @@
         return map[code] || 'حدث خطأ أثناء العملية، حاول مرة أخرى';
       }
 
-      // Google Sign-In (Login & Register)
       async function handleGoogleAuth() {
         if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال بالخادم...');
-        const { auth, googleProvider, signInWithPopup, ensureUserProfile } = window.LaqaaFB;
+        const { auth, db, ref, get, signOut, googleProvider, signInWithPopup, ensureUserProfile, ADMIN_UID } = window.LaqaaFB;
         try {
           Laqaa.toast('جاري فتح حساب جوجل...');
           const res = await signInWithPopup(auth, googleProvider);
-          await ensureUserProfile(res.user);
+          const existingSnap = await get(ref(db, `users/${res.user.uid}`));
+          if (!existingSnap.exists() && !registrationOpen && res.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            return Laqaa.toast('عذراً، التسجيل للأعضاء الجدد مغلق حالياً');
+          }
+          const profile = await ensureUserProfile(res.user);
+          if (profile?.banned && res.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            return Laqaa.toast(`تم حظر هذا الحساب: ${profile.banInfo || 'مخالفة القوانين'}`);
+          }
           Laqaa.toast('أهلاً بك في لقاء العرب!');
           setTimeout(() => { window.location.href = './index.html'; }, 700);
         } catch (err) {
@@ -329,7 +358,6 @@
       document.getElementById('googleLoginBtn').addEventListener('click', handleGoogleAuth);
       document.getElementById('googleRegisterBtn').addEventListener('click', handleGoogleAuth);
 
-      // Email Login
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال...');
@@ -340,9 +368,13 @@
         const btn = document.getElementById('loginSubmitBtn');
         btn.disabled = true;
         try {
-          const { auth, signInWithEmailAndPassword, ensureUserProfile } = window.LaqaaFB;
+          const { auth, signInWithEmailAndPassword, signOut, ensureUserProfile, ADMIN_UID } = window.LaqaaFB;
           const res = await signInWithEmailAndPassword(auth, email, pass);
-          await ensureUserProfile(res.user);
+          const profile = await ensureUserProfile(res.user);
+          if (profile?.banned && res.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            return Laqaa.toast(`تم حظر هذا الحساب: ${profile.banInfo || 'مخالفة القوانين'}`);
+          }
           Laqaa.toast('تم تسجيل الدخول بنجاح');
           setTimeout(() => { window.location.href = './index.html'; }, 600);
         } catch (err) {
@@ -352,10 +384,10 @@
         }
       });
 
-      // Email Registration
       document.getElementById('registerForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال...');
+        if (!registrationOpen) return Laqaa.toast('التسجيل مغلق مؤقتاً من قِبل الإدارة');
         const name = document.getElementById('regName').value.trim();
         const email = document.getElementById('regEmail').value.trim();
         const pass = document.getElementById('regPassword').value;
@@ -382,7 +414,6 @@
         }
       });
 
-      // Forgot Password Reset
       document.getElementById('forgotForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!window.LaqaaFB) return Laqaa.toast('جاري تحميل الاتصال...');
