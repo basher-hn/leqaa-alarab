@@ -44,7 +44,6 @@
     <!-- VIEW 1: INBOX -->
     <div id="inboxView" class="flex flex-col flex-1 overflow-hidden">
       <main class="app-main no-scrollbar px-3 pt-3 pb-6 flex flex-col gap-2.5">
-        <!-- Search & Filter Bar -->
         <section class="leqaa-card !rounded-[15px] p-2.5 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <h1 class="text-[15px] font-extrabold" style="color: var(--primary-title)">الرسائل الخاصة</h1>
@@ -61,6 +60,7 @@
 
           <div id="inboxFilterTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button type="button" data-filter="all" class="inbox-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#2463eb] text-white cursor-pointer whitespace-nowrap">الكل</button>
+            <button type="button" data-filter="unread" class="inbox-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">غير مقروءة</button>
             <button type="button" data-filter="online" class="inbox-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">المتصلون</button>
             <button type="button" data-filter="blocked" class="inbox-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">المحظورون</button>
           </div>
@@ -74,7 +74,6 @@
 
     <!-- VIEW 2: ACTIVE PRIVATE CHAT -->
     <div id="chatView" class="hidden flex-1 flex-col overflow-hidden">
-      <!-- Blue Header with 3 Frosted Buttons (Back, Delete Chat, Block User) -->
       <div class="px-3 pt-2.5 shrink-0 z-10">
         <header class="blue-grad rounded-[16px] px-3 py-2.5 flex items-center justify-between gap-2 shadow-[0_8px_20px_rgba(36,99,235,0.22)]">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -96,12 +95,10 @@
         </header>
       </div>
 
-      <!-- Messages Area -->
       <div class="flex-1 px-3 py-2.5 overflow-hidden flex flex-col">
         <main id="chatMessagesArea" class="chat-wallpaper flex-1 rounded-[18px] border p-3 overflow-y-auto no-scrollbar flex flex-col gap-2.5" style="border-color: var(--border)"></main>
       </div>
 
-      <!-- Composer / Blocked Bar -->
       <div class="border-t px-3 py-2.5 shrink-0 relative" style="background: var(--surface); border-color: var(--border-soft)">
         <div id="chatBlockedBar" class="hidden bg-red-50 border border-red-200 rounded-[12px] px-3 py-2.5 flex items-center justify-between gap-2">
           <span class="text-[11.5px] font-bold text-red-700">لقد قمت بحظر هذا المستخدم</span>
@@ -144,7 +141,7 @@
       </div>
     </div>
 
-    <!-- MESSAGE LONG-PRESS ACTION SHEET (Copy / Edit / Delete) -->
+    <!-- MESSAGE LONG-PRESS ACTION SHEET -->
     <div id="msgActionModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
@@ -175,10 +172,16 @@
 
     let myUid = null;
     let allUsers = {};
+    let chatMetaByPeer = {};
+    let rawMetaByPeer = {};
+    let hasRawMeta = false;
     let blockedUids = new Set(JSON.parse(localStorage.getItem('leqaa_blocked') || '[]'));
     let inboxFilter = 'all';
     let activePeerUid = null;
     let activeChatId = null;
+    let activeChatUnsub = null;
+    let inboxUnsubs = [];
+    let handledRequestedPeer = false;
     let currentMsgs = [];
     let activeActionMsg = null;
     let editingMsgId = null;
@@ -197,16 +200,39 @@
     function getChatId(u1, u2) { return [u1, u2].sort().join('_'); }
     function formatTime(ts) { return ts ? new Date(ts).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) : ''; }
 
+    function getPeerSummary(peerUid) {
+      if (hasRawMeta && rawMetaByPeer[peerUid]) return rawMetaByPeer[peerUid];
+      return chatMetaByPeer[peerUid] || { unread: 0, lastText: '', lastAt: 0 };
+    }
+
     function renderInbox() {
       const q = document.getElementById('inboxSearchInput').value.trim().toLowerCase();
       const peers = Object.keys(allUsers)
-        .map((k) => ({ uid: k, ...allUsers[k] }))
+        .map((k) => {
+          const u = allUsers[k];
+          const meta = getPeerSummary(k);
+          return { uid: k, ...u, unread: meta.unread || 0, lastText: meta.lastText || '', lastAt: meta.lastAt || 0 };
+        })
         .filter((u) => {
-          if (u.uid === myUid) return false;
+          if (u.uid === myUid || u.banned) return false;
           const isBlk = blockedUids.has(u.uid);
           const mQ = !q || (u.name || '').toLowerCase().includes(q);
-          const mF = inboxFilter === 'all' || (inboxFilter === 'online' && u.online && !isBlk) || (inboxFilter === 'blocked' && isBlk);
+          const mF =
+            inboxFilter === 'all' ||
+            (inboxFilter === 'unread' && u.unread > 0 && !isBlk) ||
+            (inboxFilter === 'online' && u.online && u.appearOnline !== false && !isBlk) ||
+            (inboxFilter === 'blocked' && isBlk);
           return mQ && mF;
+        })
+        .sort((a, b) => {
+          // 1. غير المقروءة أولاً
+          if ((b.unread > 0 ? 1 : 0) !== (a.unread > 0 ? 1 : 0)) return (b.unread > 0 ? 1 : 0) - (a.unread > 0 ? 1 : 0);
+          // 2. الأحدث تفاعلاً
+          if ((b.lastAt || 0) !== (a.lastAt || 0)) return (b.lastAt || 0) - (a.lastAt || 0);
+          // 3. المتصلون أولاً
+          const aOn = a.online && a.appearOnline !== false ? 1 : 0;
+          const bOn = b.online && b.appearOnline !== false ? 1 : 0;
+          return bOn - aOn;
         });
 
       if (!peers.length) {
@@ -216,20 +242,33 @@
 
       conversationsList.innerHTML = peers.map((u) => {
         const isBlk = blockedUids.has(u.uid);
+        const isOn = u.online && u.appearOnline !== false;
+        const hasUnread = !isBlk && u.unread > 0;
+        const subText = isBlk
+          ? 'محظور'
+          : (u.lastText || (isOn ? 'متصل الآن' : 'غير متصل'));
+
         return `
           <article onclick="openPrivateChat('${u.uid}')"
-            class="leqaa-card !rounded-[15px] p-3 border-r-[4px] ${isBlk ? 'border-r-[#ef4444]' : 'border-r-[#2463eb]'} flex items-center justify-between gap-2.5 cursor-pointer">
+            class="leqaa-card !rounded-[15px] p-3 border-r-[4px] ${isBlk ? 'border-r-[#ef4444]' : hasUnread ? 'border-r-[#ff4d67]' : 'border-r-[#2463eb]'} flex items-center justify-between gap-2.5 cursor-pointer">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <div class="relative w-[44px] h-[44px] shrink-0">
                 <img src="${u.avatar || './logo.png'}" class="w-[44px] h-[44px] rounded-[12px] object-cover border-2 border-white shadow-sm" />
-                <span class="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${isBlk ? 'bg-red-500' : u.online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                <span class="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${isBlk ? 'bg-red-500' : isOn ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
               </div>
               <div class="min-w-0 flex-1">
-                <div class="text-[13.5px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(u.name || 'عضو')}</div>
-                <div class="text-[11px] font-semibold" style="color: ${isBlk ? '#ef4444' : 'var(--text-muted)'}">${isBlk ? 'محظور' : u.online ? 'متصل الآن' : 'غير متصل'}</div>
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-[13.5px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(u.name || 'عضو')}</span>
+                  ${u.lastAt ? `<span class="text-[10px] shrink-0" style="color: var(--text-muted)">${formatTime(u.lastAt)}</span>` : ''}
+                </div>
+                <div class="text-[11px] truncate mt-0.5 ${hasUnread ? 'font-bold' : 'font-semibold'}" style="color: ${isBlk ? '#ef4444' : hasUnread ? 'var(--text-main)' : 'var(--text-muted)'}">
+                  ${escapeHtml(subText)}
+                </div>
               </div>
             </div>
-            <span class="text-[11px] font-bold px-3 py-1 rounded-full shrink-0" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">مراسلة</span>
+            ${hasUnread
+              ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#ff4d67] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${u.unread > 99 ? '99+' : u.unread}</span>`
+              : `<span class="text-[11px] font-bold px-3 py-1 rounded-full shrink-0" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">مراسلة</span>`}
           </article>`;
       }).join('');
     }
@@ -240,17 +279,27 @@
       document.getElementById('chatBlockedBar').classList.toggle('hidden', !isBlk);
       document.getElementById('chatComposerWrap').classList.toggle('hidden', isBlk);
       const peer = allUsers[activePeerUid] || {};
-      document.getElementById('chatHeaderStatus').textContent = isBlk ? 'محظور' : (peer.online ? 'متصل الآن' : 'غير متصل');
+      const isOn = peer.online && peer.appearOnline !== false;
+      document.getElementById('chatHeaderStatus').textContent = isBlk ? 'محظور' : (isOn ? 'متصل الآن' : 'غير متصل');
       const dot = document.getElementById('chatHeaderDot');
       if (dot) {
         dot.className = `absolute -bottom-0.5 -left-0.5 w-3 h-3 rounded-full border-2 border-white ${
-          isBlk ? 'bg-red-500' : (peer.online ? 'bg-[#22c55e]' : 'bg-slate-400')
+          isBlk ? 'bg-red-500' : (isOn ? 'bg-[#22c55e]' : 'bg-slate-400')
         }`;
+      }
+    }
+
+    function detachActiveChat() {
+      if (activeChatUnsub) {
+        activeChatUnsub();
+        activeChatUnsub = null;
       }
     }
 
     window.openPrivateChat = (peerUid) => {
       if (!myUid || !window.LaqaaFB) return;
+      detachActiveChat();
+
       activePeerUid = peerUid;
       activeChatId = getChatId(myUid, peerUid);
       const peer = allUsers[peerUid] || { name: 'عضو لقاء العرب', avatar: './logo.png' };
@@ -263,20 +312,15 @@
       chatView.classList.remove('hidden');
       chatView.classList.add('flex');
 
-      const { db, ref, onValue, update } = window.LaqaaFB;
-      onValue(ref(db, `private_messages/${activeChatId}`), (snap) => {
-        if (activeChatId !== getChatId(myUid, peerUid)) return;
-        currentMsgs = snap.exists() ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
-        // Mark incoming unread messages as read
-        const markReadUpdates = {};
-        currentMsgs.forEach((m) => {
-          if (m.to === myUid && m.read === false) {
-            markReadUpdates[`${m.id}/read`] = true;
-          }
-        });
-        if (Object.keys(markReadUpdates).length > 0) {
-          update(ref(db, `private_messages/${activeChatId}`), markReadUpdates).catch(() => {});
-        }
+      const { db, ref, onValue, markChatAsRead } = window.LaqaaFB;
+      const expectedChatId = activeChatId;
+
+      activeChatUnsub = onValue(ref(db, `private_messages/${expectedChatId}`), (snap) => {
+        if (activeChatId !== expectedChatId) return;
+        currentMsgs = snap.exists()
+          ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          : [];
+        markChatAsRead(myUid, peerUid, currentMsgs);
         renderPrivateMessages();
       });
     };
@@ -297,7 +341,7 @@
               <div class="flex items-center justify-end gap-1 mt-1 text-[9.5px]" style="color: var(--text-muted)">
                 ${m.edited ? '<span class="text-[#2463eb] font-bold">(معدّلة)</span>' : ''}
                 <span>${formatTime(m.createdAt)}</span>
-                ${isMe ? '<i class="fa-solid fa-check-double text-[#2463eb]"></i>' : ''}
+                ${isMe ? `<i class="fa-solid ${m.read ? 'fa-check-double text-[#2463eb]' : 'fa-check text-slate-400'}"></i>` : ''}
               </div>
             </div>
           </div>`;
@@ -305,7 +349,7 @@
       chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
     }
 
-    // Long-press on Private Message (Copy / Edit / Delete)
+    // Long-press on Private Message
     let lpTimer = null, holdEl = null;
     chatMessagesArea.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('.msg-bubble');
@@ -361,24 +405,24 @@
     document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
 
     document.getElementById('actionDeleteMsgBtn').addEventListener('click', async () => {
-      if (!activeActionMsg || !activeChatId) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `private_messages/${activeChatId}/${activeActionMsg.id}`));
+      if (!activeActionMsg || !activePeerUid || !myUid) return;
+      await window.LaqaaFB.deletePrivateMessage(myUid, activePeerUid, activeActionMsg.id);
       closeMsgAction();
       Laqaa.toast('تم حذف الرسالة');
     });
 
     // Header Actions
     document.getElementById('chatBackBtn').addEventListener('click', () => {
+      detachActiveChat();
       chatView.classList.add('hidden'); chatView.classList.remove('flex');
       inboxView.classList.remove('hidden');
       activePeerUid = null; activeChatId = null; cancelEdit();
+      renderInbox();
     });
 
     document.getElementById('deleteChatBtn').addEventListener('click', async () => {
-      if (!activeChatId || !confirm('حذف جميع الرسائل في هذه المحادثة؟')) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `private_messages/${activeChatId}`));
+      if (!activePeerUid || !myUid || !confirm('حذف جميع الرسائل في هذه المحادثة؟')) return;
+      await window.LaqaaFB.deleteConversation(myUid, activePeerUid);
       Laqaa.toast('تم مسح المحادثة');
     });
 
@@ -392,6 +436,7 @@
         Laqaa.toast('تم حظر المستخدم');
       }
       localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedUids)));
+      window.dispatchEvent(new CustomEvent('laqaa:blocked-changed'));
       updateChatBlockedUI();
       renderInbox();
     }
@@ -421,7 +466,7 @@
     // Send or Edit Message
     document.getElementById('chatComposerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!activeChatId || !myUid || blockedUids.has(activePeerUid)) return;
+      if (!activePeerUid || !myUid || blockedUids.has(activePeerUid)) return;
       const text = chatTextInput.value.trim();
 
       if (editingMsgId) {
@@ -442,21 +487,14 @@
           const up = await window.LaqaaFB.uploadToImgBB(pendingFile);
           imageUrl = up.url;
         }
-        const { db, ref, push } = window.LaqaaFB;
-        await push(ref(db, `private_messages/${activeChatId}`), {
-          from: myUid,
-          to: activePeerUid,
-          text,
-          image: imageUrl,
-          read: false,
-          edited: false,
-          createdAt: Date.now()
-        });
+        await window.LaqaaFB.sendPrivateMessage(myUid, activePeerUid, { text, image: imageUrl });
         chatTextInput.value = '';
         pendingFile = null;
         document.getElementById('chatImgFileInput').value = '';
         document.getElementById('chatImgPreviewStrip').classList.add('hidden');
         document.getElementById('emojiTray').classList.add('hidden');
+      } catch {
+        Laqaa.toast('تعذر إرسال الرسالة');
       } finally {
         btn.disabled = false;
       }
@@ -477,20 +515,74 @@
       renderInbox();
     });
 
-    window.addEventListener('laqaa:auth', (e) => {
-      const user = e.detail?.user;
+    function startMessagesApp(user) {
       if (!user) { window.location.href = './auth.html'; return; }
+      if (myUid === user.uid && inboxUnsubs.length) return;
+
+      inboxUnsubs.forEach((fn) => { try { fn(); } catch {} });
+      inboxUnsubs = [];
       myUid = user.uid;
+
       const { db, ref, onValue } = window.LaqaaFB;
-      onValue(ref(db, 'users'), (snap) => {
+
+      // 1. قائمة الأعضاء
+      inboxUnsubs.push(onValue(ref(db, 'users'), (snap) => {
         allUsers = snap.exists() ? snap.val() : {};
         renderInbox();
         if (activePeerUid) updateChatBlockedUI();
-        if (requestedPeerUid && !activePeerUid && allUsers[requestedPeerUid]) {
+        if (requestedPeerUid && !handledRequestedPeer && allUsers[requestedPeerUid]) {
+          handledRequestedPeer = true;
           openPrivateChat(requestedPeerUid);
         }
-      });
-    });
+      }));
+
+      // 2. فهرس محادثات العضو (سريع)
+      inboxUnsubs.push(onValue(ref(db, `user_chats/${myUid}`), (snap) => {
+        const map = {};
+        if (snap.exists()) {
+          const val = snap.val();
+          Object.keys(val).forEach((peerUid) => {
+            const c = val[peerUid];
+            if (!c) return;
+            map[peerUid] = {
+              unread: c.unreadIds ? Object.keys(c.unreadIds).length : 0,
+              lastText: c.lastText || '',
+              lastAt: c.lastAt || 0
+            };
+          });
+        }
+        chatMetaByPeer = map;
+        renderInbox();
+      }, () => {}));
+
+      // 3. قراءة احتياطية للمحادثات القديمة لعرض آخر رسالة والعدد الدقيق
+      inboxUnsubs.push(onValue(ref(db, 'private_messages'), (snap) => {
+        hasRawMeta = true;
+        const map = {};
+        if (snap.exists()) {
+          const allChats = snap.val();
+          Object.keys(allChats).forEach((chatId) => {
+            const parts = chatId.split('_');
+            if (parts.length !== 2 || !parts.includes(myUid)) return;
+            const peerUid = parts[0] === myUid ? parts[1] : parts[0];
+            const msgs = Object.values(allChats[chatId] || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            let unread = 0;
+            msgs.forEach((m) => { if (m && m.to === myUid && m.read !== true) unread++; });
+            const last = msgs[msgs.length - 1];
+            map[peerUid] = {
+              unread,
+              lastText: last ? (last.text || (last.image ? '📷 صورة' : '')) : '',
+              lastAt: last ? (last.createdAt || 0) : 0
+            };
+          });
+        }
+        rawMetaByPeer = map;
+        renderInbox();
+      }, () => { hasRawMeta = false; }));
+    }
+
+    window.addEventListener('laqaa:auth', (e) => startMessagesApp(e.detail?.user || null));
+    if (window.LaqaaFB?.authReady) startMessagesApp(window.LaqaaFB.currentUser);
   </script>
 </body>
 </html>
