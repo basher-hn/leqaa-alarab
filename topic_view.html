@@ -96,16 +96,11 @@
           <div class="rounded-[13px] p-2.5 border border-r-[3px] border-r-[#2463eb] flex items-center justify-between gap-2"
                style="background: var(--surface-soft); border-color: var(--border)">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <a id="tvAuthorLink" href="#" class="relative w-[44px] h-[44px] shrink-0 block">
-                <img id="tvAuthorAvatar" src="./logo.png" class="w-[44px] h-[44px] rounded-[11px] object-cover border border-slate-200 bg-slate-100" />
-                <span id="tvAuthorLevel" class="absolute -top-[6px] -right-[4px] bg-[#2463eb] text-white text-[8.5px] font-extrabold px-1.5 py-[1px] rounded-full ring-[1.5px] ring-white leading-none">
-                  Lv.1
-                </span>
-              </a>
+              <a id="tvAuthorLink" href="#" class="shrink-0 block no-underline"></a>
 
               <div class="min-w-0 flex-1">
                 <div class="flex items-center flex-wrap gap-1.5 mb-1">
-                  <span id="tvAuthorName" class="text-[12.5px] font-extrabold leading-none"></span>
+                  <span id="tvAuthorNameWrap"></span>
                   <span id="tvAuthorBadge" class="text-[10px] font-bold px-2 py-[2px] rounded-full border leading-none"
                         style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
                     عضو
@@ -328,16 +323,24 @@
       document.getElementById('breadcrumbTitle').textContent = topicData.title || 'عرض الموضوع';
       document.getElementById('topicTitleText').textContent = topicData.title || '';
 
-      const isAuthorAdmin = topicData.authorRole === 'admin';
-      const nameEl = document.getElementById('tvAuthorName');
-      nameEl.textContent = topicData.authorName || 'عضو';
-      nameEl.className = `text-[12.5px] font-extrabold leading-none ${isAuthorAdmin ? 'text-red-600' : ''}`;
-      if (!isAuthorAdmin) nameEl.style.color = 'var(--text-main)';
+      const liveAuthor = Laqaa.getLiveUser(topicData.authorUid, {
+        name: topicData.authorName,
+        avatar: topicData.authorAvatar,
+        role: topicData.authorRole,
+        badge: topicData.authorBadge,
+        level: topicData.authorLevel
+      });
 
-      document.getElementById('tvAuthorAvatar').src = topicData.authorAvatar || './logo.png';
-      document.getElementById('tvAuthorLink').href = `./profile.html?uid=${encodeURIComponent(topicData.authorUid || '')}`;
-      document.getElementById('tvAuthorLevel').textContent = `Lv.${topicData.authorLevel || 1}`;
-      document.getElementById('tvAuthorBadge').textContent = topicData.authorBadge || (isAuthorAdmin ? 'مدير' : 'عضو');
+      const authorLink = document.getElementById('tvAuthorLink');
+      authorLink.href = `./profile.html?uid=${encodeURIComponent(topicData.authorUid || '')}`;
+      authorLink.innerHTML = Laqaa.renderAvatarHtml(topicData.authorUid, liveAuthor, { sizeClass: 'w-[44px] h-[44px]', radiusClass: 'rounded-[11px]' });
+
+      document.getElementById('tvAuthorNameWrap').innerHTML = Laqaa.renderNameHtml(topicData.authorUid, liveAuthor, {
+        href: `./profile.html?uid=${encodeURIComponent(topicData.authorUid || '')}`,
+        className: 'text-[12.5px] font-extrabold leading-none',
+        style: 'color: var(--text-main)'
+      });
+      document.getElementById('tvAuthorBadge').textContent = liveAuthor.badge || (liveAuthor.rank.isAdmin ? 'مدير' : 'عضو');
       document.getElementById('tvDate').textContent = timeAgo(topicData.createdAt);
       document.getElementById('viewsCount').textContent = topicData.views || 1;
 
@@ -390,22 +393,23 @@
         const isLiked = currentUser && likesObj[currentUser.uid];
         const canDel = currentUser && (r.authorUid === currentUser.uid || adm);
         const contentHtml = r.html ? r.html : escapeHtml(r.text || '');
+        const liveR = Laqaa.getLiveUser(r.authorUid, {
+          name: r.authorName,
+          avatar: r.authorAvatar,
+          badge: r.authorBadge,
+          level: r.authorLevel
+        });
 
         return `
           <div class="border rounded-[13px] p-2.5 flex flex-col gap-2 animate-fade-up" style="background: var(--surface-soft); border-color: var(--border)">
             <div class="flex items-center justify-between gap-2 pb-1.5 border-b" style="border-color: var(--border-soft)">
               <a href="./profile.html?uid=${encodeURIComponent(r.authorUid || '')}" class="flex items-center gap-2 min-w-0 no-underline">
-                <div class="relative w-[34px] h-[34px] shrink-0">
-                  <img src="${r.authorAvatar || './logo.png'}" class="w-[34px] h-[34px] rounded-[9px] object-cover border border-slate-200" />
-                  <span class="absolute -top-[5px] -right-[4px] bg-[#2463eb] text-white text-[8px] font-bold px-1 py-[0.5px] rounded-full ring-1 ring-white leading-none">
-                    Lv.${r.authorLevel || 1}
-                  </span>
-                </div>
+                ${Laqaa.renderAvatarHtml(r.authorUid, liveR, { sizeClass: 'w-[36px] h-[36px]', radiusClass: 'rounded-[9px]', lvlSize: 'xs' })}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[12px] font-extrabold truncate" style="color: var(--text-main)">${escapeHtml(r.authorName || 'عضو')}</span>
+                    ${Laqaa.renderNameHtml(r.authorUid, liveR, { className: 'text-[12px] font-extrabold', style: 'color: var(--text-main)' })}
                     <span class="text-[9.5px] font-bold px-1.5 py-[1px] rounded-full border leading-none shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                      ${escapeHtml(r.authorBadge || 'عضو')}
+                      ${escapeHtml(liveR.badge || (liveR.rank.isAdmin ? 'مدير' : 'عضو'))}
                     </span>
                   </div>
                   <span class="text-[10px] font-medium block mt-0.5" style="color: var(--text-muted)">${timeAgo(r.createdAt)}</span>
@@ -446,13 +450,14 @@
     document.getElementById('shareTopicBtn').addEventListener('click', () => Laqaa.copyText(window.location.href, 'تم نسخ رابط الموضوع'));
     document.getElementById('quoteTopicBtn').addEventListener('click', () => {
       if (!topicData) return;
-      insertQuoteIntoEditor(topicData.authorName || 'الكاتب', document.getElementById('topicBodyText').innerText);
+      const liveA = Laqaa.getLiveUser(topicData.authorUid, { name: topicData.authorName });
+      insertQuoteIntoEditor(liveA.name || 'الكاتب', document.getElementById('topicBodyText').innerText);
       Laqaa.toast('تم اقتباس نص الموضوع');
     });
 
     document.getElementById('likeTopicBtn').addEventListener('click', async () => {
       if (!currentUser || !topicId) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
       const isLiked = topicData?.likes && topicData.likes[currentUser.uid];
       const r = ref(db, `forums/${topicId}/likes/${currentUser.uid}`);
       if (isLiked) {
@@ -461,6 +466,7 @@
         await set(r, true);
         if (topicData && topicData.authorUid && topicData.authorUid !== currentUser.uid) {
           const me = Laqaa.getUser();
+          await awardLikeOnce(`forums/${topicId}`, topicData.authorUid);
           await sendNotification(topicData.authorUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بموضوعك: ${topicData.title || ''}`,
@@ -474,12 +480,16 @@
     // Reply Actions
     window.quoteReply = (id) => {
       const r = repliesArr.find((x) => x.id === id);
-      if (r) { insertQuoteIntoEditor(r.authorName || 'عضو', r.text || 'صورة مرفقة'); Laqaa.toast('تم اقتباس الرد'); }
+      if (r) {
+        const liveR = Laqaa.getLiveUser(r.authorUid, { name: r.authorName });
+        insertQuoteIntoEditor(liveR.name || 'عضو', r.text || 'صورة مرفقة');
+        Laqaa.toast('تم اقتباس الرد');
+      }
     };
 
     window.toggleReplyLike = async (id) => {
       if (!currentUser || !topicId) return Laqaa.toast('سجّل الدخول أولاً');
-      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
       const r = repliesArr.find((x) => x.id === id);
       const liked = r && r.likes && r.likes[currentUser.uid];
       const refPath = ref(db, `forums/${topicId}/replies/${id}/likes/${currentUser.uid}`);
@@ -489,6 +499,7 @@
         await set(refPath, true);
         if (r && r.authorUid && r.authorUid !== currentUser.uid) {
           const me = Laqaa.getUser();
+          await awardLikeOnce(`forums/${topicId}/replies/${id}`, r.authorUid);
           await sendNotification(r.authorUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بردك في موضوع: ${topicData?.title || ''}`,
@@ -537,7 +548,7 @@
       pendingReplyFile = null; replyImageInput.value = ''; replyImagePreviewWrap.classList.add('hidden');
     });
 
-    // Submit Reply
+    // Submit Reply + Auto Points
     document.getElementById('submitReplyBtn').addEventListener('click', async () => {
       if (!currentUser) return Laqaa.toast('سجّل الدخول أولاً لإضافة رد');
       const plain = replyEditor.textContent.trim();
@@ -554,19 +565,21 @@
           const up = await window.LaqaaFB.uploadToImgBB(pendingReplyFile);
           imgUrl = up.url;
         }
-        const { db, ref, push, sendNotification } = window.LaqaaFB;
+        const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
         const u = Laqaa.getUser();
+        const rank = Laqaa.calcRank(u.points || 0, u);
         await push(ref(db, `forums/${topicId}/replies`), {
           authorUid: currentUser.uid,
           authorName: u.name || 'عضو',
           authorAvatar: u.avatar || './logo.png',
           authorBadge: u.badge || 'عضو',
-          authorLevel: u.level || 1,
+          authorLevel: rank.level,
           text: plain || 'صورة مرفقة',
           html,
           image: imgUrl,
           createdAt: Date.now()
         });
+        const ptRes = await awardPoints(currentUser.uid, 'reply');
         if (topicData && topicData.authorUid && topicData.authorUid !== currentUser.uid) {
           await sendNotification(topicData.authorUid, {
             type: 'reply',
@@ -580,7 +593,7 @@
         replyImagePreviewWrap.classList.add('hidden');
         colorPaletteBar.classList.add('hidden');
         emojiPickerBar.classList.add('hidden');
-        Laqaa.toast('تم نشر ردك بنجاح');
+        Laqaa.toast(ptRes?.delta ? `تم نشر ردك (+${ptRes.delta} نقطة)` : 'تم نشر ردك بنجاح');
       } catch {
         Laqaa.toast('حدث خطأ أثناء نشر الرد');
       } finally {
@@ -614,12 +627,14 @@
       }
     });
 
+    let topicStarted = false;
     function initTopicView() {
       if (!topicId) {
         document.getElementById('loadingBox').textContent = 'لم يتم تحديد موضوع.';
         return;
       }
-      if (!window.LaqaaFB) return;
+      if (topicStarted || !window.LaqaaFB) return;
+      topicStarted = true;
       const { db, ref, onValue, update, get } = window.LaqaaFB;
       get(ref(db, `forums/${topicId}/views`)).then((s) => {
         if (s.exists()) update(ref(db, `forums/${topicId}`), { views: (s.val() || 0) + 1 }).catch(() => {});
@@ -643,6 +658,9 @@
     }
 
     window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
+    window.addEventListener('laqaa:users-updated', () => {
+      if (topicData) renderTopic();
+    });
 
     if (window.LaqaaFB) {
       if (window.LaqaaFB.authReady) applyAuth(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
