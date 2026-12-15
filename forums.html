@@ -58,7 +58,7 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar px-3 pt-3 pb-6 flex flex-col gap-3">
 
-      <!-- 1. TOP CARD CONTAINER (Header Bar + Search + 3 Filter Tabs) -->
+      <!-- 1. TOP CARD CONTAINER -->
       <section class="leqaa-card !rounded-[18px] p-3 flex flex-col gap-2.5">
         <div class="rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2 shadow-[0_4px_12px_rgba(36,99,235,0.2)]"
              style="background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%);">
@@ -72,7 +72,6 @@
           </span>
         </div>
 
-        <!-- Clean Search Input -->
         <div class="relative flex items-center rounded-[12px] h-[40px] px-3 border transition" style="background: var(--surface-soft); border-color: var(--border)">
           <input id="searchInput" type="text" autocomplete="off"
                  placeholder="ابحث بعنوان الموضوع أو اسم الكاتب..."
@@ -80,7 +79,6 @@
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-[13px] shrink-0"></i>
         </div>
 
-        <!-- 3 Compact Filter Buttons -->
         <div id="filterTabs" class="grid grid-cols-3 gap-1.5" role="tablist">
           <button type="button" data-tab="latest"
             class="tab-btn flex items-center justify-center gap-1 py-2 px-1 rounded-[10px] text-[11.5px] font-bold bg-[#2463eb] text-white shadow-[0_3px_10px_rgba(36,99,235,0.22)] transition cursor-pointer whitespace-nowrap">
@@ -118,7 +116,7 @@
       </section>
     </main>
 
-    <!-- 4. CREATE NEW TOPIC MODAL (Rich Text Editor with 7 Tools) -->
+    <!-- 4. CREATE NEW TOPIC MODAL -->
     <div id="createTopicModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[3px] items-center justify-center p-3 z-50 overflow-y-auto no-scrollbar">
       <div class="w-full max-w-[374px] rounded-[20px] p-3 shadow-2xl border animate-fade-up my-auto" style="background: var(--surface); border-color: var(--border)">
         <div class="rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2 mb-2.5 shadow-[0_4px_12px_rgba(36,99,235,0.2)]"
@@ -242,7 +240,8 @@
     function renderTopics() {
       const q = searchQuery.trim().toLowerCase();
       let list = topics.filter((t) => {
-        const mQ = !q || (t.title || '').toLowerCase().includes(q) || (t.authorName || '').toLowerCase().includes(q);
+        const liveAuthor = Laqaa.getLiveUser(t.authorUid, { name: t.authorName });
+        const mQ = !q || (t.title || '').toLowerCase().includes(q) || (liveAuthor.name || '').toLowerCase().includes(q);
         const mTab = activeTab === 'mine' ? (currentUser && t.authorUid === currentUser.uid) : true;
         return mQ && mTab;
       });
@@ -272,18 +271,20 @@
         const isLiked = currentUser && likesObj[currentUser.uid];
         const repliesCount = topic.replies ? Object.keys(topic.replies).length : 0;
         const canDelete = currentUser && (topic.authorUid === currentUser.uid || isAdm);
-        const isAuthorAdmin = topic.authorRole === 'admin';
-        const authorLvl = topic.authorLevel || 1;
+        const liveAuthor = Laqaa.getLiveUser(topic.authorUid, {
+          name: topic.authorName,
+          avatar: topic.authorAvatar,
+          role: topic.authorRole,
+          badge: topic.authorBadge,
+          level: topic.authorLevel
+        });
 
         return `
           <article class="leqaa-card !rounded-[16px] py-3 px-3 border-r-[3px] border-r-[#2463eb] overflow-hidden animate-fade-up">
             <div class="flex items-start justify-between gap-2.5">
               <div class="flex items-start gap-2.5 flex-1 min-w-0">
-                <a href="./profile.html?uid=${encodeURIComponent(topic.authorUid || '')}" class="relative w-[46px] h-[46px] shrink-0 mt-0.5 block">
-                  <img src="${topic.authorAvatar || './logo.png'}" class="w-[46px] h-[46px] rounded-[12px] object-cover border border-slate-200 bg-slate-100" />
-                  <span class="absolute -top-[7px] right-1/2 translate-x-1/2 ${isAuthorAdmin ? 'bg-[#ef4444]' : 'bg-[#2463eb]'} text-white text-[9px] font-extrabold px-1.5 py-[1px] rounded-full ring-[1.5px] ring-white leading-none whitespace-nowrap">
-                    Lv.${authorLvl}
-                  </span>
+                <a href="./profile.html?uid=${encodeURIComponent(topic.authorUid || '')}" class="shrink-0 mt-0.5 block no-underline">
+                  ${Laqaa.renderAvatarHtml(topic.authorUid, liveAuthor, { sizeClass: 'w-[46px] h-[46px]', radiusClass: 'rounded-[12px]' })}
                 </a>
 
                 <div class="flex-1 min-w-0">
@@ -293,9 +294,9 @@
                   </a>
 
                   <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                    <span class="text-[12px] font-bold leading-none ${isAuthorAdmin ? 'text-red-600' : 'text-[#2463eb]'}">${escapeHtml(topic.authorName || 'عضو')}</span>
+                    ${Laqaa.renderNameHtml(topic.authorUid, liveAuthor, { href: `./profile.html?uid=${encodeURIComponent(topic.authorUid || '')}`, className: 'text-[12px] font-bold leading-none', style: 'color: var(--primary)' })}
                     <span class="text-[10px] font-bold py-[2px] px-2 rounded-full border leading-none" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                      ${escapeHtml(topic.authorBadge || (isAuthorAdmin ? 'مدير' : 'عضو'))}
+                      ${escapeHtml(liveAuthor.badge || (liveAuthor.rank.isAdmin ? 'مدير' : 'عضو'))}
                     </span>
                   </div>
 
@@ -346,7 +347,7 @@
 
     window.toggleLike = async (id) => {
       if (!currentUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
       const t = topics.find((x) => x.id === id);
       const isLiked = t && t.likes && t.likes[currentUser.uid];
       const r = ref(db, `forums/${id}/likes/${currentUser.uid}`);
@@ -356,6 +357,7 @@
         await set(r, true);
         if (t && t.authorUid && t.authorUid !== currentUser.uid) {
           const me = Laqaa.getUser();
+          await awardLikeOnce(`forums/${id}`, t.authorUid);
           await sendNotification(t.authorUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بموضوعك: ${t.title || ''}`,
@@ -468,8 +470,9 @@
       const btn = document.getElementById('publishTopicBtn');
       btn.disabled = true;
       try {
-        const { db, ref, push } = window.LaqaaFB;
+        const { db, ref, push, awardPoints } = window.LaqaaFB;
         const u = Laqaa.getUser();
+        const rank = Laqaa.calcRank(u.points || 0, u);
         await push(ref(db, 'forums'), {
           title,
           body: plainBody,
@@ -479,16 +482,17 @@
           authorAvatar: u.avatar || './logo.png',
           authorRole: u.role || 'member',
           authorBadge: u.badge || 'عضو',
-          authorLevel: u.level || 1,
+          authorLevel: rank.level,
           views: 1,
           pinned: false,
           locked: false,
           createdAt: Date.now()
         });
+        const ptRes = await awardPoints(currentUser.uid, 'topic');
         newTopicTitle.value = '';
         richTopicEditor.innerHTML = '';
         closeCreateModal();
-        Laqaa.toast('تم نشر موضوعك الجديد في المنتدى');
+        Laqaa.toast(ptRes?.delta ? `تم نشر موضوعك (+${ptRes.delta} نقطة)!` : 'تم نشر موضوعك الجديد في المنتدى');
       } catch {
         Laqaa.toast('حدث خطأ أثناء النشر');
       } finally {
@@ -530,8 +534,10 @@
       renderTopics();
     });
 
+    let forumsStarted = false;
     function initForums() {
-      if (!window.LaqaaFB) return;
+      if (forumsStarted || !window.LaqaaFB) return;
+      forumsStarted = true;
       const { db, ref, onValue } = window.LaqaaFB;
       onValue(ref(db, 'forums'), (snap) => {
         topics = snap.exists() ? Object.keys(snap.val()).map((k) => ({ id: k, ...snap.val()[k] })) : [];
@@ -546,6 +552,7 @@
     }
 
     window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
+    window.addEventListener('laqaa:users-updated', () => renderTopics());
 
     if (window.LaqaaFB) {
       if (window.LaqaaFB.authReady) applyAuth(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
