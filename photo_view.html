@@ -46,10 +46,10 @@
 
             <div class="grid grid-cols-2 gap-2 text-[11.5px] mb-3">
               <div class="rounded-xl p-2 border flex items-center gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
-                <i class="fa-solid fa-user text-[#2463eb]"></i>
-                <div class="min-w-0">
+                <div id="pvUploaderAvatarWrap" class="shrink-0"></div>
+                <div class="min-w-0 flex-1">
                   <div class="text-[10px]" style="color: var(--text-muted)">الرافع</div>
-                  <a id="pvUploader" href="#" class="font-bold truncate block no-underline" style="color: var(--text-main)"></a>
+                  <div id="pvUploaderNameWrap" class="font-bold"></div>
                 </div>
               </div>
               <div class="rounded-xl p-2 border flex items-center gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
@@ -85,7 +85,6 @@
             <span>روابط مشاركة الصورة</span>
           </h2>
 
-          <!-- 1. Forum Share Link -->
           <div>
             <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted)">1. رابط مشاركة المنتدى (BBCode)</label>
             <div class="flex items-center gap-1.5">
@@ -95,7 +94,6 @@
             </div>
           </div>
 
-          <!-- 2. Direct Image URL -->
           <div>
             <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted)">2. رابط الصورة المباشر</label>
             <div class="flex items-center gap-1.5">
@@ -105,7 +103,6 @@
             </div>
           </div>
 
-          <!-- 3. Public Share Link -->
           <div>
             <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted)">3. رابط المشاركة العامة</label>
             <div class="flex items-center gap-1.5">
@@ -133,6 +130,20 @@
       Laqaa.copyText(val, msg);
     };
 
+    function renderUploaderInfo() {
+      if (!photoData) return;
+      document.getElementById('pvUploaderAvatarWrap').innerHTML = Laqaa.renderAvatarHtml(
+        photoData.uploaderUid,
+        { name: photoData.uploaderName },
+        { sizeClass: 'w-8 h-8', lvlSize: 'xs' }
+      );
+      document.getElementById('pvUploaderNameWrap').innerHTML = Laqaa.renderNameHtml(
+        photoData.uploaderUid,
+        { name: photoData.uploaderName || 'عضو لقاء العرب' },
+        { href: `./profile.html?uid=${encodeURIComponent(photoData.uploaderUid || '')}`, className: 'font-bold', style: 'color: var(--text-main)' }
+      );
+    }
+
     function updateDeleteVisibility() {
       const delBtn = document.getElementById('deleteBtn');
       if (!photoData || !currentAuthUser) {
@@ -140,7 +151,7 @@
         return;
       }
       const isOwner = photoData.uploaderUid === currentAuthUser.uid;
-      const isAdmin = currentProfile && currentProfile.role === 'admin';
+      const isAdmin = currentProfile && (currentProfile.role === 'admin' || currentAuthUser.uid === window.LaqaaFB?.ADMIN_UID);
       delBtn.classList.toggle('hidden', !(isOwner || isAdmin));
     }
 
@@ -163,9 +174,7 @@
 
       document.getElementById('pvImg').src = photoData.url;
       document.getElementById('pvTitle').textContent = photoData.title || 'صورة من معرض لقاء العرب';
-      const upEl = document.getElementById('pvUploader');
-      upEl.textContent = photoData.uploaderName || 'عضو لقاء العرب';
-      upEl.href = `./profile.html?uid=${encodeURIComponent(photoData.uploaderUid || '')}`;
+      renderUploaderInfo();
 
       const dims = photoData.dimensions ? ` (${photoData.dimensions})` : '';
       document.getElementById('pvSize').textContent = (photoData.sizeText || 'غير معروف') + dims;
@@ -208,9 +217,17 @@
       currentProfile = e.detail?.profile || null;
       updateDeleteVisibility();
     });
+    window.addEventListener('laqaa:users-updated', () => renderUploaderInfo());
 
-    if (window.LaqaaFB) loadPhoto();
-    else window.addEventListener('laqaa:fb-ready', loadPhoto);
+    if (window.LaqaaFB) {
+      if (window.LaqaaFB.authReady) {
+        currentAuthUser = window.LaqaaFB.currentUser;
+        currentProfile = window.LaqaaFB.currentProfile;
+      }
+      loadPhoto();
+    } else {
+      window.addEventListener('laqaa:fb-ready', loadPhoto);
+    }
   </script>
 </body>
 </html>
