@@ -73,8 +73,9 @@
         </div>
 
         <div class="px-4 pb-5 -mt-9 relative z-10 flex flex-col items-center text-center">
-          <img id="mpAvatar" src="./logo.png" class="w-[70px] h-[70px] rounded-full object-cover border-4 border-white shadow-md bg-blue-50" />
-          <h3 id="mpName" class="mt-2 text-[15.5px] font-extrabold" style="color: var(--text-main)"></h3>
+          <div id="mpAvatarWrap"></div>
+          <div id="mpNameWrap" class="mt-2"></div>
+          <div id="mpSubInfo" class="text-[11px] font-semibold mt-0.5" style="color: var(--text-muted)"></div>
 
           <div class="flex flex-col gap-2 w-full mt-4">
             <a id="mpMsgLink" href="./messages.html"
@@ -107,6 +108,7 @@
     let friends = [];
     let searchQuery = '';
     let activeFriend = null;
+    let friendsUnsubs = [];
 
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -122,7 +124,10 @@
       const q = searchQuery.trim().toLowerCase();
 
       // Requests
-      const fReqs = friendRequests.filter((r) => !q || (r.name || '').toLowerCase().includes(q));
+      const fReqs = friendRequests.filter((r) => {
+        const live = Laqaa.getLiveUser(r.uid, r);
+        return !q || (live.name || '').toLowerCase().includes(q);
+      });
       document.getElementById('requestsCountPill').textContent = friendRequests.length;
       const reqSec = document.getElementById('requestsSection');
       const reqBox = document.getElementById('requestsList');
@@ -132,30 +137,36 @@
         reqBox.innerHTML = `<div class="leqaa-card p-4 text-center text-[12px]" style="color: var(--text-muted)">لا توجد طلبات صداقة حالياً.</div>`;
       } else {
         reqSec.classList.remove('hidden');
-        reqBox.innerHTML = fReqs.map((req) => `
-          <article class="leqaa-card !rounded-[16px] p-3 border-r-[3px] border-r-[#2463eb] flex flex-col gap-2.5 animate-fade-up">
-            <a href="./profile.html?uid=${encodeURIComponent(req.uid)}" class="flex items-center gap-2.5 no-underline">
-              <img src="${req.avatar || './logo.png'}" class="w-[44px] h-[44px] rounded-full object-cover border border-slate-200 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <div class="text-[13.5px] font-bold truncate" style="color: var(--text-main)">${escapeHtml(req.name || 'عضو')}</div>
-                <div class="text-[11px]" style="color: var(--text-muted)">أرسل لك طلب صداقة</div>
+        reqBox.innerHTML = fReqs.map((req) => {
+          const live = Laqaa.getLiveUser(req.uid, req);
+          return `
+            <article class="leqaa-card !rounded-[16px] p-3 border-r-[3px] border-r-[#2463eb] flex flex-col gap-2.5 animate-fade-up">
+              <a href="./profile.html?uid=${encodeURIComponent(req.uid)}" class="flex items-center gap-2.5 no-underline">
+                ${Laqaa.renderAvatarHtml(req.uid, live, { sizeClass: 'w-[44px] h-[44px]', showOnline: true })}
+                <div class="min-w-0 flex-1">
+                  ${Laqaa.renderNameHtml(req.uid, live, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
+                  <div class="text-[11px]" style="color: var(--text-muted)">أرسل لك طلب صداقة • المستوى ${live.level}</div>
+                </div>
+              </a>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="acceptRequest('${req.uid}')"
+                  class="h-[34px] rounded-[10px] bg-[#2463eb] text-white text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                  <i class="fa-solid fa-check"></i><span>قبول</span>
+                </button>
+                <button type="button" onclick="rejectRequest('${req.uid}')"
+                  class="h-[34px] rounded-[10px] bg-red-50 text-red-600 border border-red-200 text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                  <i class="fa-solid fa-xmark"></i><span>رفض</span>
+                </button>
               </div>
-            </a>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="acceptRequest('${req.uid}', '${escapeHtml(req.name)}', '${req.avatar || './logo.png'}')"
-                class="h-[34px] rounded-[10px] bg-[#2463eb] text-white text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-check"></i><span>قبول</span>
-              </button>
-              <button type="button" onclick="rejectRequest('${req.uid}')"
-                class="h-[34px] rounded-[10px] bg-red-50 text-red-600 border border-red-200 text-[12px] font-bold flex items-center justify-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-xmark"></i><span>رفض</span>
-              </button>
-            </div>
-          </article>`).join('');
+            </article>`;
+        }).join('');
       }
 
       // Friends
-      const fList = friends.filter((f) => !q || (f.name || '').toLowerCase().includes(q));
+      const fList = friends.filter((f) => {
+        const live = Laqaa.getLiveUser(f.uid, f);
+        return !q || (live.name || '').toLowerCase().includes(q);
+      });
       document.getElementById('friendsCountPill').textContent = friends.length;
       const fBox = document.getElementById('friendsList');
 
@@ -164,29 +175,41 @@
         return;
       }
 
-      fBox.innerHTML = fList.map((f) => `
-        <article onclick="openMiniProfile('${f.uid}')"
-          class="leqaa-card !rounded-[16px] p-3 flex items-center justify-between gap-2.5 cursor-pointer animate-fade-up">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <img src="${f.avatar || './logo.png'}" class="w-[46px] h-[46px] rounded-full object-cover border border-slate-200 shrink-0" />
-            <div class="min-w-0 flex-1">
-              <div class="text-[13.5px] font-bold truncate" style="color: var(--text-main)">${escapeHtml(f.name || 'صديق')}</div>
-              <div class="text-[11px] text-emerald-600 font-semibold">صديق في لقاء العرب</div>
+      fBox.innerHTML = fList.map((f) => {
+        const live = Laqaa.getLiveUser(f.uid, f);
+        return `
+          <article onclick="openMiniProfile('${f.uid}')"
+            class="leqaa-card !rounded-[16px] p-3 flex items-center justify-between gap-2.5 cursor-pointer animate-fade-up">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${Laqaa.renderAvatarHtml(f.uid, live, { sizeClass: 'w-[46px] h-[46px]', showOnline: true })}
+              <div class="min-w-0 flex-1">
+                ${Laqaa.renderNameHtml(f.uid, live, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
+                <div class="text-[11px] font-semibold ${live.isOnline ? 'text-emerald-600' : ''}" style="${live.isOnline ? '' : 'color: var(--text-muted)'}">
+                  ${live.isOnline ? 'متصل الآن' : 'غير متصل'} • المستوى ${live.level}
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <a href="./messages.html?uid=${encodeURIComponent(f.uid)}" onclick="event.stopPropagation()" class="leqaa-icon-btn !w-[34px] !h-[34px] !rounded-full" title="مراسلة"><i class="fa-solid fa-envelope text-[13px]"></i></a>
-            <button type="button" onclick="event.stopPropagation(); removeFriend('${f.uid}')" class="leqaa-icon-btn !w-[34px] !h-[34px] !rounded-full !text-red-500" title="إلغاء الصداقة"><i class="fa-solid fa-trash-can text-[12px]"></i></button>
-          </div>
-        </article>`).join('');
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="./messages.html?uid=${encodeURIComponent(f.uid)}" onclick="event.stopPropagation()" class="leqaa-icon-btn !w-[34px] !h-[34px] !rounded-full" title="مراسلة"><i class="fa-solid fa-envelope text-[13px]"></i></a>
+              <button type="button" onclick="event.stopPropagation(); removeFriend('${f.uid}')" class="leqaa-icon-btn !w-[34px] !h-[34px] !rounded-full !text-red-500" title="إلغاء الصداقة"><i class="fa-solid fa-trash-can text-[12px]"></i></button>
+            </div>
+          </article>`;
+      }).join('');
     }
 
     window.openMiniProfile = (uid) => {
       const f = friends.find((x) => x.uid === uid);
       if (!f) return;
       activeFriend = f;
-      document.getElementById('mpAvatar').src = f.avatar || './logo.png';
-      document.getElementById('mpName').textContent = f.name || 'صديق';
+      const live = Laqaa.getLiveUser(f.uid, f);
+      document.getElementById('mpAvatarWrap').innerHTML = Laqaa.renderAvatarHtml(f.uid, live, {
+        sizeClass: 'w-[70px] h-[70px]',
+        imgClass: 'border-4 border-white shadow-md bg-blue-50',
+        lvlSize: 'lg',
+        showOnline: true
+      });
+      document.getElementById('mpNameWrap').innerHTML = Laqaa.renderNameHtml(f.uid, live, { className: 'text-[15.5px] font-extrabold', style: 'color: var(--text-main)' });
+      document.getElementById('mpSubInfo').textContent = `المستوى ${live.level} • ${live.rank.tierText} • ${live.isOnline ? 'متصل الآن' : 'غير متصل'}`;
       document.getElementById('mpMsgLink').href = `./messages.html?uid=${encodeURIComponent(f.uid)}`;
       document.getElementById('mpProfileLink').href = `./profile.html?uid=${encodeURIComponent(f.uid)}`;
       openModal('miniProfileModal');
@@ -199,21 +222,25 @@
       removeFriend(uid);
     });
 
-    window.acceptRequest = async (uid, name, avatar) => {
+    window.acceptRequest = async (uid) => {
       if (!myUid) return;
-      const { db, ref, set, remove, push } = window.LaqaaFB;
+      const req = friendRequests.find((r) => r.uid === uid) || {};
+      const live = Laqaa.getLiveUser(uid, req);
+      const { db, ref, set, remove, sendNotification, awardPoints } = window.LaqaaFB;
       const me = Laqaa.getUser();
-      await set(ref(db, `friends/${myUid}/list/${uid}`), { uid, name, avatar, addedAt: Date.now() });
-      await set(ref(db, `friends/${uid}/list/${myUid}`), { uid: myUid, name: me.name, avatar: me.avatar || './logo.png', addedAt: Date.now() });
+      await set(ref(db, `friends/${myUid}/list/${uid}`), { uid, name: live.name, avatar: live.avatar, addedAt: Date.now() });
+      await set(ref(db, `friends/${uid}/list/${myUid}`), { uid: myUid, name: me.name || 'عضو', avatar: me.avatar || './logo.png', addedAt: Date.now() });
       await remove(ref(db, `friends/${myUid}/requests/${uid}`));
-      await push(ref(db, `notifications/${uid}`), {
-        type: 'friend',
-        text: `قبل ${me.name} طلب صداقتك!`,
-        link: `./profile.html?uid=${myUid}`,
-        read: false,
-        createdAt: Date.now()
-      });
-      Laqaa.toast(`تم قبول طلب صداقة ${name} ✓`);
+      await Promise.allSettled([
+        awardPoints(myUid, 'friend'),
+        awardPoints(uid, 'friend'),
+        sendNotification(uid, {
+          type: 'friend',
+          text: `قبل ${me.name || 'عضو'} طلب صداقتك!`,
+          link: `./profile.html?uid=${encodeURIComponent(myUid)}`
+        })
+      ]);
+      Laqaa.toast(`تم قبول طلب صداقة ${live.name} ✓`);
     };
 
     window.rejectRequest = async (uid) => {
@@ -240,20 +267,28 @@
       searchQuery = ''; searchInput.value = ''; clearSearchBtn.classList.add('hidden'); renderAll();
     });
 
-    window.addEventListener('laqaa:auth', (e) => {
-      const user = e.detail?.user;
+    function initFriends(user) {
       if (!user) { window.location.href = './auth.html'; return; }
+      if (myUid === user.uid && friendsUnsubs.length) return;
+      friendsUnsubs.forEach((fn) => { try { fn(); } catch {} });
+      friendsUnsubs = [];
       myUid = user.uid;
+
       const { db, ref, onValue } = window.LaqaaFB;
-      onValue(ref(db, `friends/${myUid}/requests`), (s) => {
-        friendRequests = s.exists() ? Object.values(s.val()) : [];
+      friendsUnsubs.push(onValue(ref(db, `friends/${myUid}/requests`), (s) => {
+        friendRequests = s.exists() ? Object.keys(s.val()).map((k) => ({ uid: k, ...s.val()[k] })) : [];
         renderAll();
-      });
-      onValue(ref(db, `friends/${myUid}/list`), (s) => {
-        friends = s.exists() ? Object.values(s.val()) : [];
+      }));
+      friendsUnsubs.push(onValue(ref(db, `friends/${myUid}/list`), (s) => {
+        friends = s.exists() ? Object.keys(s.val()).map((k) => ({ uid: k, ...s.val()[k] })) : [];
         renderAll();
-      });
-    });
+      }));
+      setInterval(renderAll, 30000);
+    }
+
+    window.addEventListener('laqaa:auth', (e) => initFriends(e.detail?.user || null));
+    window.addEventListener('laqaa:users-updated', () => renderAll());
+    if (window.LaqaaFB?.authReady) initFriends(window.LaqaaFB.currentUser);
   </script>
 </body>
 </html>
