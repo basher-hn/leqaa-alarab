@@ -195,21 +195,18 @@
         <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <h2 class="text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
           <div class="grid grid-cols-3 gap-2">
-            <!-- Join Date -->
             <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-regular fa-calendar text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">تاريخ الانضمام</span>
               <span id="infoJoinDate" class="text-[11px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
 
-            <!-- Gender -->
             <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-solid fa-user text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الجنس</span>
               <span id="infoGender" class="text-[12px] font-bold mt-0.5" style="color: var(--text-main)">—</span>
             </div>
 
-            <!-- Country -->
             <div class="rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
               <i class="fa-solid fa-location-dot text-[#2463eb] text-[15px] mb-1"></i>
               <span class="text-[10.5px] font-semibold" style="color: var(--text-muted)">الدولة</span>
@@ -291,7 +288,7 @@
         <form id="quickChatForm" class="flex items-center gap-2 pt-2 border-t" style="border-color: var(--border-soft)">
           <input type="text" id="chatInput" autocomplete="off" required placeholder="اكتب رسالتك هنا..."
                  class="flex-1 border rounded-xl px-3 py-2 text-[13px] outline-none" />
-          <button type="submit" class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] px-4 py-2 rounded-xl active:scale-95 transition cursor-pointer">
+          <button id="quickChatSendBtn" type="submit" class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] px-4 py-2 rounded-xl active:scale-95 transition cursor-pointer">
             إرسال
           </button>
         </form>
@@ -352,7 +349,6 @@
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
-    // ==================== SVG PRESETS & ORANGE EVOLUTION ART ====================
     const coverPresets = [
       `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d63ed"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov0)"/><circle cx="340" cy="30" r="65" fill="rgba(255,255,255,0.12)"/><circle cx="65" cy="135" r="75" fill="rgba(255,255,255,0.1)"/><path d="M0 120 Q120 75 240 115 T400 95 L400 160 L0 160 Z" fill="rgba(255,255,255,0.08)"/></svg>`,
       `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cov1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="400" height="160" fill="url(#cov1)"/><circle cx="200" cy="80" r="90" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16"/><circle cx="330" cy="120" r="45" fill="rgba(96,165,250,0.22)"/></svg>`,
@@ -366,7 +362,6 @@
 
     const vOrangeSVG = `<svg width="32" height="32" viewBox="0 0 40 40" class="animate-pop-in shrink-0 drop-shadow-sm" title="برتقالة V الذهبية"><defs><linearGradient id="vGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="60%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M13 10 L15.5 4 L20 7.5 L24.5 4 L27 10 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="23" r="13" fill="url(#vGrad)" stroke="#facc15" stroke-width="1.8"/><text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="sans-serif">V</text></svg>`;
 
-    // ==================== STATE ====================
     const params = new URLSearchParams(window.location.search);
     const requestedUid = params.get('uid');
 
@@ -408,7 +403,6 @@
       return 'عضو في لقاء العرب';
     }
 
-    // Exact Base-6 Orange Evolution Formula
     function calcLevelInfo(rawPoints) {
       const pts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Number(rawPoints)) : 0;
       const level = Math.max(1, Math.min(100, Math.floor(pts / 100)));
@@ -431,13 +425,11 @@
       return merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
-    // ==================== RENDER PROFILE HEADER & LEVEL ====================
     function renderProfile() {
       if (!profileData) return;
       const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
       const info = calcLevelInfo(profileData.points);
 
-      // 1. Cover & Avatar
       const coverBox = document.getElementById('coverPhotoContainer');
       if (profileData.cover) {
         coverBox.innerHTML = `<img src="${profileData.cover}" alt="صورة الغلاف" class="w-full h-full object-cover" />`;
@@ -451,7 +443,6 @@
       document.getElementById('onlineDot').className = `absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white ${showOnline ? 'bg-emerald-500' : 'bg-slate-400'}`;
       document.getElementById('onlineDot').title = showOnline ? 'متصل الآن' : 'غير متصل';
 
-      // 2. Username, VIP Red Rule & Verified
       const isVip = info.vOranges >= 1 || profileData.isVip === true || profileData.role === 'admin';
       const nameEl = document.getElementById('profileUsername');
       nameEl.textContent = profileData.name || 'عضو لقاء العرب';
@@ -463,7 +454,6 @@
       document.getElementById('profileBadgePill').textContent = profileData.badge || (profileData.role === 'admin' ? 'المدير العام' : 'عضو نشط');
       document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
-      // 3. Level, Points & Progress Bar
       document.getElementById('levelValue').textContent = info.level;
       document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
 
@@ -501,13 +491,11 @@
       for (let i = 0; i < info.slices; i++) iconsHTML += orangeSliceSVG;
       document.getElementById('orangeIconsRow').innerHTML = iconsHTML;
 
-      // 4. Member Info Card
       document.getElementById('infoJoinDate').textContent = formatJoinDate(profileData);
       const showDemo = profileData.showDemo !== false || isOwn;
       document.getElementById('infoGender').textContent = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
       document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق 🇮🇶') : 'مخفي';
 
-      // 5. Controls Visibility (Own vs Other)
       document.getElementById('openEditProfileBtn').classList.toggle('hidden', !isOwn);
       document.getElementById('ownUserActions').classList.toggle('hidden', !isOwn);
       document.getElementById('otherUserActions').classList.toggle('hidden', isOwn);
@@ -553,7 +541,6 @@
       }
     }
 
-    // ==================== RENDER 4 TABS CONTENT (POSTS / FRIENDS / PHOTOS / TOPICS) ====================
     function renderActiveSection() {
       const combinedPhotos = getCombinedUserPhotos();
       document.getElementById('countPosts').textContent = userPosts.length;
@@ -720,24 +707,22 @@
       }
     }
 
-    // ==================== POST LIKE & COMMENTS INSIDE PROFILE ====================
     window.likeProfilePost = async (postId) => {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove, push } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
       const p = userPosts.find((x) => x.id === postId);
       const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
       const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
-      if (isLiked) await remove(r);
-      else {
+      if (isLiked) {
+        await remove(r);
+      } else {
         await set(r, true);
         if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
           const me = Laqaa.getUser();
-          await push(ref(db, `notifications/${p.authorUid}`), {
+          await sendNotification(p.authorUid, {
             type: 'like',
             text: `أعجب ${me.name || 'عضو'} بمنشورك في المجتمع`,
-            link: `./profile.html?uid=${p.authorUid}`,
-            read: false,
-            createdAt: Date.now()
+            link: `./profile.html?uid=${encodeURIComponent(p.authorUid)}`
           });
         }
       }
@@ -779,7 +764,7 @@
       if (!currentAuthUser || !activeCommentPostId) return Laqaa.toast('سجّل الدخول أولاً');
       const text = document.getElementById('postCommentInput').value.trim();
       if (!text) return;
-      const { db, ref, push } = window.LaqaaFB;
+      const { db, ref, push, sendNotification } = window.LaqaaFB;
       const me = Laqaa.getUser();
       await push(ref(db, `posts/${activeCommentPostId}/comments`), {
         authorUid: currentAuthUser.uid,
@@ -789,19 +774,16 @@
       });
       const p = userPosts.find((x) => x.id === activeCommentPostId);
       if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
-        await push(ref(db, `notifications/${p.authorUid}`), {
+        await sendNotification(p.authorUid, {
           type: 'comment',
           text: `علّق ${me.name || 'عضو'} على منشورك`,
-          link: `./profile.html?uid=${p.authorUid}`,
-          read: false,
-          createdAt: Date.now()
+          link: `./profile.html?uid=${encodeURIComponent(p.authorUid)}`
         });
       }
       document.getElementById('postCommentInput').value = '';
       Laqaa.toast('تم إضافة تعليقك');
     });
 
-    // ==================== LIGHTBOX ====================
     window.openPhotoLightbox = (url, detailLink) => {
       document.getElementById('lightboxImg').src = url;
       const btn = document.getElementById('lightboxDetailsBtn');
@@ -816,7 +798,6 @@
     };
     document.getElementById('photoLightbox').addEventListener('click', (e) => { if (e.target.id === 'photoLightbox') closePhotoLightbox(); });
 
-    // ==================== TAB SWITCHING ====================
     document.getElementById('profileLinksBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.profile-link-btn');
       if (!btn) return;
@@ -837,7 +818,6 @@
       renderActiveSection();
     });
 
-    // ==================== 3 OTHER-USER ACTIONS (ADD FRIEND, QUICK CHAT, BLOCK) ====================
     document.getElementById('addFriendBtn').addEventListener('click', async () => {
       if (!currentAuthUser || !targetUid || blockedSet.has(targetUid)) return Laqaa.toast('سجّل الدخول أولاً');
       if (isAlreadyFriend) return Laqaa.toast('أنتما أصدقاء بالفعل');
@@ -856,22 +836,38 @@
       updateActionButtonsUI();
     });
 
-    // Quick Chat Modal Connected Live to Firebase private_messages
+    // Quick Chat Modal (مع فصل الاشتراك فوراً عند الإغلاق لمنع تصفير عداد الرسائل بالخطأ)
     const chatModal = document.getElementById('chatModal');
     let quickChatId = null;
+    let quickChatUnsub = null;
+
+    function detachQuickChat() {
+      if (quickChatUnsub) {
+        quickChatUnsub();
+        quickChatUnsub = null;
+      }
+      quickChatId = null;
+    }
 
     document.getElementById('messageUserBtn').addEventListener('click', () => {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للمراسلة');
       if (blockedSet.has(targetUid)) return;
-      quickChatId = [currentAuthUser.uid, targetUid].sort().join('_');
 
+      detachQuickChat();
+      const { db, ref, onValue, getChatId, markChatAsRead } = window.LaqaaFB;
+      quickChatId = getChatId(currentAuthUser.uid, targetUid);
+      const expectedChatId = quickChatId;
+
+      const isOn = profileData?.online === true && profileData?.appearOnline !== false;
       document.getElementById('chatModalName').textContent = profileData?.name || 'عضو';
       document.getElementById('chatModalAvatar').src = profileData?.avatar || './logo.png';
-      document.getElementById('chatModalStatus').textContent = profileData?.online ? 'متصل الآن' : 'غير متصل';
+      const statusEl = document.getElementById('chatModalStatus');
+      statusEl.textContent = isOn ? 'متصل الآن' : 'غير متصل';
+      statusEl.className = `text-[11px] font-semibold ${isOn ? 'text-emerald-600' : 'text-slate-400'}`;
       document.getElementById('openFullChatLink').href = `./messages.html?uid=${encodeURIComponent(targetUid)}`;
 
-      const { db, ref, onValue, update } = window.LaqaaFB;
-      onValue(ref(db, `private_messages/${quickChatId}`), (snap) => {
+      quickChatUnsub = onValue(ref(db, `private_messages/${expectedChatId}`), (snap) => {
+        if (quickChatId !== expectedChatId) return;
         const box = document.getElementById('chatMessagesList');
         if (!snap.exists()) {
           box.innerHTML = `<div class="text-center py-6 text-[12px]" style="color: var(--text-muted)">ابدأ المحادثة مع ${escapeHtml(profileData?.name || 'العضو')} 👋</div>`;
@@ -879,9 +875,7 @@
         }
         const val = snap.val();
         const msgs = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        const markRead = {};
-        msgs.forEach((m) => { if (m.to === currentAuthUser.uid && m.read === false) markRead[`${m.id}/read`] = true; });
-        if (Object.keys(markRead).length) update(ref(db, `private_messages/${quickChatId}`), markRead).catch(() => {});
+        markChatAsRead(currentAuthUser.uid, targetUid, msgs);
 
         box.innerHTML = msgs.map((m) => {
           const isMe = m.from === currentAuthUser.uid;
@@ -901,27 +895,30 @@
       setTimeout(() => document.getElementById('chatInput').focus(), 100);
     });
 
-    function closeQuickChat() { chatModal.classList.add('hidden'); chatModal.classList.remove('flex'); }
+    function closeQuickChat() {
+      detachQuickChat();
+      chatModal.classList.add('hidden');
+      chatModal.classList.remove('flex');
+    }
     document.getElementById('closeChatModal').addEventListener('click', closeQuickChat);
     chatModal.addEventListener('click', (e) => { if (e.target === chatModal) closeQuickChat(); });
 
     document.getElementById('quickChatForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!quickChatId || !currentAuthUser) return;
+      if (!quickChatId || !currentAuthUser || !targetUid) return;
       const inp = document.getElementById('chatInput');
+      const btn = document.getElementById('quickChatSendBtn');
       const text = inp.value.trim();
       if (!text) return;
-      const { db, ref, push } = window.LaqaaFB;
-      await push(ref(db, `private_messages/${quickChatId}`), {
-        from: currentAuthUser.uid,
-        to: targetUid,
-        text,
-        image: '',
-        read: false,
-        edited: false,
-        createdAt: Date.now()
-      });
-      inp.value = '';
+      btn.disabled = true;
+      try {
+        await window.LaqaaFB.sendPrivateMessage(currentAuthUser.uid, targetUid, { text, image: '' });
+        inp.value = '';
+      } catch {
+        Laqaa.toast('تعذر إرسال الرسالة');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     // Block / Unblock
@@ -930,6 +927,7 @@
       if (blockedSet.has(targetUid)) {
         blockedSet.delete(targetUid);
         localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedSet)));
+        window.dispatchEvent(new CustomEvent('laqaa:blocked-changed'));
         updateActionButtonsUI();
         Laqaa.toast('تم إلغاء حظر المستخدم');
       } else {
@@ -942,24 +940,22 @@
     document.getElementById('confirmBlockBtn').addEventListener('click', () => {
       blockedSet.add(targetUid);
       localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedSet)));
+      window.dispatchEvent(new CustomEvent('laqaa:blocked-changed'));
       blockConfirmModal.classList.add('hidden'); blockConfirmModal.classList.remove('flex');
       updateActionButtonsUI();
       Laqaa.toast('تم حظر المستخدم بنجاح');
     });
 
-    // Share Profile
     document.getElementById('shareProfileBtn').addEventListener('click', () => {
       const url = `${window.location.origin}${window.location.pathname}?uid=${encodeURIComponent(targetUid || '')}`;
       Laqaa.copyText(url, 'تم نسخ رابط الملف الشخصي!');
     });
 
-    // ==================== REALTIME FIREBASE LISTENERS ====================
     function startProfileListeners(uid) {
       if (!uid || !window.LaqaaFB || listenersStartedFor === uid) return;
       listenersStartedFor = uid;
       const { db, ref, onValue } = window.LaqaaFB;
 
-      // 1. All Users Map (for live friend levels/names & target user data)
       onValue(ref(db, 'users'), (snap) => {
         allUsersMap = snap.exists() ? snap.val() : {};
         if (allUsersMap[uid]) {
@@ -971,7 +967,6 @@
         renderActiveSection();
       });
 
-      // 2. User Posts
       onValue(ref(db, 'posts'), (snap) => {
         if (!snap.exists()) userPosts = [];
         else {
@@ -985,7 +980,6 @@
         if (activeCommentPostId) renderPostCommentsModal();
       });
 
-      // 3. User Friends List & Relationship Check
       onValue(ref(db, `friends/${uid}/list`), (snap) => {
         userFriends = snap.exists() ? Object.keys(snap.val()).map((k) => ({ uid: k, ...snap.val()[k] })) : [];
         isAlreadyFriend = Boolean(currentAuthUser && userFriends.some((f) => f.uid === currentAuthUser.uid));
@@ -993,13 +987,11 @@
         renderActiveSection();
       });
 
-      // 4. Friend Request Status (If viewing another user)
       onValue(ref(db, `friends/${uid}/requests`), (snap) => {
         friendRequested = Boolean(currentAuthUser && snap.exists() && snap.val()[currentAuthUser.uid]);
         if (currentAuthUser && uid !== currentAuthUser.uid) updateActionButtonsUI();
       });
 
-      // 5. User Photos (Both Public Gallery & User Album)
       onValue(ref(db, 'photos'), (snap) => {
         galleryPhotos = snap.exists()
           ? Object.keys(snap.val())
@@ -1016,7 +1008,6 @@
         renderActiveSection();
       });
 
-      // 6. User Forum Topics
       onValue(ref(db, 'forums'), (snap) => {
         if (!snap.exists()) userTopics = [];
         else {
@@ -1038,18 +1029,22 @@
       }
     }
 
-    window.addEventListener('laqaa:auth', (e) => {
-      currentAuthUser = e.detail?.user || null;
+    function handleAuthUpdate(user) {
+      currentAuthUser = user || null;
       if (!requestedUid && !currentAuthUser) {
         window.location.href = './auth.html';
         return;
       }
       tryBootProfile();
       if (profileData) renderProfile();
-    });
+    }
 
+    window.addEventListener('laqaa:auth', (e) => handleAuthUpdate(e.detail?.user || null));
     window.addEventListener('laqaa:fb-ready', tryBootProfile);
-    if (window.LaqaaFB) tryBootProfile();
+    if (window.LaqaaFB) {
+      if (window.LaqaaFB.authReady) handleAuthUpdate(window.LaqaaFB.currentUser);
+      else tryBootProfile();
+    }
   </script>
 </body>
 </html>
