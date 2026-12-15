@@ -346,12 +346,23 @@
 
     window.toggleLike = async (id) => {
       if (!currentUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove } = window.LaqaaFB;
+      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
       const t = topics.find((x) => x.id === id);
       const isLiked = t && t.likes && t.likes[currentUser.uid];
       const r = ref(db, `forums/${id}/likes/${currentUser.uid}`);
-      if (isLiked) await remove(r);
-      else await set(r, true);
+      if (isLiked) {
+        await remove(r);
+      } else {
+        await set(r, true);
+        if (t && t.authorUid && t.authorUid !== currentUser.uid) {
+          const me = Laqaa.getUser();
+          await sendNotification(t.authorUid, {
+            type: 'like',
+            text: `أعجب ${me.name || 'عضو'} بموضوعك: ${t.title || ''}`,
+            link: `./topic_view.html?id=${encodeURIComponent(id)}`
+          });
+        }
+      }
     };
 
     // Rich Text Toolbar (7 Tools)
@@ -399,7 +410,6 @@
       execCmd('insertText', b.dataset.em);
     });
 
-    // Upload image to ImgBB and insert into editor
     document.getElementById('toolImage').addEventListener('click', () => {
       colorSwatchesBar.classList.add('hidden');
       emojiTrayBar.classList.add('hidden');
@@ -486,7 +496,6 @@
       }
     });
 
-    // Delete Modal
     window.openDeleteModal = (id) => {
       topicToDeleteId = id;
       deleteModal.classList.remove('hidden');
@@ -507,7 +516,6 @@
       Laqaa.toast('تم حذف الموضوع بنجاح');
     });
 
-    // Search & Tabs
     searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderTopics(); });
     filterTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('.tab-btn');
@@ -531,14 +539,20 @@
       });
     }
 
-    window.addEventListener('laqaa:auth', (e) => {
-      currentUser = e.detail?.user || null;
-      currentProfile = e.detail?.profile || null;
+    function applyAuth(user, profile) {
+      currentUser = user || null;
+      currentProfile = profile || null;
       renderTopics();
-    });
+    }
 
-    if (window.LaqaaFB) initForums();
-    else window.addEventListener('laqaa:fb-ready', initForums);
+    window.addEventListener('laqaa:auth', (e) => applyAuth(e.detail?.user, e.detail?.profile));
+
+    if (window.LaqaaFB) {
+      if (window.LaqaaFB.authReady) applyAuth(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+      initForums();
+    } else {
+      window.addEventListener('laqaa:fb-ready', initForums);
+    }
   </script>
 </body>
 </html>
