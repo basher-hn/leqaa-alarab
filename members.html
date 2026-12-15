@@ -33,10 +33,11 @@
         <input id="searchMembers" type="text" placeholder="ابحث بالاسم أو الدولة..."
           class="w-full rounded-xl px-3 py-2 text-[12.5px] border outline-none" />
 
-        <div class="grid grid-cols-3 gap-1.5" id="genderTabs">
-          <button type="button" data-g="all" class="g-tab py-1.5 rounded-lg text-[11.5px] font-bold bg-[#2463eb] text-white cursor-pointer">الكل</button>
-          <button type="button" data-g="ذكر" class="g-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">ذكر</button>
-          <button type="button" data-g="أنثى" class="g-tab py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">أنثى</button>
+        <div class="grid grid-cols-4 gap-1.5" id="genderTabs">
+          <button type="button" data-g="all" class="g-tab py-1.5 rounded-lg text-[11px] font-bold bg-[#2463eb] text-white cursor-pointer">الكل</button>
+          <button type="button" data-g="staff" class="g-tab py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">الإدارة</button>
+          <button type="button" data-g="ذكر" class="g-tab py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">ذكر</button>
+          <button type="button" data-g="أنثى" class="g-tab py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">أنثى</button>
         </div>
       </div>
 
@@ -60,7 +61,7 @@
       const q = document.getElementById('searchMembers').value.trim().toLowerCase();
       const list = allMembers.filter((u) => {
         const mQ = !q || (u.name || '').toLowerCase().includes(q) || (u.country || '').toLowerCase().includes(q);
-        const mG = activeGender === 'all' || u.gender === activeGender;
+        const mG = activeGender === 'all' || (activeGender === 'staff' ? Laqaa.getRoleMeta(u.role, u.uid).isStaff : u.gender === activeGender);
         return mQ && mG && !u.banned;
       }).sort((a, b) => (b.points || 0) - (a.points || 0));
 
@@ -81,7 +82,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13.5px] font-extrabold', style: 'color: var(--text-main)' })}
-                  <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">${escapeHtml(u.badge || (rank.isAdmin ? 'مدير' : 'عضو'))}</span>
+                  ${Laqaa.renderRolePillHtml(u.uid, u)}
                 </div>
                 <div class="text-[11px] font-semibold truncate mt-0.5" style="color: var(--text-muted)">
                   ${escapeHtml(u.country || 'العراق 🇮🇶')} • ${rank.pts.toLocaleString('en-US')} نقطة • ${rank.tierText}

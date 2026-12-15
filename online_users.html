@@ -74,7 +74,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   ${Laqaa.renderNameHtml(u.uid, u, { className: 'text-[13.5px] font-extrabold', style: 'color: var(--text-main)' })}
-                  <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--soft-blue-bg); color: var(--soft-blue-text)">${escapeHtml(u.badge || (rank.isAdmin ? 'مدير' : 'عضو'))}</span>
+                  ${Laqaa.renderRolePillHtml(u.uid, u)}
                 </div>
                 <div class="text-[11px] font-semibold truncate mt-0.5" style="color: var(--text-muted)">
                   المستوى ${rank.level} • ${rank.tierText} • ${escapeHtml(u.country || 'العراق 🇮🇶')}

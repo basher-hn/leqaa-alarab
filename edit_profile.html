@@ -604,7 +604,6 @@
       try {
         const { db, ref, update, setupPresence } = window.LaqaaFB;
         const updates = {
-          uid: currentUser.uid,
           name,
           bio: bioInput.value.trim(),
           gender: currentGender,
@@ -620,10 +619,7 @@
           showDemo: toggleShowDemo.checked,
           enableNotifications: toggleNotifications.checked
         };
-        if (!currentProfile?.joinDate) {
-          const ts = currentProfile?.createdAt || (currentUser.metadata?.creationTime ? Date.parse(currentUser.metadata.creationTime) : Date.now());
-          updates.joinDate = new Date(ts).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
-        }
+        // لا نعدّل uid أو joinDate لأن قواعد Firebase تحميهما بعد الإنشاء
 
         await update(ref(db, `users/${currentUser.uid}`), updates);
         Laqaa.setUser({ ...Laqaa.getUser(), ...updates });
@@ -681,13 +677,15 @@
       currentProfile = profile || {};
 
       const rank = Laqaa.calcRank(currentProfile.points || 0, currentProfile);
-      document.getElementById('liveLevelBadge').textContent = `المستوى ${rank.level}`;
-      document.getElementById('liveRankBadge').textContent = currentProfile.badge || (rank.isAdmin ? 'المدير العام' : 'عضو نشط');
+      document.getElementById('liveLevelBadge').textContent = rank.isMax ? 'المستوى 100 MAX' : `المستوى ${rank.level}`;
+      document.getElementById('liveRankBadge').textContent = rank.roleMeta.label;
       const avLvl = document.getElementById('previewAvatarLvl');
-      avLvl.textContent = `Lv.${rank.level}`;
-      avLvl.classList.toggle('vip', rank.isVip);
+      avLvl.textContent = rank.isMax ? 'MAX' : `Lv.${rank.level}`;
+      avLvl.classList.toggle('max', rank.isMax);
       document.getElementById('liveVerifiedPreview').classList.toggle('hidden', !rank.isVerified);
-      if (rank.isVip) document.getElementById('liveNamePreview').classList.add('leqaa-vip-name');
+      const liveNameEl = document.getElementById('liveNamePreview');
+      if (rank.isRedName) liveNameEl.classList.add('leqaa-max-name');
+      else if (rank.roleMeta.nameClass) liveNameEl.classList.add(rank.roleMeta.nameClass);
 
       displayNameInput.value = currentProfile.name || '';
       bioInput.value = currentProfile.bio || '';

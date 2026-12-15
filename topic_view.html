@@ -101,10 +101,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center flex-wrap gap-1.5 mb-1">
                   <span id="tvAuthorNameWrap"></span>
-                  <span id="tvAuthorBadge" class="text-[10px] font-bold px-2 py-[2px] rounded-full border leading-none"
-                        style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                    عضو
-                  </span>
+                  <span id="tvAuthorBadgeWrap"></span>
                 </div>
 
                 <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10.5px] font-medium" style="color: var(--text-muted)">
@@ -296,7 +293,7 @@
     }
 
     function isAdmin() {
-      return currentProfile && (currentProfile.role === 'admin' || currentUser?.uid === window.LaqaaFB?.ADMIN_UID);
+      return Boolean(currentUser && Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid).isStaff);
     }
 
     window.openLightbox = (src) => {
@@ -340,7 +337,7 @@
         className: 'text-[12.5px] font-extrabold leading-none',
         style: 'color: var(--text-main)'
       });
-      document.getElementById('tvAuthorBadge').textContent = liveAuthor.badge || (liveAuthor.rank.isAdmin ? 'مدير' : 'عضو');
+      document.getElementById('tvAuthorBadgeWrap').innerHTML = Laqaa.renderRolePillHtml(topicData.authorUid, liveAuthor);
       document.getElementById('tvDate').textContent = timeAgo(topicData.createdAt);
       document.getElementById('viewsCount').textContent = topicData.views || 1;
 
@@ -408,9 +405,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     ${Laqaa.renderNameHtml(r.authorUid, liveR, { className: 'text-[12px] font-extrabold', style: 'color: var(--text-main)' })}
-                    <span class="text-[9.5px] font-bold px-1.5 py-[1px] rounded-full border leading-none shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                      ${escapeHtml(liveR.badge || (liveR.rank.isAdmin ? 'مدير' : 'عضو'))}
-                    </span>
+                    ${Laqaa.renderRolePillHtml(r.authorUid, liveR)}
                   </div>
                   <span class="text-[10px] font-medium block mt-0.5" style="color: var(--text-muted)">${timeAgo(r.createdAt)}</span>
                 </div>

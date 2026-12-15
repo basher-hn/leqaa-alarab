@@ -22,61 +22,25 @@
     }
 
     .carousel-viewport {
-      overflow: hidden;
-      position: relative;
-      touch-action: pan-y;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-select: none;
+      overflow: hidden; position: relative; touch-action: pan-y; cursor: grab;
+      user-select: none; -webkit-user-select: none;
     }
     .carousel-viewport:active { cursor: grabbing; }
-
-    .carousel-track {
-      display: flex;
-      will-change: transform;
-      transition: transform 0.45s var(--spring);
-    }
+    .carousel-track { display: flex; will-change: transform; transition: transform 0.45s var(--spring); }
     .carousel-track.dragging { transition: none; }
-
-    .carousel-slide {
-      flex: 0 0 82%;
-      padding: 0 5px;
-      transition: transform 0.4s var(--spring), opacity 0.4s ease;
-      transform: scale(0.93);
-      opacity: 0.78;
-    }
-    .carousel-slide.is-active {
-      transform: scale(1);
-      opacity: 1;
-    }
-
-    .img-fallback {
-      background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 60%, #60a5fa 100%);
-    }
+    .carousel-slide { flex: 0 0 82%; padding: 0 5px; transition: transform 0.4s var(--spring), opacity 0.4s ease; transform: scale(0.93); opacity: 0.78; }
+    .carousel-slide.is-active { transform: scale(1); opacity: 1; }
+    .img-fallback { background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 60%, #60a5fa 100%); }
 
     .glass-like-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
-      cursor: pointer;
-      transition: transform 0.25s var(--bounce);
+      width: 34px; height: 34px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.75); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14); cursor: pointer; transition: transform 0.25s var(--bounce);
     }
     .glass-like-btn:active { transform: scale(0.86); }
 
-    @keyframes heartPop {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.38); }
-      65% { transform: scale(0.88); }
-      100% { transform: scale(1); }
-    }
+    @keyframes heartPop { 0% { transform: scale(1); } 35% { transform: scale(1.38); } 65% { transform: scale(0.88); } 100% { transform: scale(1); } }
     .heart-pop { animation: heartPop 0.45s var(--bounce); }
 
     @keyframes doubleTapBurst {
@@ -86,89 +50,29 @@
       100% { transform: translate(-50%, -70%) scale(1.35) rotate(0deg); opacity: 0; }
     }
     .burst-heart {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      pointer-events: none;
-      z-index: 15;
-      color: #ff4d67;
-      font-size: 58px;
-      filter: drop-shadow(0 10px 24px rgba(255, 77, 103, 0.45));
+      position: absolute; top: 50%; left: 50%; pointer-events: none; z-index: 15;
+      color: #ff4d67; font-size: 58px; filter: drop-shadow(0 10px 24px rgba(255, 77, 103, 0.45));
       animation: doubleTapBurst 0.75s var(--spring) forwards;
     }
 
-    .dot-pill {
-      height: 7px;
-      width: 7px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      transition: width 0.35s var(--spring), background-color 0.3s ease;
-      cursor: pointer;
-      border: none;
-      padding: 0;
-    }
-    .dot-pill.active {
-      width: 24px;
-      background: #2463eb;
-    }
+    .dot-pill { height: 7px; width: 7px; border-radius: 999px; background: #cbd5e1; transition: width 0.35s var(--spring), background-color 0.3s ease; cursor: pointer; border: none; padding: 0; }
+    .dot-pill.active { width: 24px; background: #2463eb; }
 
     .lightbox-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(10, 14, 24, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      touch-action: none;
+      position: fixed; inset: 0; z-index: 80; background: rgba(10, 14, 24, 0.96);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+      display: flex; flex-direction: column; justify-content: space-between; touch-action: none;
     }
-    .lightbox-overlay.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .lightbox-stage {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      cursor: grab;
-    }
-    .lightbox-img-wrap {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      will-change: transform;
-      transition: transform 0.35s var(--spring);
-    }
+    .lightbox-overlay.open { opacity: 1; pointer-events: auto; }
+    .lightbox-stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: grab; }
+    .lightbox-img-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; will-change: transform; transition: transform 0.35s var(--spring); }
     .lightbox-img-wrap.dragging { transition: none; }
-    .lightbox-img {
-      max-width: 94%;
-      max-height: 72vh;
-      border-radius: 20px;
-      object-fit: contain;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      transition: transform 0.32s var(--spring);
-      pointer-events: none;
-    }
+    .lightbox-img { max-width: 94%; max-height: 72vh; border-radius: 20px; object-fit: contain; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); transition: transform 0.32s var(--spring); pointer-events: none; }
     .lightbox-img.zoomed { transform: scale(1.85); }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.24s ease-out; }
     .animate-slide-up { animation: slideUp 0.24s var(--spring); }
   </style>
@@ -188,17 +92,17 @@
               <span>لفترة محدودة</span>
             </span>
             <h2 class="text-white text-[15px] font-extrabold leading-snug mb-0.5">
-              ادعُ أصدقاءك لضعف النقاط
+              ادعُ أصدقاءك وشارك بالتفاعل
             </h2>
             <p class="text-white/90 text-[11.5px] font-medium">
-              اربح حتى 2000 نقطة إضافية في لقاء العرب
+              اجمع النقاط يومياً وتدرّج نحو نخبة برتقالة V
             </p>
           </div>
 
           <div class="relative w-[60px] h-[60px] rounded-[14px] bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-md">
             <i class="fa-solid fa-gift text-white text-[25px]"></i>
             <span class="absolute -bottom-1.5 -left-1.5 bg-[#ff4d67] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border-2 border-white leading-none shadow-sm">
-              2x
+              VIP
             </span>
           </div>
         </div>
@@ -515,8 +419,9 @@
       return `منذ ${Math.floor(diff / 86400)} يوم`;
     }
 
-    function isAdmin() {
-      return currentProfile && (currentProfile.role === 'admin' || currentAuthUser?.uid === window.LaqaaFB?.ADMIN_UID);
+    function isStaff() {
+      if (!currentAuthUser) return false;
+      return Laqaa.getRoleMeta(currentProfile?.role, currentAuthUser.uid).isStaff;
     }
 
     function triggerDoubleTapBurst(containerEl) {
@@ -750,10 +655,13 @@
         const isLiked = currentAuthUser && likesObj[currentAuthUser.uid];
         const commentsCount = p.comments ? Object.keys(p.comments).length : 0;
         const badgeLabel = BADGE_MAP[p.category] || 'منشور جديد';
+        const liveAuthor = Laqaa.getLiveUser(p.authorUid, { name: p.authorName, avatar: p.authorAvatar });
 
         const editedTag = p.edited
           ? `<span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-[0.5px] rounded-full font-bold border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)"><i class="fa-solid fa-pen text-[8px]"></i>معدّل</span>`
           : '';
+
+        const roleTag = liveAuthor.rank.isStaff ? Laqaa.renderRolePillHtml(p.authorUid, liveAuthor) : '';
 
         return `
           <article class="leqaa-card p-4 animate-fade-in">
@@ -763,6 +671,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     ${Laqaa.renderNameHtml(p.authorUid, { name: p.authorName }, { className: 'text-[14px] font-extrabold leading-tight', style: 'color: var(--text-main)' })}
+                    ${roleTag}
                     ${editedTag}
                   </div>
                   <div class="text-[11px] mt-0.5 truncate" style="color: var(--text-muted)">${escapeHtml(p.category || 'عام')} · ${timeAgo(p.createdAt)}</div>
@@ -815,7 +724,7 @@
       if (!p) return;
       activeManagePostId = postId;
       const isOwn = currentAuthUser && p.authorUid === currentAuthUser.uid;
-      const adm = isAdmin();
+      const staff = isStaff();
 
       let html = '';
       if (isOwn) {
@@ -834,10 +743,10 @@
           <button type="button" onclick="hidePost('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 text-slate-700 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
             <i class="fa-regular fa-eye-slash w-4 text-center"></i><span>إخفاء المنشور</span>
           </button>`;
-        if (adm) {
+        if (staff) {
           html += `
             <button type="button" onclick="openDeletePostModal('${p.id}', true)" class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
-              <i class="fa-solid fa-shield-halved w-4 text-center"></i><span>حذف المنشور (صلاحية المدير)</span>
+              <i class="fa-solid fa-shield-halved w-4 text-center"></i><span>حذف المنشور (صلاحية الإشراف)</span>
             </button>`;
         }
       }
@@ -884,10 +793,10 @@
       Laqaa.toast('تم حفظ تعديلات المنشور');
     });
 
-    window.openDeletePostModal = (id, byAdmin) => {
+    window.openDeletePostModal = (id, byStaff) => {
       activeManagePostId = id;
       closeSheet('postOptionsSheet');
-      document.getElementById('deletePostTitle').textContent = byAdmin ? 'حذف المنشور (صلاحية المدير)' : 'حذف المنشور';
+      document.getElementById('deletePostTitle').textContent = byStaff ? 'حذف المنشور (صلاحية الإشراف)' : 'حذف المنشور';
       openSheet('deletePostModal');
     };
 
@@ -1134,7 +1043,6 @@
       Laqaa.copyText(window.location.origin + window.location.pathname, 'تم نسخ رابط الدعوة لـ لقاء العرب!');
     });
 
-    // Realtime Firebase Listeners
     let realtimeStarted = false;
     function initRealtime() {
       if (realtimeStarted || !window.LaqaaFB) return;

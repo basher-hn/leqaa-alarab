@@ -170,8 +170,6 @@
     let myUid = null;
     let allUsers = {};
     let chatMetaByPeer = {};
-    let rawMetaByPeer = {};
-    let hasRawMeta = false;
     let blockedUids = new Set(JSON.parse(localStorage.getItem('leqaa_blocked') || '[]'));
     let inboxFilter = 'all';
     let activePeerUid = null;
@@ -198,7 +196,6 @@
     function formatTime(ts) { return ts ? new Date(ts).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) : ''; }
 
     function getPeerSummary(peerUid) {
-      if (hasRawMeta && rawMetaByPeer[peerUid]) return rawMetaByPeer[peerUid];
       return chatMetaByPeer[peerUid] || { unread: 0, lastText: '', lastAt: 0 };
     }
 
@@ -429,8 +426,7 @@
         blockedUids.add(activePeerUid);
         Laqaa.toast('تم حظر المستخدم');
       }
-      localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedUids)));
-      window.dispatchEvent(new CustomEvent('laqaa:blocked-changed'));
+      window.LaqaaFB?.syncBlockedList(myUid, Array.from(blockedUids));
       updateChatHeaderUI();
       renderInbox();
     }
@@ -547,29 +543,7 @@
         renderInbox();
       }, () => {}));
 
-      inboxUnsubs.push(onValue(ref(db, 'private_messages'), (snap) => {
-        hasRawMeta = true;
-        const map = {};
-        if (snap.exists()) {
-          const allChats = snap.val();
-          Object.keys(allChats).forEach((chatId) => {
-            const parts = chatId.split('_');
-            if (parts.length !== 2 || !parts.includes(myUid)) return;
-            const peerUid = parts[0] === myUid ? parts[1] : parts[0];
-            const msgs = Object.values(allChats[chatId] || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            let unread = 0;
-            msgs.forEach((m) => { if (m && m.to === myUid && m.read !== true) unread++; });
-            const last = msgs[msgs.length - 1];
-            map[peerUid] = {
-              unread,
-              lastText: last ? (last.text || (last.image ? '📷 صورة' : '')) : '',
-              lastAt: last ? (last.createdAt || 0) : 0
-            };
-          });
-        }
-        rawMetaByPeer = map;
-        renderInbox();
-      }, () => { hasRawMeta = false; }));
+      // القراءة محصورة بـ user_chats/$myUid وفق قواعد الخصوصية الصارمة
 
       setInterval(() => {
         renderInbox();
@@ -577,6 +551,11 @@
       }, 30000);
     }
 
+    window.addEventListener('laqaa:blocked-changed', () => {
+      blockedUids = new Set(JSON.parse(localStorage.getItem('leqaa_blocked') || '[]'));
+      renderInbox();
+      if (activePeerUid) updateChatHeaderUI();
+    });
     window.addEventListener('laqaa:auth', (e) => startMessagesApp(e.detail?.user || null));
     window.addEventListener('laqaa:users-updated', () => {
       if (Object.keys(Laqaa.usersMap).length) {

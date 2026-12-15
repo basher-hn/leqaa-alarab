@@ -183,7 +183,7 @@
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${Laqaa.renderAvatarHtml(f.uid, live, { sizeClass: 'w-[46px] h-[46px]', showOnline: true })}
               <div class="min-w-0 flex-1">
-                ${Laqaa.renderNameHtml(f.uid, live, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
+                <div class="flex items-center gap-1.5 flex-wrap">${Laqaa.renderNameHtml(f.uid, live, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}${live.rank.isStaff ? Laqaa.renderRolePillHtml(f.uid, live) : ''}</div>
                 <div class="text-[11px] font-semibold ${live.isOnline ? 'text-emerald-600' : ''}" style="${live.isOnline ? '' : 'color: var(--text-muted)'}">
                   ${live.isOnline ? 'متصل الآن' : 'غير متصل'} • المستوى ${live.level}
                 </div>

@@ -1,12 +1,15 @@
 /* =========================================================
    لقاء العرب - الهيكل الموحد والقائمة الجانبية (layout.js)
-   المستوى داخل الصورة + التوثيق بكل الصفحات + فصل الإشعارات + حظر المحظورين
+   - ميزة السحب للأسفل لتحديث الصفحة (Pull-to-Refresh)
+   - المستوى داخل صورة العضو + ألوان المجموعات الإدارية + الماكس الأحمر + التوثيق
+   - فصل كامل بين الإشعارات والرسائل الخاصة (قراءة آمنة من user_chats فقط)
    ========================================================= */
 (function () {
   const savedTheme = localStorage.getItem('leqaa_theme') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
 
   const ADMIN_UID_FALLBACK = 'otdlWaB35AS5cNtnAo2VuUebadz2';
+  const MAX_POINTS_FALLBACK = 55000;
 
   const GUEST_USER = {
     uid: null,
@@ -38,6 +41,28 @@
     } catch {
       return new Set();
     }
+  }
+
+  function fallbackRoleMeta(role, uid) {
+    if (uid === ADMIN_UID_FALLBACK || role === 'owner') {
+      return { id: 'owner', label: 'المدير العام', icon: 'fa-crown', nameClass: '', pillClass: 'leqaa-pill-owner', isOwner: true, isAdmin: true, isStaff: true };
+    }
+    if (role === 'admin_m' || role === 'admin') {
+      return { id: 'admin_m', label: 'إداري', icon: 'fa-shield-halved', nameClass: 'leqaa-name-admin-m', pillClass: 'leqaa-pill-admin-m', isOwner: false, isAdmin: true, isStaff: true };
+    }
+    if (role === 'admin_f') {
+      return { id: 'admin_f', label: 'إدارية', icon: 'fa-shield-heart', nameClass: 'leqaa-name-admin-f', pillClass: 'leqaa-pill-admin-f', isOwner: false, isAdmin: true, isStaff: true };
+    }
+    if (role === 'mod_m') {
+      return { id: 'mod_m', label: 'مشرف', icon: 'fa-user-shield', nameClass: 'leqaa-name-mod-m', pillClass: 'leqaa-pill-mod-m', isOwner: false, isAdmin: false, isStaff: true };
+    }
+    if (role === 'mod_f') {
+      return { id: 'mod_f', label: 'مشرفة', icon: 'fa-user-shield', nameClass: 'leqaa-name-mod-f', pillClass: 'leqaa-pill-mod-f', isOwner: false, isAdmin: false, isStaff: true };
+    }
+    if (role === 'new_member') {
+      return { id: 'new_member', label: 'عضو جديد', icon: 'fa-seedling', nameClass: 'leqaa-name-new', pillClass: 'leqaa-pill-new', isOwner: false, isAdmin: false, isStaff: false };
+    }
+    return { id: 'member', label: 'عضو', icon: 'fa-user', nameClass: '', pillClass: 'leqaa-pill-member', isOwner: false, isAdmin: false, isStaff: false };
   }
 
   const Laqaa = {
@@ -73,46 +98,52 @@
       if (drawerIcon) drawerIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 w-4 text-center text-[13.5px]' : 'fa-solid fa-moon text-indigo-500 w-4 text-center text-[13.5px]';
     },
 
-    // حساب الرتبة والمستوى والأشياف والبرتقال بدقة (موحّد لكل الصفحات)
+    getRoleMeta(role, uid) {
+      if (window.LaqaaFB?.getRoleMeta) return window.LaqaaFB.getRoleMeta(role, uid);
+      return fallbackRoleMeta(role, uid);
+    },
+
     calcRank(rawPoints, userObj = {}) {
       if (window.LaqaaFB?.calcRank) {
         return window.LaqaaFB.calcRank(rawPoints, userObj);
       }
-      const pts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Math.floor(Number(rawPoints))) : 0;
-      const level = Math.min(100, Math.floor(pts / 100) + 1);
-      const pointsIntoLevel = level >= 100 ? 100 : (pts % 100);
-      const pointsToNext = level >= 100 ? 0 : (100 - pointsIntoLevel);
-      const vOranges = Math.floor(level / 36);
-      const wholeOranges = Math.floor((level % 36) / 6);
-      const slices = level % 6;
-      const isAdmin = Boolean(userObj?.role === 'admin' || userObj?.uid === ADMIN_UID_FALLBACK);
-      const isVip = Boolean(isAdmin || userObj?.isVip === true || vOranges >= 1);
-      const isVerified = Boolean(
-        userObj?.verified === true ||
-        (userObj?.verified !== false && (userObj?.badge === 'عضو موثق' || isAdmin))
-      );
+      const numericPts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Math.floor(Number(rawPoints))) : 0;
+      const isMax = Boolean(numericPts >= MAX_POINTS_FALLBACK || userObj?.maxLocked === true);
+      const pts = isMax ? MAX_POINTS_FALLBACK : Math.min(MAX_POINTS_FALLBACK, numericPts);
+      let level = 1, levelStep = 100, pointsIntoLevel = 0;
+      if (isMax) { level = 100; levelStep = 1100; pointsIntoLevel = 1100; }
+      else if (pts < 1800) { level = Math.floor(pts / 100) + 1; levelStep = 100; pointsIntoLevel = pts % 100; }
+      else if (pts < 2000) { level = 19; levelStep = 200; pointsIntoLevel = pts - 1800; }
+      else if (pts < 7000) { level = 20 + Math.floor((pts - 2000) / 250); levelStep = 250; pointsIntoLevel = (pts - 2000) % 250; }
+      else if (pts < 17000) { level = 40 + Math.floor((pts - 7000) / 500); levelStep = 500; pointsIntoLevel = (pts - 7000) % 500; }
+      else if (pts < 33000) { level = 60 + Math.floor((pts - 17000) / 800); levelStep = 800; pointsIntoLevel = (pts - 17000) % 800; }
+      else { level = Math.min(99, 80 + Math.floor((pts - 33000) / 1100)); levelStep = 1100; pointsIntoLevel = (pts - 33000) % 1100; }
+      const wholeOranges = isMax ? 0 : Math.floor(level / 20);
+      const rem = level % 20;
+      const slices = isMax ? 0 : (rem === 0 ? 0 : Math.min(5, Math.ceil(rem / 4)));
       const parts = [];
-      if (vOranges > 0) parts.push(`${vOranges} برتقالة V`);
       if (wholeOranges > 0) parts.push(`${wholeOranges} برتقالة`);
       if (slices > 0) parts.push(`${slices} شيف`);
+      const roleMeta = fallbackRoleMeta(userObj?.role, userObj?.uid);
       return {
-        pts, level, pointsIntoLevel, pointsToNext,
-        vOranges, wholeOranges, slices,
-        isAdmin, isVip, isVerified,
-        tierText: parts.join(' + ') || '1 شيف'
+        pts, maxPts: MAX_POINTS_FALLBACK, level, levelStep, pointsIntoLevel,
+        pointsToNext: isMax ? 0 : Math.max(1, levelStep - pointsIntoLevel),
+        progressPct: isMax ? 100 : Math.min(99, Math.round((pointsIntoLevel / levelStep) * 100)),
+        vOranges: isMax ? 1 : 0, wholeOranges, slices,
+        isMax, isRedName: isMax, isVip: isMax,
+        isVerified: userObj?.verified === true,
+        roleMeta, isOwner: roleMeta.isOwner, isAdmin: roleMeta.isAdmin, isStaff: roleMeta.isStaff,
+        tierText: isMax ? 'برتقالة V (ماكس)' : (parts.join(' + ') || '1 شيف'),
+        stageLabel: isMax ? 'نخبة الماكس Lv.100' : (wholeOranges >= 1 ? 'مرحلة البرتقال الكامل' : 'مرحلة الأشياف')
       };
     },
 
-    // جلب بيانات العضو الحية (مستواه، توثيقه، صورته، اسمه) لحظياً من القاعدة
     getLiveUser(uid, fallback = {}) {
       const live = uid && this.usersMap[uid] ? { uid, ...this.usersMap[uid] } : null;
       const merged = live
         ? { ...fallback, ...live, uid }
         : { uid: uid || fallback.uid || '', ...fallback };
-      const rank = this.calcRank(
-        merged.points !== undefined ? merged.points : ((Number(merged.level) || 1) - 1) * 100,
-        merged
-      );
+      const rank = this.calcRank(merged.points || 0, merged);
       return {
         ...merged,
         name: merged.name || 'عضو',
@@ -124,19 +155,20 @@
       };
     },
 
-    // رسم صورة العضو مع رقم المستوى صغير جداً وواضح داخل الصورة + نقطة الاتصال الاختيارية
+    // صورة العضو + المستوى صغير جداً وواضح داخل الصورة + نقطة الاتصال الحقيقية
     renderAvatarHtml(uid, fallback = {}, opts = {}) {
       const u = this.getLiveUser(uid, fallback);
       const sizeClass = opts.sizeClass || 'w-11 h-11';
       const radiusClass = opts.radiusClass || 'rounded-full';
       const imgClass = opts.imgClass || 'border border-slate-200 bg-slate-100';
-      const lvlSize = opts.lvlSize || ''; // '', 'xs', 'lg'
+      const lvlSize = opts.lvlSize || '';
       const showLevel = opts.showLevel !== false;
       const showOnline = opts.showOnline === true;
       const dotStatus = opts.isBlocked ? 'blocked' : (u.isOnline ? 'online' : 'offline');
 
+      const lvlLabel = u.rank.isMax ? 'MAX' : `Lv.${u.level}`;
       const lvlHtml = showLevel
-        ? `<span class="leqaa-av-lvl ${u.rank.isVip ? 'vip' : ''} ${lvlSize}" title="المستوى ${u.level}">Lv.${u.level}</span>`
+        ? `<span class="leqaa-av-lvl ${u.rank.isMax ? 'max' : ''} ${lvlSize}" title="المستوى ${u.level}">${lvlLabel}</span>`
         : '';
       const dotHtml = showOnline
         ? `<span class="leqaa-av-dot ${dotStatus}" title="${opts.isBlocked ? 'محظور' : u.isOnline ? 'متصل الآن' : 'غير متصل'}"></span>`
@@ -150,11 +182,12 @@
         </span>`;
     },
 
-    // رسم اسم العضو مع اللون الأحمر للـ VIP/برتقالة V + شارة التوثيق الزرقاء بجانبه
+    // اسم العضو بلون رتبته الإدارية أو اللون الأحمر الحصري للماكس + شارة التوثيق الزرقاء
     renderNameHtml(uid, fallback = {}, opts = {}) {
       const u = this.getLiveUser(uid, fallback);
-      const cls = `${opts.className || ''} ${u.rank.isVip ? 'leqaa-vip-name' : ''}`.trim();
-      const style = u.rank.isVip ? (opts.vipStyle || '') : (opts.style || '');
+      const colorClass = u.rank.isRedName ? 'leqaa-max-name' : (u.rank.roleMeta.nameClass || '');
+      const cls = `${opts.className || ''} ${colorClass}`.trim();
+      const style = colorClass ? '' : (opts.style || '');
       const verifiedHtml = u.rank.isVerified
         ? `<i class="fa-solid fa-circle-check leqaa-verified-badge" title="حساب موثق"></i>`
         : '';
@@ -165,6 +198,17 @@
         return `<a href="${escapeHtml(opts.href)}" ${stopAttr} class="leqaa-name-wrap no-underline ${cls}" ${style ? `style="${style}"` : ''}>${inner}</a>`;
       }
       return `<span class="leqaa-name-wrap ${cls}" ${style ? `style="${style}"` : ''}>${inner}</span>`;
+    },
+
+    // شارة الرتبة/المجموعة الملونة بجانب الاسم
+    renderRolePillHtml(uid, fallback = {}) {
+      const u = this.getLiveUser(uid, fallback);
+      const rm = u.rank.roleMeta;
+      const customLabel = (rm.isStaff || rm.id === 'new_member') ? rm.label : (u.badge || rm.label);
+      const iconHtml = rm.isOwner
+        ? `<i class="fa-solid fa-crown text-[8.5px]"></i>`
+        : (rm.isStaff ? `<i class="fa-solid ${rm.icon} text-[8.5px]"></i>` : '');
+      return `<span class="leqaa-role-pill ${rm.pillClass}">${iconHtml}<span>${escapeHtml(customLabel)}</span></span>`;
     },
 
     getUser() {
@@ -195,33 +239,44 @@
       const avEl = document.getElementById('leqaaDrawerAvatar');
       const vipBadge = document.getElementById('leqaaDrawerVipV');
       const adminLink = document.getElementById('leqaaAdminLink');
+      const adminLinkLabel = document.getElementById('leqaaAdminLinkLabel');
       const authLinkText = document.getElementById('leqaaAuthLinkText');
 
       const rank = this.calcRank(u.points || 0, u);
+      const rm = rank.roleMeta;
 
       if (nameEl) nameEl.textContent = u.name || 'زائر لقاء العرب';
       if (verifiedEl) verifiedEl.classList.toggle('hidden', !(u.uid && rank.isVerified));
       if (avEl) avEl.src = u.avatar || './logo.png';
-      if (lvlEl) lvlEl.textContent = `Lv.${rank.level}`;
+      if (lvlEl) lvlEl.textContent = rank.isMax ? 'Lv.100 MAX' : `Lv.${rank.level}`;
       if (avLvlEl) {
-        avLvlEl.textContent = `Lv.${rank.level}`;
-        avLvlEl.classList.toggle('vip', rank.isVip);
+        avLvlEl.textContent = rank.isMax ? 'MAX' : `Lv.${rank.level}`;
+        avLvlEl.classList.toggle('max', rank.isMax);
         avLvlEl.classList.toggle('hidden', !u.uid);
       }
       if (ptsEl) ptsEl.textContent = u.uid ? `${rank.pts.toLocaleString('en-US')} نقطة` : 'سجّل الدخول للمشاركة';
-      if (vipBadge) vipBadge.classList.toggle('hidden', !(u.uid && rank.vOranges >= 1));
+      if (vipBadge) vipBadge.classList.toggle('hidden', !(u.uid && rank.isMax));
 
       if (roleEl) {
-        if (rank.isAdmin) {
-          roleEl.textContent = 'مدير الموقع';
+        if (!u.uid) {
+          roleEl.textContent = 'زائر';
+          roleEl.className = 'bg-white/20 border border-white/30 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full leading-none shrink-0';
+        } else if (rm.isOwner) {
+          roleEl.textContent = 'المدير العام';
           roleEl.className = 'bg-amber-400 text-slate-900 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0';
+        } else if (rm.isStaff) {
+          roleEl.textContent = rm.label;
+          roleEl.className = 'bg-white text-[#1d4ed8] text-[9.5px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0';
         } else {
-          roleEl.textContent = u.badge || (u.uid ? 'عضو' : 'زائر');
+          roleEl.textContent = u.badge || rm.label;
           roleEl.className = 'bg-white/20 border border-white/30 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full leading-none shrink-0';
         }
       }
 
-      if (adminLink) adminLink.classList.toggle('hidden', !rank.isAdmin);
+      if (adminLink) adminLink.classList.toggle('hidden', !(u.uid && rm.isStaff));
+      if (adminLinkLabel) {
+        adminLinkLabel.textContent = rm.isOwner ? 'لوحة تحكم المدير' : (rm.isAdmin ? 'لوحة الإدارة' : 'لوحة الإشراف');
+      }
       if (authLinkText) authLinkText.textContent = u.uid ? 'تسجيل الخروج' : 'تسجيل الدخول / حساب جديد';
     },
 
@@ -355,7 +410,123 @@
     if (installBtn) installBtn.classList.add('ring-2', 'ring-blue-400');
   });
 
-  // مراقبة جميع الأعضاء لحظياً (لتحديث المستوى، التوثيق، والمتصلين بكل الصفحات)
+  // =========================================================
+  // ميزة تحديث الصفحة عند السحب للأسفل (Pull-to-Refresh للجوال)
+  // =========================================================
+  function initPullToRefresh(shell) {
+    const page = document.body.dataset.page || '';
+    if (page === 'chat' || page === '404') return;
+
+    const ptr = document.createElement('div');
+    ptr.id = 'leqaaPtr';
+    ptr.className = 'leqaa-ptr' + (document.body.dataset.hideHeader === 'true' || document.body.dataset.layout === 'none' ? ' no-header' : '');
+    ptr.innerHTML = `
+      <div class="leqaa-ptr-pill">
+        <span class="leqaa-ptr-icon"><i id="leqaaPtrIcon" class="fa-solid fa-arrow-down"></i></span>
+        <span id="leqaaPtrText">اسحب للأسفل للتحديث</span>
+      </div>`;
+    shell.appendChild(ptr);
+
+    const ptrIcon = ptr.querySelector('#leqaaPtrIcon');
+    const ptrText = ptr.querySelector('#leqaaPtrText');
+    const THRESHOLD = 72;
+
+    let startX = 0, startY = 0, pullDist = 0, tracking = false, ready = false, refreshing = false;
+    let activeScroller = null;
+
+    function getActiveScrollContainer(target) {
+      if (target.closest('.carousel-viewport, input, textarea, select, [contenteditable="true"], .lightbox-overlay.open, .leqaa-drawer.open')) {
+        return null;
+      }
+      // تجنب التفعيل داخل النوافذ المنبثقة المفتوحة أو نافذة المحادثة النشطة
+      if (target.closest('#chatView, #chatMessagesArea, #chatMessages')) return null;
+      const openModal = shell.querySelector('.z-50.flex');
+      if (openModal) return null;
+
+      const scroller = target.closest('.app-main') || shell.querySelector('.app-main') || shell.querySelector('.overflow-y-auto');
+      if (!scroller) return null;
+      return scroller.scrollTop <= 1 ? scroller : null;
+    }
+
+    shell.addEventListener('touchstart', (e) => {
+      if (refreshing || e.touches.length !== 1) return;
+      const scroller = getActiveScrollContainer(e.target);
+      if (!scroller) return;
+      activeScroller = scroller;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      pullDist = 0;
+      ready = false;
+      tracking = true;
+    }, { passive: true });
+
+    shell.addEventListener('touchmove', (e) => {
+      if (!tracking || refreshing || !activeScroller) return;
+      if (activeScroller.scrollTop > 1) {
+        tracking = false;
+        return;
+      }
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (dy <= 6 || Math.abs(dx) > Math.abs(dy) * 0.85) {
+        if (pullDist === 0) tracking = false;
+        return;
+      }
+
+      // مقاومة مطاطية ناعمة
+      pullDist = Math.min(115, Math.pow(dy, 0.86));
+      ptr.classList.add('pulling');
+      const progress = Math.min(1, pullDist / THRESHOLD);
+      ptr.style.opacity = String(Math.min(1, progress * 1.25));
+      ptr.style.transform = `translate(-50%, ${pullDist - 52}px)`;
+
+      const isReadyNow = pullDist >= THRESHOLD;
+      if (isReadyNow !== ready) {
+        ready = isReadyNow;
+        ptr.classList.toggle('ready', ready);
+        if (ready) {
+          ptrIcon.style.transform = 'rotate(180deg)';
+          ptrText.textContent = 'أفلت لتحديث الصفحة';
+          if (navigator.vibrate) { try { navigator.vibrate(12); } catch {} }
+        } else {
+          ptrIcon.style.transform = 'rotate(0deg)';
+          ptrText.textContent = 'اسحب للأسفل للتحديث';
+        }
+      }
+    }, { passive: true });
+
+    function finishPull() {
+      if (!tracking) return;
+      tracking = false;
+      ptr.classList.remove('pulling');
+
+      if (ready && !refreshing) {
+        refreshing = true;
+        ptr.classList.add('refreshing');
+        ptr.style.opacity = '1';
+        ptr.style.transform = 'translate(-50%, 10px)';
+        ptrIcon.style.transform = 'none';
+        ptrIcon.className = 'fa-solid fa-spinner fa-spin';
+        ptrText.textContent = 'جاري تحديث الصفحة...';
+        setTimeout(() => {
+          window.location.reload();
+        }, 420);
+      } else {
+        ptr.classList.remove('ready');
+        ptr.style.opacity = '0';
+        ptr.style.transform = 'translate(-50%, -60px)';
+        ptrIcon.style.transform = 'rotate(0deg)';
+      }
+      pullDist = 0;
+      activeScroller = null;
+    }
+
+    shell.addEventListener('touchend', finishPull, { passive: true });
+    shell.addEventListener('touchcancel', finishPull, { passive: true });
+  }
+
+  // مراقبة جميع الأعضاء لحظياً
   function recomputeOnlineCount() {
     if (!window.LaqaaFB?.isUserOnline) return;
     let onlineCount = 0;
@@ -374,7 +545,6 @@
         Laqaa.usersMap = snap.exists() ? snap.val() : {};
         recomputeOnlineCount();
 
-        // تحديث بيانات العضو الحالي لحظياً إذا عدّل المدير نقاطه أو وثّق حسابه أو حظره
         const curUid = window.LaqaaFB.currentUser?.uid;
         if (curUid && Laqaa.usersMap[curUid]) {
           const liveMe = { uid: curUid, ...Laqaa.usersMap[curUid] };
@@ -394,19 +564,16 @@
     }
   }
 
-  // فصل كامل بين: (1) الإشعارات العامة، (2) طلبات الصداقة، (3) عداد الرسائل الخاصة
+  // عداد الرسائل الخاصة يقرأ حصرياً من user_chats/$uid (آمن ومتوافق 100% مع القواعد)
   let unreadByPeerIndex = {};
-  let unreadByPeerRaw = {};
-  let hasRawPmAccess = false;
   let lastNotifiedMsgTotal = null;
 
   function recomputeUnreadMessages(allowToast = false) {
     const blocked = getBlockedSet();
-    const source = hasRawPmAccess ? unreadByPeerRaw : unreadByPeerIndex;
     let total = 0;
-    Object.keys(source).forEach((peerUid) => {
+    Object.keys(unreadByPeerIndex).forEach((peerUid) => {
       if (!blocked.has(peerUid)) {
-        total += Number(source[peerUid]) || 0;
+        total += Number(unreadByPeerIndex[peerUid]) || 0;
       }
     });
 
@@ -433,8 +600,6 @@
     activeUnsubs = [];
     attachedUid = null;
     unreadByPeerIndex = {};
-    unreadByPeerRaw = {};
-    hasRawPmAccess = false;
     lastNotifiedMsgTotal = null;
   }
 
@@ -511,7 +676,7 @@
       )
     );
 
-    // 3A. عداد الرسائل الخاصة من فهرس محادثات العضو
+    // 3. عداد الرسائل الخاصة من user_chats/$uid (خاص وآمن 100%)
     let chatsReady = false;
     activeUnsubs.push(
       onValue(
@@ -529,44 +694,10 @@
             });
           }
           unreadByPeerIndex = map;
-          if (!hasRawPmAccess) recomputeUnreadMessages(chatsReady);
+          recomputeUnreadMessages(chatsReady);
           chatsReady = true;
         },
         () => {}
-      )
-    );
-
-    // 3B. قراءة احتياطية دقيقة للرسائل الخاصة غير المقروءة
-    let rawPmReady = false;
-    activeUnsubs.push(
-      onValue(
-        ref(db, 'private_messages'),
-        (snap) => {
-          hasRawPmAccess = true;
-          const map = {};
-          if (snap.exists()) {
-            const allChats = snap.val();
-            Object.keys(allChats).forEach((chatId) => {
-              const parts = chatId.split('_');
-              if (parts.length !== 2 || !parts.includes(user.uid)) return;
-              const peerUid = parts[0] === user.uid ? parts[1] : parts[0];
-              const chatObj = allChats[chatId];
-              if (!chatObj) return;
-              let cnt = 0;
-              Object.values(chatObj).forEach((m) => {
-                if (m && m.to === user.uid && m.read !== true) cnt++;
-              });
-              if (cnt > 0) map[peerUid] = cnt;
-            });
-          }
-          unreadByPeerRaw = map;
-          recomputeUnreadMessages(rawPmReady);
-          rawPmReady = true;
-        },
-        () => {
-          hasRawPmAccess = false;
-          recomputeUnreadMessages(false);
-        }
       )
     );
   }
@@ -589,13 +720,21 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const shell = document.getElementById('appShell');
-    if (!shell || document.body.dataset.layout === 'none') {
+    if (!shell) {
+      Laqaa.syncThemeIcons();
+      return;
+    }
+
+    initPullToRefresh(shell);
+
+    if (document.body.dataset.layout === 'none') {
       Laqaa.syncThemeIcons();
       return;
     }
 
     const page = document.body.dataset.page || 'index';
     const user = Laqaa.getUser();
+    const userRank = Laqaa.calcRank(user.points || 0, user);
 
     if (document.body.dataset.hideHeader !== 'true') {
       const header = document.createElement('header');
@@ -606,7 +745,7 @@
             <i class="fa-solid fa-bars text-[15px]"></i>
           </button>
           <a href="./index.html" class="flex items-center gap-2 no-underline">
-            <img src="./logo.png" alt="لقاء العرب" class="w-8 h-8 rounded-[10px] object-cover border border-slate-200/70" onerror="this.style.display='none'" />
+            <img src="./logo.png" alt="لقاء العرب" class="w-8 h-8 rounded-[10px] object-cover border border-slate-200/70 shadow-xs" onerror="this.style.display='none'" />
             <div class="leading-tight">
               <div class="text-[15.5px] font-extrabold" style="color: var(--primary-title)">لقاء العرب</div>
               <div class="text-[10px] font-semibold" style="color: var(--text-muted)">ملتقى القلوب والعقول</div>
@@ -689,8 +828,8 @@
             <img id="leqaaDrawerAvatar" src="${user.avatar || './logo.png'}" alt="الصورة الشخصية"
               class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm bg-white/20" />
             <span id="leqaaDrawerAvatarLvl" class="leqaa-av-lvl">Lv.1</span>
-            <span id="leqaaDrawerVipV" title="برتقالة V الذهبية"
-              class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white text-[9px] font-extrabold border border-white flex items-center justify-center shadow-sm z-10">
+            <span id="leqaaDrawerVipV" title="برتقالة V الذهبية (ماكس)"
+              class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-gradient-to-br from-orange-400 to-red-600 text-white text-[9px] font-extrabold border border-yellow-300 flex items-center justify-center shadow-sm z-10">
               V
             </span>
           </div>
@@ -792,10 +931,10 @@
         </a>
 
         <a id="leqaaAdminLink" href="./admin.html"
-           class="${user.role !== 'admin' ? 'hidden' : ''} w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-[12.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200 mt-1 no-underline transition">
+           class="${!userRank.isStaff ? 'hidden' : ''} w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-[12.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200 mt-1 no-underline transition">
           <span class="flex items-center gap-2.5 truncate">
             <i class="fa-solid fa-screwdriver-wrench w-4 text-center text-[13.5px]"></i>
-            <span class="truncate">لوحة تحكم المدير</span>
+            <span id="leqaaAdminLinkLabel" class="truncate">لوحة تحكم المدير</span>
           </span>
         </a>
 

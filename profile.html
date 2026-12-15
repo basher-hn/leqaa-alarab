@@ -8,38 +8,20 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
-  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Cairo Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./theme.css" />
 
   <style>
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.4); opacity: 0; }
-      70% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes slideUpSheet {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.24s ease-out; }
     .animate-pop-in { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    .vip-name-glow {
-      color: #dc2626 !important;
-      text-shadow: 0 0 12px rgba(220, 38, 38, 0.25);
-    }
   </style>
 </head>
 <body data-page="profile">
@@ -49,36 +31,31 @@
 
       <!-- 1. Cover Photo & Profile Avatar Section -->
       <section class="w-full pb-4 border-b mb-2" style="background: var(--surface); border-color: var(--border-soft)">
-        <!-- Cover Photo Area (145px) -->
         <div class="relative h-[145px] w-full overflow-hidden">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
 
-          <!-- Share Profile Button -->
           <button id="shareProfileBtn" type="button" aria-label="مشاركة الملف الشخصي" title="مشاركة الملف الشخصي"
             class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer">
             <i class="fa-solid fa-share-nodes text-[14px]"></i>
           </button>
 
-          <!-- Settings Gear Button (Own Profile Only) -->
           <a id="openEditProfileBtn" href="./edit_profile.html" aria-label="تعديل الملف الشخصي" title="تعديل الملف الشخصي"
              class="hidden absolute top-3 left-3 w-9 h-9 rounded-full bg-slate-900/35 hover:bg-slate-900/55 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md active:scale-95 transition no-underline">
             <i class="fa-solid fa-gear text-[15px]"></i>
           </a>
         </div>
 
-        <!-- Overlapping Avatar & Identity -->
         <div class="px-4 -mt-[43px] relative z-10 flex flex-col items-center text-center">
           <div class="leqaa-av-box w-[86px] h-[86px]">
             <img id="profileAvatar" src="./logo.png" alt="الصورة الشخصية"
                  class="w-[86px] h-[86px] rounded-full object-cover border-4 border-white shadow-md bg-blue-100" onerror="this.src='./logo.png'" />
             <span id="profileAvatarLvl" class="leqaa-av-lvl lg" title="المستوى">Lv.1</span>
-            <span id="onlineDot" title="غير متصل"
-                  class="leqaa-av-dot offline !w-4 !h-4 !bottom-1 !left-1"></span>
+            <span id="onlineDot" title="غير متصل" class="leqaa-av-dot offline !w-4 !h-4 !bottom-1 !left-1"></span>
           </div>
 
-          <!-- Username + VIP Crown & Verified Checkmark -->
+          <!-- Username + MAX Crown & Verified Checkmark -->
           <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-            <span id="vipCrownIcon" class="hidden text-[#dc2626]" title="عضوية برتقالة V">
+            <span id="vipCrownIcon" class="hidden text-[#dc2626]" title="نخبة الماكس — برتقالة V">
               <i class="fa-solid fa-crown text-[15px]"></i>
             </span>
             <h1 id="profileUsername" class="text-[19px] font-extrabold leading-tight transition-colors duration-300" style="color: var(--text-main)">جاري التحميل...</h1>
@@ -87,27 +64,22 @@
             </span>
           </div>
 
-          <!-- Dynamic Badge Pills -->
+          <!-- Role Pill + MAX Pill -->
           <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
-            <span id="profileBadgePill" class="inline-flex items-center gap-1 text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border"
-                  style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-              عضو نشط
-            </span>
-            <span id="vipRedBadge" class="hidden inline-flex items-center gap-1 bg-red-50 border border-red-200 text-[#dc2626] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-              نخبة برتقالة V
+            <span id="profileRolePillWrap"></span>
+            <span id="vipRedBadge" class="hidden leqaa-role-pill leqaa-pill-max">
+              <i class="fa-solid fa-fire text-[9px]"></i>
+              <span>نخبة برتقالة V (ماكس)</span>
             </span>
           </div>
 
-          <!-- Bio -->
           <p id="profileBio" class="mt-2 text-[12.5px] leading-relaxed max-w-[310px]" style="color: var(--text-muted)"></p>
 
-          <!-- Blocked Notice Banner -->
           <div id="blockedBanner" class="hidden mt-3 w-full bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-ban text-[13px]"></i>
             <span>لقد قمت بحظر هذا المستخدم</span>
           </div>
 
-          <!-- 3 Action Buttons (Other User): إضافة، مراسلة، حظر -->
           <div id="otherUserActions" class="hidden grid grid-cols-3 gap-2 mt-3.5 w-full">
             <button id="addFriendBtn" type="button"
               class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-2 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition cursor-pointer">
@@ -129,7 +101,6 @@
             </button>
           </div>
 
-          <!-- Own Profile Quick Action Buttons -->
           <div id="ownUserActions" class="hidden grid grid-cols-2 gap-2 mt-3.5 w-full">
             <a href="./edit_profile.html"
                class="flex items-center justify-center gap-1.5 bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold py-2.5 px-3 rounded-xl shadow-[0_4px_12px_rgba(36,99,235,0.22)] active:scale-95 transition no-underline">
@@ -149,11 +120,11 @@
       <!-- Full Width Content Sections -->
       <div class="w-full flex flex-col gap-2">
 
-        <!-- 2. Level (1-100), Points & Orange Evolution Card -->
+        <!-- 2. Progressive Level (1-100 MAX at 55,000 pts) & Orange Evolution Card -->
         <section class="w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
+              <span id="levelBadgePill" class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
                 المستوى <span id="levelValue" class="mx-1">1</span> / 100
               </span>
               <span id="levelStageLabel" class="text-[11.5px] font-semibold whitespace-nowrap truncate" style="color: var(--text-muted)">مرحلة الأشياف</span>
@@ -164,7 +135,6 @@
             </div>
           </div>
 
-          <!-- Progress Bar -->
           <div class="w-full h-2.5 rounded-full overflow-hidden mb-1.5" style="background: var(--surface-soft)">
             <div id="levelProgressBar" class="h-full bg-gradient-to-l from-[#1d63ed] to-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
@@ -184,7 +154,7 @@
             <div id="orangeIconsRow" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-1"></div>
 
             <p class="text-[11px] leading-relaxed mt-2 pt-2 border-t" style="color: var(--text-muted); border-color: var(--soft-blue-border)">
-              كل <strong>100 نقطة</strong> ترفعك مستوى جديد (شيف برتقال)، وكل <strong>5 أشياف</strong> والسادس يتحول إلى <strong>برتقالة كاملة</strong>، وكل <strong>5 برتقالات</strong> والسادسة تتحول إلى <strong>برتقالة V</strong> ويتغير لون اسمك للأحمر تلقائياً!
+              تتدرج الأشياف كل <strong>4 مستويات</strong>، وكل <strong>20 مستوى</strong> تتحول إلى <strong>برتقالة كاملة</strong> (20، 40، 60، 80)، وعند الوصول إلى <strong>المستوى 100 MAX (55,000 نقطة)</strong> يقفل الحساب على <strong>برتقالة V الذهبية واللون الأحمر الحصري</strong>!
             </p>
           </div>
         </section>
@@ -259,7 +229,7 @@
       </div>
     </main>
 
-    <!-- ==================== QUICK CHAT MODAL ==================== -->
+    <!-- QUICK CHAT MODAL -->
     <div id="chatModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 shadow-2xl animate-sheet flex flex-col max-h-[76%]" style="background: var(--surface)">
         <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-soft)">
@@ -293,7 +263,7 @@
       </div>
     </div>
 
-    <!-- ==================== QUICK COMMENTS MODAL ==================== -->
+    <!-- QUICK COMMENTS MODAL -->
     <div id="postCommentModal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet max-h-[78%] flex flex-col" style="background: var(--surface)">
         <div class="flex items-center justify-between mb-3">
@@ -311,7 +281,7 @@
       </div>
     </div>
 
-    <!-- ==================== BLOCK CONFIRMATION MODAL ==================== -->
+    <!-- BLOCK CONFIRMATION MODAL -->
     <div id="blockConfirmModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-center justify-center p-5 z-50">
       <div class="w-full max-w-[320px] rounded-2xl p-5 shadow-2xl text-center animate-fade-in" style="background: var(--surface)">
         <div class="w-12 h-12 rounded-full bg-[#fef2f2] text-[#dc2626] flex items-center justify-center mx-auto mb-3 border border-[#fecaca] text-[20px]">
@@ -332,7 +302,7 @@
       </div>
     </div>
 
-    <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
+    <!-- PHOTO LIGHTBOX MODAL -->
     <div id="photoLightbox" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex-col items-center justify-center p-4 z-50">
       <button type="button" onclick="closePhotoLightbox()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-lg cursor-pointer">
         <i class="fa-solid fa-xmark"></i>
@@ -358,7 +328,7 @@
 
     const wholeOrangeSVG = `<svg width="28" height="28" viewBox="0 0 36 36" class="animate-pop-in shrink-0" title="برتقالة كاملة"><circle cx="18" cy="20" r="12" fill="#f97316" stroke="#ea580c" stroke-width="1.5"/><circle cx="14" cy="16" r="3.2" fill="#fdba74" opacity="0.65"/><path d="M18 8 C18 4, 24 3, 27 6 C24 9, 20 9, 18 8 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/><line x1="18" y1="8" x2="17" y2="4.5" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 
-    const vOrangeSVG = `<svg width="32" height="32" viewBox="0 0 40 40" class="animate-pop-in shrink-0 drop-shadow-sm" title="برتقالة V الذهبية"><defs><linearGradient id="vGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="60%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M13 10 L15.5 4 L20 7.5 L24.5 4 L27 10 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="23" r="13" fill="url(#vGrad)" stroke="#facc15" stroke-width="1.8"/><text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="sans-serif">V</text></svg>`;
+    const vOrangeSVG = `<svg width="36" height="36" viewBox="0 0 40 40" class="animate-pop-in shrink-0 drop-shadow-sm" title="برتقالة V الذهبية (ماكس)"><defs><linearGradient id="vGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="60%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M13 10 L15.5 4 L20 7.5 L24.5 4 L27 10 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.1" stroke-linejoin="round"/><circle cx="20" cy="23" r="13" fill="url(#vGrad)" stroke="#facc15" stroke-width="1.8"/><text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="sans-serif">V</text></svg>`;
 
     const params = new URLSearchParams(window.location.search);
     const requestedUid = params.get('uid');
@@ -417,7 +387,6 @@
       const isOwn = currentAuthUser && targetUid === currentAuthUser.uid;
       const info = Laqaa.calcRank(profileData.points || 0, profileData);
 
-      // 1. Cover & Avatar
       const coverBox = document.getElementById('coverPhotoContainer');
       if (profileData.cover) {
         coverBox.innerHTML = `<img src="${profileData.cover}" alt="صورة الغلاف" class="w-full h-full object-cover" />`;
@@ -428,47 +397,60 @@
 
       document.getElementById('profileAvatar').src = profileData.avatar || './logo.png';
       const avLvl = document.getElementById('profileAvatarLvl');
-      avLvl.textContent = `Lv.${info.level}`;
-      avLvl.classList.toggle('vip', info.isVip);
+      avLvl.textContent = info.isMax ? 'MAX' : `Lv.${info.level}`;
+      avLvl.classList.toggle('max', info.isMax);
 
       const showOnline = Boolean(window.LaqaaFB?.isUserOnline(profileData));
       const dotEl = document.getElementById('onlineDot');
       dotEl.className = `leqaa-av-dot !w-4 !h-4 !bottom-1 !left-1 ${showOnline ? 'online' : 'offline'}`;
       dotEl.title = showOnline ? 'متصل الآن' : 'غير متصل';
 
-      // 2. Username, VIP Red Rule & Independent Verified Checkmark
+      // Username: Exclusive MAX Red OR Official Role Color
       const nameEl = document.getElementById('profileUsername');
       nameEl.textContent = profileData.name || 'عضو لقاء العرب';
-      nameEl.classList.toggle('vip-name-glow', info.isVip);
-      document.getElementById('vipCrownIcon').classList.toggle('hidden', !info.isVip);
-      document.getElementById('vipRedBadge').classList.toggle('hidden', !(info.vOranges >= 1 || profileData.isVip === true));
+      nameEl.className = 'text-[19px] font-extrabold leading-tight transition-colors duration-300';
+      if (info.isRedName) {
+        nameEl.classList.add('leqaa-max-name');
+        nameEl.style.color = '';
+      } else if (info.roleMeta.nameClass) {
+        nameEl.classList.add(info.roleMeta.nameClass);
+        nameEl.style.color = '';
+      } else {
+        nameEl.style.color = 'var(--text-main)';
+      }
+
+      document.getElementById('vipCrownIcon').classList.toggle('hidden', !info.isMax);
+      document.getElementById('vipRedBadge').classList.toggle('hidden', !info.isMax);
       document.getElementById('verifiedIcon').classList.toggle('hidden', !info.isVerified);
 
-      document.getElementById('profileBadgePill').textContent = profileData.badge || (info.isAdmin ? 'المدير العام' : 'عضو نشط');
+      document.getElementById('profileRolePillWrap').innerHTML = Laqaa.renderRolePillHtml(targetUid, profileData);
       document.getElementById('profileBio').textContent = profileData.bio || 'عضو في مجتمع لقاء العرب';
 
-      // 3. Level, Points & Progress Bar
-      document.getElementById('levelValue').textContent = info.level;
-      document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
+      // Level, Points & Progress Bar
+      const lvlPill = document.getElementById('levelBadgePill');
+      if (info.isMax) {
+        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-l from-[#dc2626] to-[#f97316] text-white text-[12px] font-extrabold shadow-sm whitespace-nowrap shrink-0';
+        lvlPill.innerHTML = 'المستوى 100 MAX 🔒';
+      } else {
+        lvlPill.className = 'inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0';
+        lvlPill.innerHTML = `المستوى <span id="levelValue" class="mx-1">${info.level}</span> / 100`;
+      }
 
-      const pct = info.level >= 100 ? 100 : info.pointsIntoLevel;
-      document.getElementById('levelProgressBar').style.width = `${pct}%`;
-      document.getElementById('nextLevelHint').textContent =
-        info.level >= 100
-          ? 'وصلت إلى أقصى مستوى (100)!'
-          : `متبقي ${info.pointsToNext} نقطة للمستوى ${info.level + 1}`;
+      document.getElementById('pointsValue').textContent = info.pts.toLocaleString('en-US');
+      document.getElementById('levelProgressBar').style.width = `${info.progressPct}%`;
+      document.getElementById('nextLevelHint').textContent = info.isMax
+        ? '👑 وصلت للحد الأقصى (55,000 نقطة) — الحساب مقفل على الماكس!'
+        : `متبقي ${info.pointsToNext.toLocaleString('en-US')} نقطة للمستوى ${info.level + 1}`;
 
       const stageLabel = document.getElementById('levelStageLabel');
-      if (info.vOranges >= 1) {
-        stageLabel.textContent = 'رتبة برتقالة V';
+      stageLabel.textContent = info.stageLabel;
+      if (info.isMax) {
         stageLabel.className = 'text-[11.5px] font-bold text-[#dc2626] whitespace-nowrap truncate';
         stageLabel.style.color = '';
       } else if (info.wholeOranges >= 1) {
-        stageLabel.textContent = 'مرحلة البرتقال الكامل';
         stageLabel.className = 'text-[11.5px] font-bold text-amber-600 whitespace-nowrap truncate';
         stageLabel.style.color = '';
       } else {
-        stageLabel.textContent = 'مرحلة الأشياف';
         stageLabel.className = 'text-[11.5px] font-semibold whitespace-nowrap truncate';
         stageLabel.style.color = 'var(--text-muted)';
       }
@@ -477,18 +459,21 @@
       document.getElementById('orangeSummaryCount').textContent = info.tierText;
 
       let iconsHTML = '';
-      for (let i = 0; i < info.vOranges; i++) iconsHTML += vOrangeSVG;
-      for (let i = 0; i < info.wholeOranges; i++) iconsHTML += wholeOrangeSVG;
-      for (let i = 0; i < info.slices; i++) iconsHTML += orangeSliceSVG;
+      if (info.isMax) {
+        iconsHTML = vOrangeSVG + `<span class="text-[11.5px] font-extrabold text-[#dc2626] mr-1">رتبة برتقالة V الذهبية المقفلة</span>`;
+      } else {
+        for (let i = 0; i < info.wholeOranges; i++) iconsHTML += wholeOrangeSVG;
+        for (let i = 0; i < info.slices; i++) iconsHTML += orangeSliceSVG;
+      }
       document.getElementById('orangeIconsRow').innerHTML = iconsHTML;
 
-      // 4. Member Info Card
+      // Member Info Card
       document.getElementById('infoJoinDate').textContent = formatJoinDate(profileData);
       const showDemo = profileData.showDemo !== false || isOwn;
       document.getElementById('infoGender').textContent = showDemo ? (profileData.gender || 'ذكر') : 'مخفي';
       document.getElementById('infoCountry').textContent = showDemo ? (profileData.country || 'العراق 🇮🇶') : 'مخفي';
 
-      // 5. Controls Visibility
+      // Controls Visibility
       document.getElementById('openEditProfileBtn').classList.toggle('hidden', !isOwn);
       document.getElementById('ownUserActions').classList.toggle('hidden', !isOwn);
       document.getElementById('otherUserActions').classList.toggle('hidden', isOwn);
@@ -615,7 +600,10 @@
             <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
               ${Laqaa.renderAvatarHtml(f.uid, f, { sizeClass: 'w-10 h-10', showOnline: true })}
               <div class="min-w-0">
-                ${Laqaa.renderNameHtml(f.uid, f, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
+                <div class="flex items-center gap-1.5">
+                  ${Laqaa.renderNameHtml(f.uid, f, { className: 'text-[13.5px] font-bold', style: 'color: var(--text-main)' })}
+                  ${liveFriend.rank.isStaff ? Laqaa.renderRolePillHtml(f.uid, f) : ''}
+                </div>
                 <div class="text-[11px]" style="color: var(--text-muted)">المستوى ${liveFriend.level} · ${liveFriend.rank.tierText}</div>
               </div>
             </a>
@@ -813,6 +801,9 @@
     document.getElementById('addFriendBtn').addEventListener('click', async () => {
       if (!currentAuthUser || !targetUid || blockedSet.has(targetUid)) return Laqaa.toast('سجّل الدخول أولاً');
       if (isAlreadyFriend) return Laqaa.toast('أنتما أصدقاء بالفعل');
+      if (!friendRequested && profileData?.allowFriendReq === false) {
+        return Laqaa.toast('هذا العضو أغلق استلام طلبات الصداقة');
+      }
       const { db, ref, set, remove } = window.LaqaaFB;
       const reqRef = ref(db, `friends/${targetUid}/requests/${currentAuthUser.uid}`);
       if (friendRequested) {
@@ -828,16 +819,13 @@
       updateActionButtonsUI();
     });
 
-    // Quick Chat Modal (مع فصل الاشتراك فوراً عند الإغلاق)
+    // Quick Chat Modal
     const chatModal = document.getElementById('chatModal');
     let quickChatId = null;
     let quickChatUnsub = null;
 
     function detachQuickChat() {
-      if (quickChatUnsub) {
-        quickChatUnsub();
-        quickChatUnsub = null;
-      }
+      if (quickChatUnsub) { quickChatUnsub(); quickChatUnsub = null; }
       quickChatId = null;
     }
 
@@ -913,13 +901,12 @@
       }
     });
 
-    // Block / Unblock
+    // Block / Unblock (مزامنة مع user_private/$uid/blocked)
     const blockConfirmModal = document.getElementById('blockConfirmModal');
-    document.getElementById('blockUserBtn').addEventListener('click', () => {
+    document.getElementById('blockUserBtn').addEventListener('click', async () => {
       if (blockedSet.has(targetUid)) {
         blockedSet.delete(targetUid);
-        localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedSet)));
-        window.dispatchEvent(new CustomEvent('laqaa:blocked-changed'));
+        await window.LaqaaFB?.syncBlockedList(currentAuthUser?.uid, Array.from(blockedSet));
         updateActionButtonsUI();
         Laqaa.toast('تم إلغاء حظر المستخدم');
       } else {
@@ -929,10 +916,9 @@
     document.getElementById('cancelBlockBtn').addEventListener('click', () => {
       blockConfirmModal.classList.add('hidden'); blockConfirmModal.classList.remove('flex');
     });
-    document.getElementById('confirmBlockBtn').addEventListener('click', () => {
+    document.getElementById('confirmBlockBtn').addEventListener('click', async () => {
       blockedSet.add(targetUid);
-      localStorage.setItem('leqaa_blocked', JSON.stringify(Array.from(blockedSet)));
-      window.dispatchEvent(new CustomEvent('laqaa:blocked-changed'));
+      await window.LaqaaFB?.syncBlockedList(currentAuthUser?.uid, Array.from(blockedSet));
       blockConfirmModal.classList.add('hidden'); blockConfirmModal.classList.remove('flex');
       updateActionButtonsUI();
       Laqaa.toast('تم حظر المستخدم بنجاح');
@@ -979,10 +965,12 @@
         renderActiveSection();
       });
 
-      onValue(ref(db, `friends/${uid}/requests`), (snap) => {
-        friendRequested = Boolean(currentAuthUser && snap.exists() && snap.val()[currentAuthUser.uid]);
-        if (currentAuthUser && uid !== currentAuthUser.uid) updateActionButtonsUI();
-      });
+      if (currentAuthUser && uid !== currentAuthUser.uid) {
+        onValue(ref(db, `friends/${uid}/requests/${currentAuthUser.uid}`), (snap) => {
+          friendRequested = snap.exists();
+          updateActionButtonsUI();
+        }, () => {});
+      }
 
       onValue(ref(db, 'photos'), (snap) => {
         galleryPhotos = snap.exists()
@@ -1038,6 +1026,10 @@
 
     window.addEventListener('laqaa:auth', (e) => handleAuthUpdate(e.detail?.user || null));
     window.addEventListener('laqaa:fb-ready', tryBootProfile);
+    window.addEventListener('laqaa:blocked-changed', () => {
+      blockedSet = new Set(JSON.parse(localStorage.getItem('leqaa_blocked') || '[]'));
+      if (profileData && currentAuthUser && targetUid !== currentAuthUser.uid) updateActionButtonsUI();
+    });
     window.addEventListener('laqaa:users-updated', () => {
       if (targetUid && Laqaa.usersMap[targetUid]) {
         profileData = { uid: targetUid, ...Laqaa.usersMap[targetUid] };

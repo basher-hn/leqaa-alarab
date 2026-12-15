@@ -61,12 +61,12 @@
           </div>
         </div>
 
-        <!-- Admin-Only 2 Buttons -->
+        <!-- Staff/Admin Actions -->
         <div id="adminActions" class="hidden flex items-center gap-2 shrink-0">
           <button id="lockRoomBtn" type="button" title="قفل / فتح الغرفة" class="admin-glass-btn">
             <i id="lockRoomIcon" class="fa-solid fa-lock-open text-[15px]"></i>
           </button>
-          <button id="clearChatBtn" type="button" title="حذف جميع الرسائل" class="admin-glass-btn">
+          <button id="clearChatBtn" type="button" title="حذف جميع الرسائل" class="hidden admin-glass-btn">
             <i class="fa-solid fa-trash-can text-[15px]"></i>
           </button>
         </div>
@@ -76,7 +76,7 @@
     <!-- 2. ROOM LOCKED BANNER -->
     <div id="roomLockedBanner" class="hidden px-3 pt-2 shrink-0 animate-pop">
       <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 text-[11.5px] font-bold flex items-center gap-2">
-        <span>🔒 تم قفل الغرفة من قبل الإدارة — الكتابة متاحة للمدير والإداريين فقط</span>
+        <span>🔒 تم قفل الغرفة من قبل الإدارة — الكتابة متاحة للطاقم الإداري والمشرفين فقط</span>
       </div>
     </div>
 
@@ -165,7 +165,7 @@
 
         <button id="deleteSingleMsgBtn" type="button"
           class="hidden mt-2.5 w-full py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-trash-can"></i><span>حذف هذه الرسالة (صلاحية الإدارة)</span>
+          <i class="fa-solid fa-trash-can"></i><span>حذف هذه الرسالة</span>
         </button>
       </div>
     </div>
@@ -224,13 +224,15 @@
       if (!ts) return '';
       return new Date(ts).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
     }
-    function isAdmin() {
-      return currentProfile && (currentProfile.role === 'admin' || currentUser?.uid === window.LaqaaFB?.ADMIN_UID);
+    function myRole() {
+      if (!currentUser) return { isStaff: false, isAdmin: false };
+      return Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid);
     }
 
     function updateLockUI() {
-      const adm = isAdmin();
-      document.getElementById('adminActions').classList.toggle('hidden', !adm);
+      const rm = myRole();
+      document.getElementById('adminActions').classList.toggle('hidden', !rm.isStaff);
+      document.getElementById('clearChatBtn').classList.toggle('hidden', !rm.isAdmin);
       document.getElementById('roomLockedBanner').classList.toggle('hidden', !isRoomLocked);
       const onCnt = Laqaa._onlineCount || 0;
       document.getElementById('headerStatusText').textContent = isRoomLocked
@@ -242,7 +244,7 @@
       lockBtn.classList.toggle('locked-active', isRoomLocked);
       lockIcon.className = isRoomLocked ? 'fa-solid fa-lock text-[15px]' : 'fa-solid fa-lock-open text-[15px]';
 
-      const blocked = isRoomLocked && !adm;
+      const blocked = isRoomLocked && !rm.isStaff;
       messageInput.disabled = blocked;
       document.getElementById('sendBtn').disabled = blocked;
       document.getElementById('emojiBtn').disabled = blocked;
@@ -289,7 +291,7 @@
               ${Laqaa.renderAvatarHtml(msg.uid, { name: msg.name, avatar: msg.avatar, role: msg.role }, { sizeClass: 'w-7 h-7', lvlSize: 'xs', imgClass: 'border border-white' })}
             </a>
             ${Laqaa.renderNameHtml(msg.uid, { name: msg.name, role: msg.role }, { href: `./profile.html?uid=${encodeURIComponent(msg.uid || '')}`, stopPropagation: true, className: 'text-[12px] font-extrabold leading-none', style: 'color: var(--primary-title)' })}
-            ${liveSender.rank.isAdmin ? '<span class="text-[9px] font-bold px-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 shrink-0">مدير</span>' : ''}
+            ${liveSender.rank.isStaff ? Laqaa.renderRolePillHtml(msg.uid, liveSender) : ''}
           </div>
           ${msg.image ? `<img src="${msg.image}" data-caption="${escapeHtml(msg.text || '')}" class="js-msg-img w-full max-w-[230px] max-h-[195px] object-cover rounded-xl mb-1.5 cursor-pointer" />` : ''}
           ${msg.text ? `<p class="text-[13px] font-semibold leading-relaxed break-words" style="color: var(--text-main)">${escapeHtml(msg.text)}</p>` : ''}
@@ -309,7 +311,7 @@
       }
     }
 
-    // Long-press & right-click to Report / Admin Delete
+    // Long-press to Report / Staff Delete
     let lpTimer = null, holdingEl = null, lpTriggered = false, startX = 0, startY = 0;
     function cancelLP() {
       if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
@@ -361,7 +363,7 @@
       document.getElementById('reportPreviewText').textContent = msg.text || '[صورة مرفقة]';
       renderReportReasons();
 
-      const canDel = isAdmin() || (currentUser && msg.uid === currentUser.uid);
+      const canDel = myRole().isStaff || (currentUser && msg.uid === currentUser.uid);
       document.getElementById('deleteSingleMsgBtn').classList.toggle('hidden', !canDel);
       reportModal.classList.remove('hidden'); reportModal.classList.add('flex');
     }
@@ -397,19 +399,20 @@
       Laqaa.toast('تم حذف الرسالة');
     });
 
-    // Admin Controls
+    // Staff/Admin Controls
     document.getElementById('lockRoomBtn').addEventListener('click', async () => {
-      if (!isAdmin()) return;
+      if (!myRole().isStaff) return;
       const { db, ref, set } = window.LaqaaFB;
       await set(ref(db, 'settings/chatLocked'), !isRoomLocked);
       Laqaa.toast(!isRoomLocked ? 'تم قفل الغرفة 🔒' : 'تم فتح الغرفة 🔓');
     });
     document.getElementById('clearChatBtn').addEventListener('click', () => {
-      if (!isAdmin()) return;
+      if (!myRole().isAdmin) return;
       deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
     });
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); });
     document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!myRole().isAdmin) return;
       const { db, ref, remove } = window.LaqaaFB;
       await remove(ref(db, 'public_chat'));
       deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex');
@@ -457,7 +460,7 @@
         setTimeout(() => { window.location.href = './auth.html'; }, 700);
         return;
       }
-      if (isRoomLocked && !isAdmin()) return Laqaa.toast('الغرفة مقفلة حالياً');
+      if (isRoomLocked && !myRole().isStaff) return Laqaa.toast('الغرفة مقفلة حالياً');
       const text = messageInput.value.trim();
       if (!text && !pendingFile) return;
 

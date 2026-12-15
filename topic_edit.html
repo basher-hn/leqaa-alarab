@@ -285,6 +285,15 @@
       const { db, ref, get } = window.LaqaaFB;
       const snap = await get(ref(db, `forums/${topicId}`));
       if (!snap.exists()) return Laqaa.toast('الموضوع غير موجود');
+      const curU = window.LaqaaFB.currentUser;
+      const curP = window.LaqaaFB.currentProfile;
+      const dCheck = snap.val();
+      const canEdit = curU && (dCheck.authorUid === curU.uid || Laqaa.getRoleMeta(curP?.role, curU.uid).isStaff);
+      if (window.LaqaaFB.authReady && !canEdit) {
+        Laqaa.toast('ليس لديك صلاحية تعديل هذا الموضوع');
+        setTimeout(() => { window.location.href = `./topic_view.html?id=${encodeURIComponent(topicId)}`; }, 700);
+        return;
+      }
       const d = snap.val();
       topicTitleInput.value = d.title || '';
       topicEditor.innerHTML = d.bodyHtml || (d.body || '').replace(/\n/g, '<br>');

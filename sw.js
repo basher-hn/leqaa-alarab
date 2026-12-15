@@ -1,9 +1,10 @@
-const CACHE_NAME = 'leqaa-alarab-v4';
+const CACHE_NAME = 'leqaa-alarab-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './theme.css',
   './layout.js',
+  './firebase-config.js',
   './manifest.json',
   './logo.png'
 ];
@@ -32,6 +33,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

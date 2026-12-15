@@ -1,6 +1,11 @@
 /* =========================================================
    لقاء العرب - المحرك الموحد لـ Firebase و ImgBB (firebase-config.js)
-   التواجد الحقيقي + حساب النقاط التلقائي + الأشياف والبرتقال + التوثيق + فصل الإشعارات
+   متوافق 100% مع database.rules.json:
+   - نظام المستويات التصاعدي الصعب (1-100 MAX عند 55,000 نقطة + قفل الماكس)
+   - الأشياف والبرتقال بنظام مضاعفات الـ 20 (برتقالة V حصرياً عند Lv.100 MAX)
+   - الرتب والمجموعات الإدارية المعتمدة وألوانها وصلاحياتها
+   - التواجد الحقيقي (Heartbeat + توقيت السيرفر + إطفاء فوري)
+   - فصل كامل بين الإشعارات والرسائل الخاصة (user_chats)
    ========================================================= */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -44,20 +49,102 @@ const firebaseConfig = {
 
 const ADMIN_UID = "otdlWaB35AS5cNtnAo2VuUebadz2";
 const IMGBB_API_KEY = "589c50c4032453500b69bc3c932cb710";
-const ONLINE_TIMEOUT_MS = 2 * 60 * 1000; // دقيقتان مهلة الاتصال الحقيقي
+const ONLINE_TIMEOUT_MS = 2 * 60 * 1000; // مهلة دقيقتان للاتصال الحقيقي
+const MAX_POINTS = 55000;                // سقف الماكس للمستوى 100
 
-// القيم الافتراضية لنقاط التفاعل (قابلة للتعديل من لوحة المدير)
+// قيم نقاط التفاعل المعتمدة (قابلة للتعديل من لوحة المدير)
 const DEFAULT_POINTS_CONFIG = {
-  post: 10,     // نشر منشور في المجتمع
-  comment: 5,   // تعليق على منشور
-  topic: 20,    // إنشاء موضوع بالمنتدى
-  reply: 8,     // إضافة رد بالمنتدى
-  photo: 15,    // رفع صورة للمعرض
-  chat: 2,      // رسالة بالدردشة العامة (بفاصل 30 ثانية ضد السبام)
-  like: 3,      // إعجاب يصلك على منشور/موضوع/صورة/رد (مرة واحدة لكل عضو)
-  friend: 5,    // قبول صداقة جديدة
-  daily: 15     // مكافأة الدخول اليومي
+  post: 5,       // نشر منشور في المجتمع
+  comment: 2,    // تعليق على منشور
+  topic: 12,     // إنشاء موضوع في المنتدى
+  reply: 4,      // رد في المنتدى
+  photo: 8,      // رفع صورة للمعرض
+  chat: 1,       // رسالة بالدردشة العامة (بفاصل دقيقة)
+  like: 2,       // استلام إعجاب (مرة واحدة لكل عضو)
+  friend: 5,     // قبول صداقة جديدة
+  daily: 10,     // مكافأة الحضور اليومي
+  dailyCap: 150  // السقف اليومي الأقصى للنقاط
 };
+
+// تعريف المجموعات والرتب الإدارية الرسمية
+const ROLES_CATALOG = {
+  owner: {
+    id: "owner",
+    label: "المدير العام",
+    icon: "fa-crown",
+    nameClass: "",
+    pillClass: "leqaa-pill-owner",
+    isOwner: true,
+    isAdmin: true,
+    isStaff: true
+  },
+  admin_m: {
+    id: "admin_m",
+    label: "إداري",
+    icon: "fa-shield-halved",
+    nameClass: "leqaa-name-admin-m",
+    pillClass: "leqaa-pill-admin-m",
+    isOwner: false,
+    isAdmin: true,
+    isStaff: true
+  },
+  admin_f: {
+    id: "admin_f",
+    label: "إدارية",
+    icon: "fa-shield-heart",
+    nameClass: "leqaa-name-admin-f",
+    pillClass: "leqaa-pill-admin-f",
+    isOwner: false,
+    isAdmin: true,
+    isStaff: true
+  },
+  mod_m: {
+    id: "mod_m",
+    label: "مشرف",
+    icon: "fa-user-shield",
+    nameClass: "leqaa-name-mod-m",
+    pillClass: "leqaa-pill-mod-m",
+    isOwner: false,
+    isAdmin: false,
+    isStaff: true
+  },
+  mod_f: {
+    id: "mod_f",
+    label: "مشرفة",
+    icon: "fa-user-shield",
+    nameClass: "leqaa-name-mod-f",
+    pillClass: "leqaa-pill-mod-f",
+    isOwner: false,
+    isAdmin: false,
+    isStaff: true
+  },
+  member: {
+    id: "member",
+    label: "عضو",
+    icon: "fa-user",
+    nameClass: "",
+    pillClass: "leqaa-pill-member",
+    isOwner: false,
+    isAdmin: false,
+    isStaff: false
+  },
+  new_member: {
+    id: "new_member",
+    label: "عضو جديد",
+    icon: "fa-seedling",
+    nameClass: "leqaa-name-new",
+    pillClass: "leqaa-pill-new",
+    isOwner: false,
+    isAdmin: false,
+    isStaff: false
+  }
+};
+
+function getRoleMeta(role, uid) {
+  if (uid === ADMIN_UID || role === "owner") return ROLES_CATALOG.owner;
+  if (role === "admin") return ROLES_CATALOG.admin_m;
+  return ROLES_CATALOG[role] || ROLES_CATALOG.member;
+}
 
 let livePointsConfig = { ...DEFAULT_POINTS_CONFIG };
 
@@ -91,46 +178,111 @@ function getServerNow() {
   return Date.now() + serverTimeOffset;
 }
 
-// حساب المستوى (1-100) + الأشياف + البرتقال الكامل + برتقالة V + التوثيق بدقة 100%
-// كل 100 نقطة = مستوى جديد | كل 5 أشياف والسادس = برتقالة كاملة | كل 5 برتقالات والسادسة = برتقالة V + اسم أحمر
+/* =========================================================
+   معادلة المستويات التصاعدية الصعبة + أوسمة البرتقال (مضاعفات الـ 20)
+   - Lv.1  -> Lv.18 : 100 نقطة لكل مستوى (0 .. 1,799)
+   - Lv.19 -> Lv.20 : 200 نقطة لفتح البرتقالة الأولى (1,800 .. 1,999 -> 2,000)
+   - Lv.20 -> Lv.40 : 250 نقطة لكل مستوى (2,000 .. 6,999 -> 7,000)
+   - Lv.40 -> Lv.60 : 500 نقطة لكل مستوى (7,000 .. 16,999 -> 17,000)
+   - Lv.60 -> Lv.80 : 800 نقطة لكل مستوى (17,000 .. 32,999 -> 33,000)
+   - Lv.80 -> Lv.100: 1,100 نقطة لكل مستوى (33,000 .. 54,999 -> 55,000 MAX)
+   ========================================================= */
 function calcRank(rawPoints, userObj = {}) {
-  const pts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Math.floor(Number(rawPoints))) : 0;
-  const level = Math.min(100, Math.floor(pts / 100) + 1);
-  const pointsIntoLevel = level >= 100 ? 100 : (pts % 100);
-  const pointsToNext = level >= 100 ? 0 : (100 - pointsIntoLevel);
-  const vOranges = Math.floor(level / 36);
-  const wholeOranges = Math.floor((level % 36) / 6);
-  const slices = level % 6;
+  const numericPts = Number.isFinite(Number(rawPoints)) ? Math.max(0, Math.floor(Number(rawPoints))) : 0;
+  const isMax = Boolean(numericPts >= MAX_POINTS || userObj?.maxLocked === true);
+  const pts = isMax ? MAX_POINTS : Math.min(MAX_POINTS, numericPts);
 
-  const isAdmin = Boolean(userObj?.role === "admin" || userObj?.uid === ADMIN_UID);
-  const isVip = Boolean(isAdmin || userObj?.isVip === true || vOranges >= 1);
-  const isVerified = Boolean(
-    userObj?.verified === true ||
-    (userObj?.verified !== false && (userObj?.badge === "عضو موثق" || isAdmin))
-  );
+  let level = 1;
+  let levelStep = 100;
+  let pointsIntoLevel = 0;
 
-  const parts = [];
-  if (vOranges > 0) parts.push(`${vOranges} برتقالة V`);
-  if (wholeOranges > 0) parts.push(`${wholeOranges} برتقالة`);
-  if (slices > 0) parts.push(`${slices} شيف`);
-  const tierText = parts.join(" + ") || "1 شيف";
+  if (isMax) {
+    level = 100;
+    levelStep = 1100;
+    pointsIntoLevel = 1100;
+  } else if (pts < 1800) {
+    level = Math.floor(pts / 100) + 1;
+    levelStep = 100;
+    pointsIntoLevel = pts % 100;
+  } else if (pts < 2000) {
+    level = 19;
+    levelStep = 200;
+    pointsIntoLevel = pts - 1800;
+  } else if (pts < 7000) {
+    level = 20 + Math.floor((pts - 2000) / 250);
+    levelStep = 250;
+    pointsIntoLevel = (pts - 2000) % 250;
+  } else if (pts < 17000) {
+    level = 40 + Math.floor((pts - 7000) / 500);
+    levelStep = 500;
+    pointsIntoLevel = (pts - 7000) % 500;
+  } else if (pts < 33000) {
+    level = 60 + Math.floor((pts - 17000) / 800);
+    levelStep = 800;
+    pointsIntoLevel = (pts - 17000) % 800;
+  } else {
+    level = 80 + Math.floor((pts - 33000) / 1100);
+    if (level > 99) level = 99;
+    levelStep = 1100;
+    pointsIntoLevel = (pts - 33000) % 1100;
+  }
+
+  const pointsToNext = isMax ? 0 : Math.max(1, levelStep - pointsIntoLevel);
+  const progressPct = isMax ? 100 : Math.min(99, Math.round((pointsIntoLevel / levelStep) * 100));
+
+  let vOranges = 0;
+  let wholeOranges = 0;
+  let slices = 0;
+  let tierText = "";
+  let stageLabel = "مرحلة الأشياف";
+
+  if (isMax) {
+    vOranges = 1;
+    wholeOranges = 0;
+    slices = 0;
+    tierText = "برتقالة V (ماكس)";
+    stageLabel = "نخبة الماكس Lv.100";
+  } else {
+    wholeOranges = Math.floor(level / 20);
+    const rem = level % 20;
+    slices = rem === 0 ? 0 : Math.min(5, Math.ceil(rem / 4));
+    const parts = [];
+    if (wholeOranges > 0) parts.push(`${wholeOranges} برتقالة`);
+    if (slices > 0) parts.push(`${slices} شيف`);
+    tierText = parts.join(" + ") || "1 شيف";
+    stageLabel = wholeOranges >= 1 ? "مرحلة البرتقال الكامل" : "مرحلة الأشياف";
+  }
+
+  const roleMeta = getRoleMeta(userObj?.role, userObj?.uid);
+  // اللون الأحمر حصري 100% لمن وصل للمستوى 100 MAX (بغض النظر عن الرتبة)
+  const isRedName = isMax;
+  // التوثيق حصري 100% من المدير العام فقط عبر verified === true
+  const isVerified = userObj?.verified === true;
 
   return {
     pts,
+    maxPts: MAX_POINTS,
     level,
+    levelStep,
     pointsIntoLevel,
     pointsToNext,
+    progressPct,
     vOranges,
     wholeOranges,
     slices,
-    isAdmin,
-    isVip,
+    isMax,
+    isRedName,
+    isVip: isMax,
     isVerified,
-    tierText
+    roleMeta,
+    isOwner: roleMeta.isOwner,
+    isAdmin: roleMeta.isAdmin,
+    isStaff: roleMeta.isStaff,
+    tierText,
+    stageLabel
   };
 }
 
-// الدالة الموحّدة لفحص هل العضو متصل فعلياً الآن
 function isUserOnline(u) {
   if (!u || u.banned || u.appearOnline === false || u.online !== true) return false;
   const last = Number(u.lastSeen) || 0;
@@ -177,12 +329,12 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-// إنشاء أو تحديث ملف العضو عند تسجيل الدخول
+// إنشاء أو مزامنة ملف العضو بما يتوافق 100% مع قواعد database.rules.json
 async function ensureUserProfile(user, extra = {}) {
   if (!user) return null;
   const userRef = ref(db, `users/${user.uid}`);
   const snap = await get(userRef);
-  const isOwnerAdmin = user.uid === ADMIN_UID;
+  const isOwner = user.uid === ADMIN_UID;
 
   const nowDate = new Date().toLocaleDateString("ar-IQ", {
     year: "numeric",
@@ -191,27 +343,29 @@ async function ensureUserProfile(user, extra = {}) {
   });
 
   if (!snap.exists()) {
-    const startPts = isOwnerAdmin ? 10000 : 0;
-    const rank = calcRank(startPts, { uid: user.uid, role: isOwnerAdmin ? "admin" : "member" });
     const newProfile = {
       uid: user.uid,
-      name: extra.name || user.displayName || (user.email ? user.email.split("@")[0] : "عضو جديد"),
+      name: (extra.name || user.displayName || (user.email ? user.email.split("@")[0] : "عضو جديد")).slice(0, 40),
       email: user.email || "",
       avatar: user.photoURL || "./logo.png",
       cover: "",
-      bio: isOwnerAdmin ? "المدير العام لموقع لقاء العرب" : "عضو جديد في مجتمع لقاء العرب",
-      gender: extra.gender || "ذكر",
+      bio: isOwner ? "المدير العام لموقع لقاء العرب" : "عضو جديد في مجتمع لقاء العرب",
+      gender: extra.gender === "أنثى" ? "أنثى" : "ذكر",
       country: extra.country || "العراق 🇮🇶",
-      role: isOwnerAdmin ? "admin" : "member",
-      badge: isOwnerAdmin ? "المدير العام" : "عضو جديد",
-      verified: isOwnerAdmin,
-      isVip: isOwnerAdmin,
-      points: startPts,
-      level: rank.level,
+      role: isOwner ? "owner" : "new_member",
+      badge: isOwner ? "المدير العام" : "عضو جديد",
+      verified: false,
+      isVip: false,
+      maxLocked: false,
+      points: 0,
+      level: 1,
       online: true,
       appearOnline: true,
+      allowFriendReq: true,
+      showDemo: true,
       enableNotifications: true,
       banned: false,
+      banInfo: "",
       joinDate: nowDate,
       createdAt: Date.now(),
       lastSeen: serverTimestamp()
@@ -224,18 +378,37 @@ async function ensureUserProfile(user, extra = {}) {
     const existing = snap.val();
     const rank = calcRank(existing.points || 0, { uid: user.uid, ...existing });
     const shouldAppearOnline = existing.appearOnline !== false && !existing.banned;
+
     const updates = {
       online: shouldAppearOnline,
-      level: rank.level,
       lastSeen: serverTimestamp()
     };
-    if (rank.vOranges >= 1 && existing.isVip !== true) {
+
+    // مزامنة المستوى الصحيح مع النظام الجديد إذا اختلف عن القديم
+    if (Number(existing.level) !== rank.level) {
+      updates.level = rank.level;
+    }
+
+    // ترقية تلقائية من "عضو جديد" إلى "عضو" عند عبور المستوى 5
+    if (existing.role === "new_member" && rank.level >= 5 && !existing.banned) {
+      updates.role = "member";
+      updates.badge = "عضو";
+    }
+
+    // قفل الماكس تلقائياً عند 55,000 نقطة
+    if (rank.isMax && existing.maxLocked !== true && !existing.banned) {
+      updates.maxLocked = true;
       updates.isVip = true;
     }
-    if (isOwnerAdmin) {
-      if (existing.role !== "admin") updates.role = "admin";
-      if (existing.verified !== true) updates.verified = true;
+
+    // مزامنة صلاحية المدير العام للآيدي الأساسي دون لمس نقاطه أو توثيقه أو لونه
+    if (isOwner && existing.role !== "owner") {
+      updates.role = "owner";
+      if (!existing.badge || existing.badge === "عضو جديد" || existing.badge === "عضو") {
+        updates.badge = "المدير العام";
+      }
     }
+
     await update(userRef, updates);
     const merged = { ...existing, ...updates, lastSeen: getServerNow() };
     localStorage.setItem("leqaa_user", JSON.stringify(merged));
@@ -243,7 +416,7 @@ async function ensureUserProfile(user, extra = {}) {
   }
 }
 
-// إرسال إشعار عام (مفصول تماماً عن الرسائل الخاصة)
+// إرسال إشعار عام (مفصول تماماً عن الرسائل الخاصة ومتوافق مع القواعد)
 async function sendNotification(toUid, payload = {}) {
   try {
     const me = auth.currentUser;
@@ -251,12 +424,15 @@ async function sendNotification(toUid, payload = {}) {
     if (toUid === me.uid && payload.allowSelf !== true) return;
     if (payload.type === "message") return;
 
+    const text = String(payload.text || "").trim().slice(0, 290);
+    if (!text) return;
+
     let cachedMe = {};
     try { cachedMe = JSON.parse(localStorage.getItem("leqaa_user") || "{}"); } catch {}
 
     await push(ref(db, `notifications/${toUid}`), {
       type: payload.type || "general",
-      text: String(payload.text || "").trim(),
+      text,
       link: payload.link || "./index.html",
       fromUid: me.uid,
       fromName: payload.fromName || cachedMe.name || me.displayName || "عضو",
@@ -269,64 +445,113 @@ async function sendNotification(toUid, payload = {}) {
   }
 }
 
-// منح نقاط تلقائياً على التفاعل + ترقية المستوى والأشياف والبرتقال + إشعار الترقية
+// منح النقاط التلقائي المحمي بقواعد Firebase (مع السقف اليومي وقفل الماكس)
 let lastChatPointAt = 0;
-async function awardPoints(targetUid, actionKeyOrDelta, opts = {}) {
+async function awardPoints(targetUid, actionKey, opts = {}) {
   try {
-    if (!targetUid || !auth.currentUser) return null;
+    const me = auth.currentUser;
+    if (!targetUid || !me) return null;
 
-    // حماية ضد السبام في الدردشة العامة (مرة كل 30 ثانية)
-    if (actionKeyOrDelta === "chat") {
-      const now = Date.now();
-      if (now - lastChatPointAt < 30000) return null;
-      lastChatPointAt = now;
+    const isSelf = targetUid === me.uid;
+    if (isSelf && actionKey === "chat") {
+      const nowLocal = Date.now();
+      if (nowLocal - lastChatPointAt < 60000) return null; // نقطة دردشة مرة كل دقيقة
+      lastChatPointAt = nowLocal;
     }
 
-    let delta = 0;
-    if (typeof actionKeyOrDelta === "number") {
-      delta = Math.round(actionKeyOrDelta);
-    } else {
-      delta = Number(livePointsConfig[actionKeyOrDelta] ?? DEFAULT_POINTS_CONFIG[actionKeyOrDelta] ?? 0);
-    }
-    if (!delta || isNaN(delta)) return null;
+    const rawDelta = Number(livePointsConfig[actionKey] ?? DEFAULT_POINTS_CONFIG[actionKey] ?? 0);
+    if (!rawDelta || isNaN(rawDelta) || rawDelta < 1) return null;
 
     const userRef = ref(db, `users/${targetUid}`);
     const snap = await get(userRef);
     if (!snap.exists()) return null;
 
     const data = snap.val();
-    if (data.banned) return null;
+    if (data.banned || data.maxLocked === true) return { locked: true, delta: 0 };
 
-    const oldPts = Math.max(0, Number(data.points) || 0);
+    const oldPts = Math.max(0, Math.floor(Number(data.points) || 0));
+    if (oldPts >= MAX_POINTS) return { locked: true, delta: 0 };
+
+    const serverNow = getServerNow();
     const oldRank = calcRank(oldPts, { uid: targetUid, ...data });
-    const newPts = Math.max(0, oldPts + delta);
-    const newRank = calcRank(newPts, { uid: targetUid, ...data });
 
-    const updates = {
-      points: newPts,
-      level: newRank.level
-    };
-    if (newRank.vOranges >= 1 && data.isVip !== true) {
+    let actualDelta = 0;
+    const updates = {};
+
+    if (isSelf) {
+      // احترام الفاصل الزمني (3.5 ثوانٍ)
+      const lastAt = Number(data.lastPointAt) || 0;
+      if (lastAt && (serverNow - lastAt) < 3500) return null;
+
+      const dailyCap = Math.max(10, Number(livePointsConfig.dailyCap ?? DEFAULT_POINTS_CONFIG.dailyCap ?? 150));
+      const winStart = Number(data.dailyWindowStart) || 0;
+      const isNewWindow = !winStart || (serverNow - winStart) >= 86400000;
+      const usedToday = isNewWindow ? 0 : Math.max(0, Number(data.dailyPts) || 0);
+      const remainingDaily = Math.max(0, dailyCap - usedToday);
+
+      if (remainingDaily < 1) {
+        return { capped: true, delta: 0 };
+      }
+
+      actualDelta = Math.min(Math.round(rawDelta), 25, remainingDaily, MAX_POINTS - oldPts);
+      if (actualDelta < 1) return null;
+
+      updates.lastPointAt = serverTimestamp();
+      updates.dailyPts = usedToday + actualDelta;
+      if (isNewWindow) {
+        updates.dailyWindowStart = serverTimestamp();
+      }
+    } else {
+      // مكافأة من عضو آخر (مثل استلام إعجاب أو قبول صداقة)
+      const lastBonus = Number(data.lastBonusAt) || 0;
+      if (lastBonus && (serverNow - lastBonus) < 3500) return null;
+
+      actualDelta = Math.min(Math.round(rawDelta), 10, MAX_POINTS - oldPts);
+      if (actualDelta < 1) return null;
+
+      updates.lastBonusAt = serverTimestamp();
+    }
+
+    const newPts = Math.min(MAX_POINTS, oldPts + actualDelta);
+    const newRank = calcRank(newPts, { uid: targetUid, ...data, maxLocked: newPts >= MAX_POINTS });
+
+    updates.points = newPts;
+    updates.level = newRank.level;
+
+    if (newPts >= MAX_POINTS) {
+      updates.maxLocked = true;
       updates.isVip = true;
+      updates.level = 100;
+    }
+
+    if (isSelf && data.role === "new_member" && newRank.level >= 5) {
+      updates.role = "member";
+      updates.badge = "عضو";
     }
 
     await update(userRef, updates);
 
-    // تحديث التخزين المحلي إذا كان للعضو الحالي
-    if (auth.currentUser.uid === targetUid) {
-      const merged = { ...data, ...updates };
+    if (isSelf) {
+      const merged = {
+        ...data,
+        ...updates,
+        lastPointAt: serverNow,
+        dailyWindowStart: updates.dailyWindowStart ? serverNow : data.dailyWindowStart
+      };
       localStorage.setItem("leqaa_user", JSON.stringify(merged));
       window.LaqaaFB.currentProfile = merged;
       if (window.Laqaa) window.Laqaa.syncDrawerUser();
     }
 
-    // إشعار تلقائي بالترقية عند صعود المستوى أو تطور البرتقال
+    // إشعارات الترقية التلقائية
     if (newRank.level > oldRank.level && opts.silentLevelUp !== true) {
       let msg = `🎉 مبروك! ارتقيت إلى المستوى ${newRank.level} (${newRank.tierText})`;
-      if (newRank.vOranges > oldRank.vOranges) {
-        msg = `👑 إنجاز أسطوري! وصلت للمستوى ${newRank.level} وحصلت على برتقالة V الذهبية وتحوّل اسمك للأحمر!`;
+      if (newRank.isMax && !oldRank.isMax) {
+        msg = `👑 إنجاز أسطوري! وصلت للماكس (المستوى 100) وحصلت على برتقالة V الذهبية واللون الأحمر الحصري!`;
       } else if (newRank.wholeOranges > oldRank.wholeOranges) {
-        msg = `🍊 مبروك! وصلت للمستوى ${newRank.level} وتحوّلت أشيافك إلى برتقالة كاملة!`;
+        msg = `🍊 مبروك! وصلت للمستوى ${newRank.level} وحصلت على البرتقالة الكاملة رقم ${newRank.wholeOranges}!`;
+      } else if (data.role === "new_member" && newRank.level >= 5) {
+        msg = `✨ مبروك! وصلت للمستوى ${newRank.level} وترقّيت من عضو جديد إلى عضو رسمي في لقاء العرب!`;
       }
       await sendNotification(targetUid, {
         type: "levelup",
@@ -336,14 +561,14 @@ async function awardPoints(targetUid, actionKeyOrDelta, opts = {}) {
       });
     }
 
-    return { oldPts, newPts, oldRank, newRank, delta };
+    return { oldPts, newPts, oldRank, newRank, delta: actualDelta };
   } catch (err) {
     console.warn("awardPoints skipped:", err);
     return null;
   }
 }
 
-// منع تكرار نقاط الإعجاب (كل عضو يمنح صاحب المحتوى نقاط الإعجاب مرة واحدة فقط لكل منشور/موضوع/صورة/رد)
+// منع تكرار نقاط الإعجاب (تُمنح مرة واحدة فقط لكل عضو على كل محتوى)
 async function awardLikeOnce(contentPath, ownerUid) {
   try {
     const me = auth.currentUser;
@@ -356,10 +581,11 @@ async function awardLikeOnce(contentPath, ownerUid) {
   } catch {}
 }
 
-// مكافأة تسجيل الحضور اليومي تلقائياً مرة واحدة باليوم
+// مكافأة الدخول اليومي (تُمنح مرة واحدة في اليوم مع احترام قفل الماكس)
 async function checkDailyBonus(uid, profile) {
   try {
-    if (!uid || !profile || profile.banned) return;
+    if (!uid || !profile || profile.banned || profile.maxLocked === true) return;
+    if ((Number(profile.points) || 0) >= MAX_POINTS) return;
     const today = getTodayKey();
     if (profile.lastDailyBonus === today) return;
     await update(ref(db, `users/${uid}`), { lastDailyBonus: today });
@@ -367,7 +593,7 @@ async function checkDailyBonus(uid, profile) {
     if (res && res.delta > 0 && window.Laqaa) {
       setTimeout(() => {
         window.Laqaa.toast(`🎁 مكافأة حضورك اليومي: +${res.delta} نقطة!`);
-      }, 1200);
+      }, 1100);
     }
   } catch {}
 }
@@ -375,7 +601,7 @@ async function checkDailyBonus(uid, profile) {
 // إرسال إشعار عام من المدير إلى جميع الأعضاء
 async function broadcastNotification(text, link = "./index.html") {
   const me = auth.currentUser;
-  if (!me || !text) return 0;
+  if (!me || me.uid !== ADMIN_UID || !text) return 0;
   const snap = await get(ref(db, "users"));
   if (!snap.exists()) return 0;
   const users = snap.val();
@@ -392,7 +618,7 @@ async function broadcastNotification(text, link = "./index.html") {
   return uids.length;
 }
 
-// تتبع التواجد المباشر + نبض كل 45 ثانية + إطفاء عند إغلاق الصفحة أو تسجيل الخروج
+// تتبع التواجد المباشر (Heartbeat كل 45 ثانية + إطفاء فوري عند الخروج/الإغلاق)
 let presenceUnsub = null;
 let heartbeatTimer = null;
 let visibilityHandler = null;
@@ -473,7 +699,19 @@ async function setOffline(uid) {
   } catch {}
 }
 
-// إرسال رسالة خاصة + تحديث فهرس المحادثات (مفصولة تماماً عن الإشعارات)
+// مزامنة قائمة المحظورين الخاصة بالعضو عبر user_private/$uid/blocked
+async function syncBlockedList(uid, blockedArray) {
+  localStorage.setItem("leqaa_blocked", JSON.stringify(blockedArray));
+  window.dispatchEvent(new CustomEvent("laqaa:blocked-changed"));
+  if (!uid) return;
+  try {
+    const map = {};
+    blockedArray.forEach((b) => { map[b] = true; });
+    await set(ref(db, `user_private/${uid}/blocked`), Object.keys(map).length ? map : null);
+  } catch {}
+}
+
+// إرسال رسالة خاصة + تحديث فهرس المحادثات (user_chats فقط — بدون أي إشعار جرس)
 async function sendPrivateMessage(fromUid, toUid, { text = "", image = "" } = {}) {
   if (!fromUid || !toUid) throw new Error("بيانات المرسل أو المستلم ناقصة");
   const chatId = getChatId(fromUid, toUid);
@@ -567,12 +805,15 @@ window.LaqaaFB = {
   ADMIN_UID,
   IMGBB_API_KEY,
   ONLINE_TIMEOUT_MS,
+  MAX_POINTS,
   DEFAULT_POINTS_CONFIG,
+  ROLES_CATALOG,
   pointsConfig: livePointsConfig,
   currentUser: null,
   currentProfile: null,
   authReady: false,
   getServerNow,
+  getRoleMeta,
   calcRank,
   isUserOnline,
   getChatId,
@@ -581,6 +822,7 @@ window.LaqaaFB = {
   ensureUserProfile,
   setupPresence,
   setOffline,
+  syncBlockedList,
   sendNotification,
   broadcastNotification,
   awardPoints,
@@ -613,7 +855,7 @@ window.LaqaaFB = {
   limitToLast
 };
 
-// مراقبة حالة المستخدم وتفعيل التواجد المباشر والمكافأة اليومية
+// مراقبة حالة المستخدم
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     let profile = null;
@@ -623,12 +865,23 @@ onAuthStateChanged(auth, async (user) => {
       console.warn("ensureUserProfile fallback:", err);
       try { profile = JSON.parse(localStorage.getItem("leqaa_user") || "null"); } catch {}
     }
+
+    // استعادة قائمة المحظورين الخاصة من user_private
+    try {
+      const blkSnap = await get(ref(db, `user_private/${user.uid}/blocked`));
+      if (blkSnap.exists()) {
+        localStorage.setItem("leqaa_blocked", JSON.stringify(Object.keys(blkSnap.val())));
+        window.dispatchEvent(new CustomEvent("laqaa:blocked-changed"));
+      }
+    } catch {}
+
     if (profile && !profile.banned) {
       setupPresence(user.uid, profile.appearOnline !== false);
       checkDailyBonus(user.uid, profile);
     } else {
       stopPresence();
     }
+
     window.LaqaaFB.currentUser = user;
     window.LaqaaFB.currentProfile = profile;
     window.LaqaaFB.authReady = true;

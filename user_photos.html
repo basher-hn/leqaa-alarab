@@ -104,8 +104,7 @@
         sizeClass: 'w-11 h-11',
         imgClass: 'border-2 border-[#2463eb]/30'
       });
-      const vBadge = live.rank.isVerified ? ' <i class="fa-solid fa-circle-check leqaa-verified-badge" title="حساب موثق"></i>' : '';
-      document.getElementById('upOwnerName').innerHTML = `ألبوم ${escapeHtml(live.name)}${vBadge}`;
+      document.getElementById('upOwnerName').innerHTML = `ألبوم ${Laqaa.renderNameHtml(currentUid, live, { className: 'font-extrabold' })}`;
     }
 
     function renderAlbum() {

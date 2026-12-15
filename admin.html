@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2463eb" />
-  <title>لوحة تحكم مدير الموقع — لقاء العرب</title>
+  <title>لوحة الإدارة والإشراف — لقاء العرب</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
@@ -16,49 +16,26 @@
   <link rel="stylesheet" href="./theme.css" />
 
   <style>
-    .blue-grad {
-      background: linear-gradient(135deg, #2463eb 0%, #1d4ed8 100%);
-    }
+    .blue-grad { background: linear-gradient(135deg, #2463eb 0%, #1d4ed8 100%); }
     .mini-switch {
-      position: relative;
-      display: inline-block;
-      width: 34px;
-      height: 19px;
-      flex-shrink: 0;
+      position: relative; display: inline-block; width: 34px; height: 19px; flex-shrink: 0;
     }
     .mini-switch input { opacity: 0; width: 0; height: 0; }
     .mini-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #cbd5e1;
-      transition: background-color 0.2s ease;
-      border-radius: 999px;
+      position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1;
+      transition: background-color 0.2s ease; border-radius: 999px;
     }
     .mini-slider:before {
-      position: absolute;
-      content: "";
-      height: 15px;
-      width: 15px;
-      right: 2px;
-      bottom: 2px;
-      background-color: #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      position: absolute; content: ""; height: 15px; width: 15px; right: 2px; bottom: 2px;
+      background-color: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .mini-switch input:checked + .mini-slider { background-color: #2463eb; }
     .mini-switch input:checked + .mini-slider:before { transform: translateX(-15px); }
     .mini-switch.danger-switch input:checked + .mini-slider { background-color: #ef4444; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes slideUpSheet {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .animate-fade-up { animation: fadeUp 0.2s ease-out; }
     .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
@@ -76,10 +53,10 @@
         </a>
 
         <div class="min-w-0">
-          <h1 class="text-white text-[15px] font-extrabold leading-tight truncate">لوحة إدارة الموقع</h1>
+          <h1 id="adminHeaderTitle" class="text-white text-[15px] font-extrabold leading-tight truncate">لوحة إدارة الموقع</h1>
           <div class="inline-flex items-center gap-1 mt-0.5 bg-white/15 border border-white/25 text-amber-200 text-[10px] font-bold px-2 py-[1px] rounded-full">
-            <i class="fa-solid fa-crown text-[9.5px]"></i>
-            <span>المدير العام</span>
+            <i id="adminRoleIcon" class="fa-solid fa-crown text-[9.5px]"></i>
+            <span id="adminRoleLabel">جاري التحقق...</span>
           </div>
         </div>
       </div>
@@ -103,7 +80,7 @@
     <main id="adminGuardBox" class="app-main flex items-center justify-center p-6 text-center">
       <div class="leqaa-card p-6 w-full">
         <i class="fa-solid fa-shield-halved text-[#2463eb] text-[32px] mb-2"></i>
-        <p class="text-[13px] font-bold" style="color: var(--text-main)">جاري التحقق من صلاحيات المدير العام...</p>
+        <p class="text-[13px] font-bold" style="color: var(--text-main)">جاري التحقق من صلاحيات الطاقم الإداري...</p>
       </div>
     </main>
 
@@ -144,7 +121,7 @@
             </label>
           </div>
 
-          <div class="leqaa-card !rounded-[13px] px-3 py-2 flex items-center justify-between gap-2">
+          <div id="regToggleCard" class="leqaa-card !rounded-[13px] px-3 py-2 flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold truncate" style="color: var(--text-main)">التسجيل مفتوح</span>
             <label class="mini-switch">
               <input id="toggleRegistration" type="checkbox" checked />
@@ -153,13 +130,13 @@
           </div>
         </div>
 
-        <!-- Admin Tools Row: Points Config + Broadcast Notification -->
-        <div class="grid grid-cols-2 gap-2">
+        <!-- Owner-Only Tools Row -->
+        <div id="ownerToolsRow" class="hidden grid grid-cols-2 gap-2">
           <button id="openPointsConfigBtn" type="button"
             class="leqaa-card !rounded-[13px] px-3 py-2 flex items-center justify-center gap-1.5 text-[11.5px] font-bold cursor-pointer active:scale-95 transition"
             style="color: var(--primary)">
             <i class="fa-solid fa-sliders text-[12px]"></i>
-            <span>إعدادات نقاط التفاعل</span>
+            <span>إعدادات النقاط والسقف</span>
           </button>
 
           <button id="openBroadcastBtn" type="button"
@@ -170,7 +147,7 @@
         </div>
       </section>
 
-      <!-- 3. STICKY 4-TAB MANAGEMENT NAVIGATION -->
+      <!-- 3. STICKY 4-TAB NAVIGATION -->
       <nav class="sticky top-0 z-10 px-3 py-2.5 mt-1" style="background: var(--bg-app)">
         <div id="mainTabsBar" class="grid grid-cols-4 gap-1.5 leqaa-card !rounded-[14px] p-1" role="tablist">
           <button type="button" data-tab="members"
@@ -211,8 +188,9 @@
             <div id="memberFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button type="button" data-mfilter="all" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#2463eb] text-white cursor-pointer whitespace-nowrap">الكل</button>
               <button type="button" data-mfilter="online" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">متصل الآن</button>
+              <button type="button" data-mfilter="staff" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">الطاقم الإداري</button>
               <button type="button" data-mfilter="verified" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">موثّقون</button>
-              <button type="button" data-mfilter="vip" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">VIP / إدارة</button>
+              <button type="button" data-mfilter="max" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">نخبة الماكس V</button>
               <button type="button" data-mfilter="banned" class="mfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">محظورون</button>
             </div>
           </div>
@@ -251,7 +229,7 @@
 
     <!-- ================= MODALS & BOTTOM SHEETS ================= -->
 
-    <!-- 1. Points Modal -->
+    <!-- 1. Points Modal (Owner Only) -->
     <div id="pointsModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
@@ -261,15 +239,15 @@
         </div>
 
         <div class="rounded-[12px] p-2.5 mb-3 flex items-center justify-between text-[12px] border" style="background: var(--surface-soft); border-color: var(--border-soft)">
-          <span class="font-semibold" style="color: var(--text-muted)">الرصيد الحالي:</span>
+          <span class="font-semibold" style="color: var(--text-muted)">الرصيد الحالي (الماكس 55,000):</span>
           <span id="pointsCurrentVal" class="font-extrabold text-[#2463eb]">0 نقطة</span>
         </div>
 
         <div class="grid grid-cols-4 gap-1.5 mb-3">
-          <button type="button" onclick="quickSetPoints(50)" class="py-2 rounded-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 text-[12px] font-bold cursor-pointer">+50</button>
           <button type="button" onclick="quickSetPoints(100)" class="py-2 rounded-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 text-[12px] font-bold cursor-pointer">+100</button>
-          <button type="button" onclick="quickSetPoints(500)" class="py-2 rounded-[10px] bg-blue-50 text-[#2463eb] border border-blue-200 text-[12px] font-bold cursor-pointer">+500</button>
-          <button type="button" onclick="quickSetPoints(-50)" class="py-2 rounded-[10px] bg-red-50 text-red-600 border border-red-200 text-[12px] font-bold cursor-pointer">-50</button>
+          <button type="button" onclick="quickSetPoints(500)" class="py-2 rounded-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 text-[12px] font-bold cursor-pointer">+500</button>
+          <button type="button" onclick="quickSetPoints(2000)" class="py-2 rounded-[10px] bg-blue-50 text-[#2463eb] border border-blue-200 text-[12px] font-bold cursor-pointer">+2000</button>
+          <button type="button" onclick="quickSetPoints(-500)" class="py-2 rounded-[10px] bg-red-50 text-red-600 border border-red-200 text-[12px] font-bold cursor-pointer">-500</button>
         </div>
 
         <div class="flex flex-col gap-2 mb-3.5">
@@ -283,15 +261,16 @@
       </div>
     </div>
 
-    <!-- 2. Badge Modal -->
-    <div id="badgeModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+    <!-- 2. Role & Group Assignment Modal (Owner Only) -->
+    <div id="roleModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <h2 id="badgeModalTitle" class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">منح شارة للعضو</h2>
-          <button type="button" onclick="closeModal('badgeModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="roleModalTitle" class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">تغيير المجموعة / الرتبة</h2>
+          <button type="button" onclick="closeModal('roleModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full"><i class="fa-solid fa-xmark text-[11px]"></i></button>
         </div>
-        <div id="badgeOptionsGrid" class="grid grid-cols-2 gap-2"></div>
+        <p class="text-[11px] mb-3" style="color: var(--text-muted)">اختر المجموعة الرسمية للعضو (يتغير لون اسمه وصلاحياته تلقائياً في كل صفحات الموقع):</p>
+        <div id="roleOptionsGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </div>
 
@@ -382,18 +361,18 @@
       </div>
     </div>
 
-    <!-- 8. Points Config Modal (التحكم بقيم النقاط التلقائية) -->
+    <!-- 8. Points Config Modal (Owner Only) -->
     <div id="pointsConfigModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet max-h-[85%] flex flex-col" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
             <i class="fa-solid fa-sliders text-[#2463eb]"></i>
-            <span>إعدادات نقاط التفاعل التلقائي</span>
+            <span>إعدادات نقاط التفاعل والسقف اليومي</span>
           </h2>
           <button type="button" onclick="closeModal('pointsConfigModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full"><i class="fa-solid fa-xmark text-[11px]"></i></button>
         </div>
-        <p class="text-[11px] mb-3" style="color: var(--text-muted)">تحكم بعدد النقاط التي يكسبها العضو تلقائياً عند كل تفاعل (كل 100 نقطة = مستوى جديد):</p>
+        <p class="text-[11px] mb-3" style="color: var(--text-muted)">الحد الأقصى للعملية الواحدة (25 نقطة للذاتي، 10 للإعجاب) والماكس النهائي 55,000 نقطة:</p>
 
         <div id="pointsConfigFields" class="flex-1 overflow-y-auto no-scrollbar grid grid-cols-2 gap-2 mb-3.5"></div>
 
@@ -403,7 +382,7 @@
       </div>
     </div>
 
-    <!-- 9. Broadcast Notification Modal -->
+    <!-- 9. Broadcast Notification Modal (Owner Only) -->
     <div id="broadcastModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
       <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
@@ -431,27 +410,29 @@
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
-    const BADGE_CATALOG = [
-      { id: 'vip', label: 'VIP برتقالة V', role: 'member', isVip: true, cls: 'bg-orange-50 text-orange-600 border-orange-200' },
-      { id: 'admin', label: 'إداري', role: 'admin', isVip: false, cls: 'bg-blue-50 text-[#2463eb] border-blue-200' },
-      { id: 'verified', label: 'عضو موثق', role: 'member', isVip: false, setVerified: true, cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-      { id: 'star', label: 'عضو مميز', role: 'member', isVip: false, cls: 'bg-purple-50 text-purple-700 border-purple-200' },
-      { id: 'active', label: 'متفاعل', role: 'member', isVip: false, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      { id: 'none', label: 'عضو عادي', role: 'member', isVip: false, cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+    const ASSIGNABLE_ROLES = [
+      { id: 'admin_m', label: 'إداري', desc: 'صلاحيات الإدارة والحظر', cls: 'leqaa-pill-admin-m' },
+      { id: 'admin_f', label: 'إدارية', desc: 'صلاحيات الإدارة والحظر', cls: 'leqaa-pill-admin-f' },
+      { id: 'mod_m', label: 'مشرف', desc: 'مراقبة الدردشة والمحتوى', cls: 'leqaa-pill-mod-m' },
+      { id: 'mod_f', label: 'مشرفة', desc: 'مراقبة الدردشة والمحتوى', cls: 'leqaa-pill-mod-f' },
+      { id: 'member', label: 'عضو', desc: 'عضوية رسمية عادية', cls: 'leqaa-pill-member' },
+      { id: 'new_member', label: 'عضو جديد', desc: 'رتبة البداية (حتى Lv.5)', cls: 'leqaa-pill-new' }
     ];
 
     const POINTS_FIELDS = [
-      { key: 'post', label: 'نشر منشور' },
-      { key: 'comment', label: 'تعليق على منشور' },
-      { key: 'topic', label: 'إنشاء موضوع منتدى' },
-      { key: 'reply', label: 'رد في المنتدى' },
-      { key: 'photo', label: 'رفع صورة للمعرض' },
-      { key: 'chat', label: 'رسالة دردشة عامة' },
-      { key: 'like', label: 'استلام إعجاب' },
-      { key: 'friend', label: 'قبول صداقة' },
-      { key: 'daily', label: 'الدخول اليومي' }
+      { key: 'post', label: 'نشر منشور', max: 25 },
+      { key: 'comment', label: 'تعليق على منشور', max: 25 },
+      { key: 'topic', label: 'إنشاء موضوع منتدى', max: 25 },
+      { key: 'reply', label: 'رد في المنتدى', max: 25 },
+      { key: 'photo', label: 'رفع صورة للمعرض', max: 25 },
+      { key: 'chat', label: 'رسالة دردشة عامة', max: 10 },
+      { key: 'like', label: 'استلام إعجاب', max: 10 },
+      { key: 'friend', label: 'قبول صداقة', max: 10 },
+      { key: 'daily', label: 'الدخول اليومي', max: 25 },
+      { key: 'dailyCap', label: 'السقف اليومي (24س)', max: 1000 }
     ];
 
+    let myRoleMeta = null;
     let members = [];
     let reports = [];
     let topics = [];
@@ -481,7 +462,11 @@
       if (!window.LaqaaFB) return;
       try {
         const { db, ref, push } = window.LaqaaFB;
-        await push(ref(db, 'settings/admin_log'), { text, createdAt: Date.now() });
+        const me = Laqaa.getUser();
+        await push(ref(db, 'settings/admin_log'), {
+          text: `${me.name || 'الإدارة'}: ${text}`,
+          createdAt: Date.now()
+        });
       } catch (e) {
         console.warn('Log write skipped:', e);
       }
@@ -514,8 +499,9 @@
         const matchF =
           memberFilter === 'all' ||
           (memberFilter === 'online' && isOnline) ||
+          (memberFilter === 'staff' && rank.isStaff) ||
           (memberFilter === 'verified' && rank.isVerified) ||
-          (memberFilter === 'vip' && rank.isVip) ||
+          (memberFilter === 'max' && rank.isMax) ||
           (memberFilter === 'banned' && m.banned);
         const matchQ = !q || (m.name || '').toLowerCase().includes(q) || (m.email || '').toLowerCase().includes(q);
         return matchF && matchQ;
@@ -527,6 +513,9 @@
         return;
       }
 
+      const isOwner = Boolean(myRoleMeta?.isOwner);
+      const isAdmin = Boolean(myRoleMeta?.isAdmin);
+
       box.innerHTML = list.map((m) => {
         const rank = Laqaa.calcRank(m.points || 0, m);
         const isOnline = window.LaqaaFB?.isUserOnline ? window.LaqaaFB.isUserOnline(m) : false;
@@ -537,15 +526,36 @@
             : 'bg-slate-100 text-slate-500 border border-slate-200';
         const statusLabel = m.banned ? 'محظور' : (isOnline ? 'متصل الآن' : 'غير متصل');
 
+        const canBanTarget = isAdmin && !rank.isOwner && (isOwner || !rank.isAdmin);
+
+        let actionsHtml = '';
+        if (isOwner) {
+          actionsHtml = `
+            <div class="grid grid-cols-5 gap-1 pt-1.5 border-t" style="border-color: var(--border-soft)">
+              <button type="button" onclick="openPointsModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[10.5px] font-bold cursor-pointer">النقاط</button>
+              <button type="button" onclick="openRoleModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-purple-50 text-purple-700 text-[10.5px] font-bold cursor-pointer">الرتبة</button>
+              <button type="button" onclick="toggleVerify('${m.uid}')" class="py-1.5 rounded-[9px] ${rank.isVerified ? 'bg-sky-500 text-white' : 'bg-sky-50 text-sky-700'} text-[10.5px] font-bold cursor-pointer">${rank.isVerified ? 'موثّق ✓' : 'توثيق'}</button>
+              <button type="button" onclick="handleBanClick('${m.uid}')" class="py-1.5 rounded-[9px] ${m.banned ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'} text-[10.5px] font-bold cursor-pointer">${m.banned ? 'فك حظر' : 'حظر'}</button>
+              <button type="button" onclick="requestDeleteMember('${m.uid}')" class="py-1.5 rounded-[9px] bg-slate-100 text-slate-600 hover:text-red-600 text-[10.5px] font-bold cursor-pointer">حذف</button>
+            </div>`;
+        } else if (canBanTarget) {
+          actionsHtml = `
+            <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t" style="border-color: var(--border-soft)">
+              <a href="./profile.html?uid=${encodeURIComponent(m.uid)}" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[11px] font-bold text-center no-underline">عرض الملف</a>
+              <button type="button" onclick="handleBanClick('${m.uid}')" class="py-1.5 rounded-[9px] ${m.banned ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'} text-[11px] font-bold cursor-pointer">${m.banned ? 'فك الحظر' : 'حظر العضو'}</button>
+            </div>`;
+        }
+
         return `
           <article class="leqaa-card !rounded-[15px] p-3 flex flex-col gap-2.5 animate-fade-up">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 ${Laqaa.renderAvatarHtml(m.uid, m, { sizeClass: 'w-[42px] h-[42px]', showOnline: true, isBlocked: m.banned })}
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 min-w-0">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                     ${Laqaa.renderNameHtml(m.uid, m, { href: `./profile.html?uid=${encodeURIComponent(m.uid)}`, className: 'text-[13px] font-extrabold', style: 'color: var(--text-main)' })}
-                    <span class="text-[9.5px] font-bold px-2 py-[1px] rounded-full border shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">${escapeHtml(m.badge || (rank.isAdmin ? 'مدير' : 'عضو'))}</span>
+                    ${Laqaa.renderRolePillHtml(m.uid, m)}
+                    ${rank.isMax ? '<span class="leqaa-role-pill leqaa-pill-max">MAX V</span>' : ''}
                   </div>
                   <div class="text-[11px] font-medium mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
                     <span class="font-bold" style="color: var(--primary-title)">${rank.pts.toLocaleString('en-US')} نقطة</span>
@@ -564,37 +574,35 @@
 
             ${m.banned && m.banInfo ? `<div class="bg-red-50 border border-red-200 text-red-600 text-[10.5px] font-semibold px-2.5 py-1 rounded-[8px]">${escapeHtml(m.banInfo)}</div>` : ''}
 
-            <div class="grid grid-cols-5 gap-1 pt-1.5 border-t" style="border-color: var(--border-soft)">
-              <button type="button" onclick="openPointsModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-blue-50 text-[#2463eb] text-[10.5px] font-bold cursor-pointer">النقاط</button>
-              <button type="button" onclick="openBadgeModal('${m.uid}')" class="py-1.5 rounded-[9px] bg-amber-50 text-amber-700 text-[10.5px] font-bold cursor-pointer">الشارة</button>
-              <button type="button" onclick="toggleVerify('${m.uid}')" class="py-1.5 rounded-[9px] ${rank.isVerified ? 'bg-sky-500 text-white' : 'bg-sky-50 text-sky-700'} text-[10.5px] font-bold cursor-pointer">${rank.isVerified ? 'موثّق ✓' : 'توثيق'}</button>
-              <button type="button" onclick="handleBanClick('${m.uid}')" class="py-1.5 rounded-[9px] ${m.banned ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'} text-[10.5px] font-bold cursor-pointer">${m.banned ? 'فك حظر' : 'حظر'}</button>
-              <button type="button" onclick="requestDeleteMember('${m.uid}')" class="py-1.5 rounded-[9px] bg-slate-100 text-slate-600 hover:text-red-600 text-[10.5px] font-bold cursor-pointer">حذف</button>
-            </div>
+            ${actionsHtml}
           </article>`;
       }).join('');
     }
 
+    // Owner: Toggle Verification
     window.toggleVerify = async (uid) => {
+      if (!myRoleMeta?.isOwner) return;
       const m = members.find((x) => x.uid === uid);
       if (!m) return;
-      if (m.uid === window.LaqaaFB.ADMIN_UID) return Laqaa.toast('حساب المدير العام موثّق دائماً');
-      const rank = Laqaa.calcRank(m.points || 0, m);
-      const nextVerified = !rank.isVerified;
+      const nextVerified = !(m.verified === true);
       const { db, ref, update, sendNotification } = window.LaqaaFB;
       await update(ref(db, `users/${m.uid}`), { verified: nextVerified });
       await addLog(nextVerified ? `توثيق حساب العضو ${m.name}` : `إلغاء توثيق حساب العضو ${m.name}`);
-      await sendNotification(m.uid, {
-        type: 'badge',
-        text: nextVerified
-          ? '✅ مبروك! قامت إدارة لقاء العرب بتوثيق حسابك بالشارة الزرقاء'
-          : 'قامت إدارة لقاء العرب بإلغاء شارة التوثيق عن حسابك',
-        link: './profile.html'
-      });
+      if (m.uid !== window.LaqaaFB.ADMIN_UID) {
+        await sendNotification(m.uid, {
+          type: 'badge',
+          text: nextVerified
+            ? '✅ مبروك! قامت إدارة لقاء العرب بتوثيق حسابك بالشارة الزرقاء'
+            : 'قامت إدارة لقاء العرب بإلغاء شارة التوثيق عن حسابك',
+          link: './profile.html'
+        });
+      }
       Laqaa.toast(nextVerified ? `تم توثيق حساب ${m.name} ✓` : `تم إلغاء توثيق ${m.name}`);
     };
 
+    // Owner: Points Modal (مع قفل/فك قفل الماكس تلقائياً)
     window.openPointsModal = (uid) => {
+      if (!myRoleMeta?.isOwner) return;
       const m = members.find((x) => x.uid === uid);
       if (!m) return;
       targetMemberUid = uid;
@@ -608,11 +616,12 @@
     window.quickSetPoints = (val) => { document.getElementById('customPointsInput').value = val; };
 
     document.getElementById('confirmPointsBtn').addEventListener('click', async () => {
+      if (!myRoleMeta?.isOwner) return;
       const m = members.find((x) => x.uid === targetMemberUid);
       const rawVal = normalizeDigits(document.getElementById('customPointsInput').value);
       const delta = parseInt(rawVal, 10);
       if (!m) return Laqaa.toast('لم يتم العثور على العضو');
-      if (isNaN(delta) || delta === 0) return Laqaa.toast('أدخل عدد نقاط صحيح (مثال: 100 أو -50)');
+      if (isNaN(delta) || delta === 0) return Laqaa.toast('أدخل عدد نقاط صحيح (مثال: 500 أو -100)');
 
       const btn = document.getElementById('confirmPointsBtn');
       btn.disabled = true;
@@ -620,73 +629,95 @@
 
       try {
         const curPts = Math.max(0, Number(m.points) || 0);
-        const nextPts = Math.max(0, curPts + delta);
-        const rank = Laqaa.calcRank(nextPts, m);
+        const nextPts = Math.max(0, Math.min(window.LaqaaFB.MAX_POINTS, curPts + delta));
+        const reachedMax = nextPts >= window.LaqaaFB.MAX_POINTS;
+        const rank = Laqaa.calcRank(nextPts, { ...m, maxLocked: reachedMax });
         const { db, ref, update, sendNotification } = window.LaqaaFB;
-        await update(ref(db, `users/${m.uid}`), {
+
+        const updates = {
           points: nextPts,
           level: rank.level,
-          isVip: rank.vOranges >= 1 ? true : Boolean(m.isVip)
-        });
+          maxLocked: reachedMax,
+          isVip: reachedMax
+        };
+        if (m.role === 'new_member' && rank.level >= 5) {
+          updates.role = 'member';
+          updates.badge = 'عضو';
+        }
+
+        await update(ref(db, `users/${m.uid}`), updates);
         const reason = document.getElementById('pointsReasonInput').value.trim();
         await addLog(`تعديل نقاط ${m.name || 'عضو'} (${delta > 0 ? '+' : ''}${delta})${reason ? ' - ' + reason : ''}`);
-        await sendNotification(m.uid, {
-          type: 'points',
-          text: `قامت الإدارة بتعديل نقاطك (${delta > 0 ? '+' : ''}${delta} نقطة) — مستواك الآن ${rank.level}${reason ? ' — ' + reason : ''}`,
-          link: './profile.html'
-        });
+        if (m.uid !== window.LaqaaFB.ADMIN_UID) {
+          await sendNotification(m.uid, {
+            type: 'points',
+            text: `قامت الإدارة بتعديل نقاطك (${delta > 0 ? '+' : ''}${delta} نقطة) — مستواك الآن ${rank.level}${reason ? ' — ' + reason : ''}`,
+            link: './profile.html'
+          });
+        }
         closeModal('pointsModal');
-        Laqaa.toast(`تم تحديث نقاط ${m.name || 'العضو'} إلى ${nextPts.toLocaleString('en-US')} (Lv.${rank.level})`);
+        Laqaa.toast(`تم تحديث نقاط ${m.name} إلى ${nextPts.toLocaleString('en-US')} (Lv.${rank.level})`);
       } catch (err) {
         console.error(err);
-        Laqaa.toast(err.code === 'PERMISSION_DENIED' ? 'مرفوض من قواعد Firebase! حدّث Rules أولاً' : 'حدث خطأ أثناء تحديث النقاط');
+        Laqaa.toast('حدث خطأ أثناء تحديث النقاط');
       } finally {
         btn.disabled = false;
         btn.textContent = 'تطبيق النقاط';
       }
     });
 
-    window.openBadgeModal = (uid) => {
+    // Owner: Role & Group Modal
+    window.openRoleModal = (uid) => {
+      if (!myRoleMeta?.isOwner) return;
       const m = members.find((x) => x.uid === uid);
       if (!m) return;
+      if (m.uid === window.LaqaaFB.ADMIN_UID) return Laqaa.toast('لا يمكن تغيير رتبة المدير العام');
       targetMemberUid = uid;
-      document.getElementById('badgeModalTitle').textContent = `منح شارة لـ: ${m.name}`;
-      document.getElementById('badgeOptionsGrid').innerHTML = BADGE_CATALOG.map((b) => `
-        <button type="button" onclick="applyBadge('${b.id}')" class="py-2.5 px-2 rounded-[11px] border text-[12px] font-bold cursor-pointer ${b.cls}">${b.label}</button>
+      document.getElementById('roleModalTitle').textContent = `تغيير رتبة: ${m.name}`;
+      document.getElementById('roleOptionsGrid').innerHTML = ASSIGNABLE_ROLES.map((r) => `
+        <button type="button" onclick="applyRole('${r.id}')"
+          class="p-2.5 rounded-[12px] border text-right flex flex-col gap-1 cursor-pointer active:scale-95 transition"
+          style="background: var(--surface-soft); border-color: ${m.role === r.id ? 'var(--primary)' : 'var(--border)'}">
+          <span class="leqaa-role-pill ${r.cls} w-fit">${r.label}</span>
+          <span class="text-[10.5px]" style="color: var(--text-muted)">${r.desc}</span>
+        </button>
       `).join('');
-      openModal('badgeModal');
+      openModal('roleModal');
     };
 
-    window.applyBadge = async (badgeId) => {
+    window.applyRole = async (roleId) => {
+      if (!myRoleMeta?.isOwner) return;
       const m = members.find((x) => x.uid === targetMemberUid);
-      const b = BADGE_CATALOG.find((x) => x.id === badgeId);
-      if (!m || !b) return;
+      const r = ASSIGNABLE_ROLES.find((x) => x.id === roleId);
+      if (!m || !r || m.uid === window.LaqaaFB.ADMIN_UID) return;
       const { db, ref, update, sendNotification } = window.LaqaaFB;
-      const updates = {
-        badge: b.label,
-        isVip: b.isVip,
-        role: m.uid === window.LaqaaFB.ADMIN_UID ? 'admin' : b.role
-      };
-      if (b.setVerified) updates.verified = true;
-      await update(ref(db, `users/${m.uid}`), updates);
-      await addLog(`تحديث شارة ${m.name} إلى "${b.label}"`);
+      await update(ref(db, `users/${m.uid}`), {
+        role: r.id,
+        badge: r.label
+      });
+      await addLog(`تعيين رتبة "${r.label}" للعضو ${m.name}`);
       await sendNotification(m.uid, {
         type: 'badge',
-        text: `منحتك إدارة لقاء العرب شارة "${b.label}"`,
+        text: `تم تعيينك ضمن مجموعة "${r.label}" من قِبل مدير موقع لقاء العرب`,
         link: './profile.html'
       });
-      closeModal('badgeModal');
-      Laqaa.toast(`تم منح شارة "${b.label}"`);
+      closeModal('roleModal');
+      Laqaa.toast(`تم تعيين ${m.name} برتبة "${r.label}" ✓`);
     };
 
+    // Admin/Owner: Ban / Unban
     window.handleBanClick = async (uid) => {
+      if (!myRoleMeta?.isAdmin) return;
       const m = members.find((x) => x.uid === uid);
       if (!m) return;
-      if (m.uid === window.LaqaaFB.ADMIN_UID) return Laqaa.toast('لا يمكن حظر المدير العام');
+      const targetRank = Laqaa.calcRank(m.points || 0, m);
+      if (targetRank.isOwner) return Laqaa.toast('لا يمكن حظر المدير العام');
+      if (!myRoleMeta.isOwner && targetRank.isAdmin) return Laqaa.toast('لا يمكنك حظر إداري آخر');
+
       if (m.banned) {
         const { db, ref, update } = window.LaqaaFB;
         await update(ref(db, `users/${m.uid}`), { banned: false, banInfo: '' });
-        await addLog(`تم فك الحظر عن العضو ${m.name}`);
+        await addLog(`فك الحظر عن العضو ${m.name}`);
         Laqaa.toast(`تم فك الحظر عن ${m.name}`);
       } else {
         targetMemberUid = uid;
@@ -714,55 +745,61 @@
       const reason = document.getElementById('banReasonInput').value.trim() || 'مخالفة القوانين';
       const { db, ref, update } = window.LaqaaFB;
       await update(ref(db, `users/${m.uid}`), { banned: true, online: false, banInfo: `${selectedBanDuration} - ${reason}` });
-      await addLog(`تم حظر ${m.name} (${selectedBanDuration}) - ${reason}`);
+      await addLog(`حظر ${m.name} (${selectedBanDuration}) - ${reason}`);
       closeModal('banModal');
       Laqaa.toast(`تم حظر ${m.name}`);
     });
 
     window.requestDeleteMember = (uid) => {
+      if (!myRoleMeta?.isOwner) return;
       const m = members.find((x) => x.uid === uid);
       if (!m) return Laqaa.toast('لم يتم العثور على العضو');
       if (m.uid === window.LaqaaFB.ADMIN_UID) return Laqaa.toast('لا يمكن حذف المدير العام');
       openConfirmDelete('حذف العضو نهائياً', `هل أنت متأكد من حذف بيانات "${m.name}"؟`, async () => {
         const { db, ref, remove } = window.LaqaaFB;
         await remove(ref(db, `users/${uid}`));
-        await addLog(`تم حذف حساب العضو ${m.name}`);
+        await addLog(`حذف حساب العضو ${m.name}`);
         Laqaa.toast(`تم حذف ${m.name}`);
       });
     };
 
-    // ================= POINTS CONFIG & BROADCAST =================
+    // ================= OWNER: POINTS CONFIG & BROADCAST =================
     document.getElementById('openPointsConfigBtn').addEventListener('click', () => {
+      if (!myRoleMeta?.isOwner) return;
       const cfg = window.LaqaaFB?.pointsConfig || window.LaqaaFB?.DEFAULT_POINTS_CONFIG || {};
       document.getElementById('pointsConfigFields').innerHTML = POINTS_FIELDS.map((f) => `
         <div class="rounded-[11px] p-2 border" style="background: var(--surface-soft); border-color: var(--border-soft)">
           <label class="block text-[10.5px] font-bold mb-1" style="color: var(--text-body)">${f.label}</label>
-          <input type="number" min="0" max="500" data-pkey="${f.key}" value="${Number(cfg[f.key] ?? 0)}"
+          <input type="number" min="0" max="${f.max}" data-pkey="${f.key}" value="${Number(cfg[f.key] ?? 0)}"
             class="pcfg-input w-full rounded-[8px] px-2.5 py-1.5 text-[12px] font-bold border outline-none" />
         </div>`).join('');
       openModal('pointsConfigModal');
     });
 
     document.getElementById('savePointsConfigBtn').addEventListener('click', async () => {
+      if (!myRoleMeta?.isOwner) return;
       const nextCfg = {};
       document.querySelectorAll('.pcfg-input').forEach((inp) => {
-        const v = Math.max(0, parseInt(normalizeDigits(inp.value), 10) || 0);
+        const maxV = Number(inp.max) || 100;
+        const v = Math.max(0, Math.min(maxV, parseInt(normalizeDigits(inp.value), 10) || 0));
         nextCfg[inp.dataset.pkey] = v;
       });
       const { db, ref, set } = window.LaqaaFB;
       await set(ref(db, 'settings/points_config'), nextCfg);
-      await addLog('تحديث إعدادات نقاط التفاعل التلقائي');
+      await addLog('تحديث إعدادات نقاط التفاعل والسقف اليومي');
       closeModal('pointsConfigModal');
       Laqaa.toast('تم حفظ إعدادات النقاط بنجاح ✓');
     });
 
     document.getElementById('openBroadcastBtn').addEventListener('click', () => {
+      if (!myRoleMeta?.isOwner) return;
       document.getElementById('broadcastTextInput').value = '';
       document.getElementById('broadcastLinkInput').value = './index.html';
       openModal('broadcastModal');
     });
 
     document.getElementById('sendBroadcastBtn').addEventListener('click', async () => {
+      if (!myRoleMeta?.isOwner) return;
       const txt = document.getElementById('broadcastTextInput').value.trim();
       const link = document.getElementById('broadcastLinkInput').value.trim() || './index.html';
       if (!txt) return Laqaa.toast('اكتب نص الإشعار أولاً');
@@ -817,7 +854,7 @@
     window.resolveReport = async (id) => {
       const { db, ref, update } = window.LaqaaFB;
       await update(ref(db, `reports/${id}`), { status: 'resolved' });
-      await addLog('تمت مراجعة وإغلاق بلاغ');
+      await addLog('مراجعة وإغلاق بلاغ');
       Laqaa.toast('تم إغلاق البلاغ');
     };
 
@@ -895,7 +932,7 @@
       openConfirmDelete('حذف الموضوع', `هل تريد حذف "${t.title}" نهائياً؟`, async () => {
         const { db, ref, remove } = window.LaqaaFB;
         await remove(ref(db, `forums/${id}`));
-        await addLog(`تم حذف الموضوع: ${t.title}`);
+        await addLog(`حذف الموضوع: ${t.title}`);
         Laqaa.toast('تم حذف الموضوع');
       });
     };
@@ -945,7 +982,7 @@
       openConfirmDelete('حذف الصورة', `هل أنت متأكد من حذف صورة "${p.title || ''}"؟`, async () => {
         const { db, ref, remove } = window.LaqaaFB;
         await remove(ref(db, `photos/${id}`));
-        await addLog(`تم حذف صورة من المعرض`);
+        await addLog('حذف صورة من المعرض');
         Laqaa.toast('تم حذف الصورة');
       });
     };
@@ -1014,6 +1051,7 @@
     bindFilter('topicFilters', '.tfilter-btn', 'tfilter', (v) => { topicFilter = v; renderTopics(); });
 
     document.getElementById('toggleChatLock').addEventListener('change', async (e) => {
+      if (!myRoleMeta?.isStaff) return;
       const { db, ref, set } = window.LaqaaFB;
       await set(ref(db, 'settings/chatLocked'), e.target.checked);
       await addLog(e.target.checked ? 'قفل الدردشة العامة' : 'فتح الدردشة العامة');
@@ -1021,6 +1059,7 @@
     });
 
     document.getElementById('toggleRegistration').addEventListener('change', async (e) => {
+      if (!myRoleMeta?.isAdmin) return;
       const { db, ref, set } = window.LaqaaFB;
       await set(ref(db, 'settings/registrationOpen'), e.target.checked);
       await addLog(e.target.checked ? 'فتح تسجيل الأعضاء الجدد' : 'إيقاف تسجيل الأعضاء الجدد');
@@ -1028,21 +1067,32 @@
     });
 
     function initAdminAccess(user, profile) {
-      const isAdm = user && (user.uid === window.LaqaaFB.ADMIN_UID || profile?.role === 'admin');
-      if (!isAdm) {
+      const rm = user ? Laqaa.getRoleMeta(profile?.role, user.uid) : null;
+      if (!user || !rm || !rm.isStaff || profile?.banned) {
         document.getElementById('adminGuardBox').innerHTML = `
           <div class="leqaa-card p-6 w-full space-y-3">
             <i class="fa-solid fa-lock text-red-500 text-[32px]"></i>
-            <h1 class="text-[15px] font-extrabold text-red-600">هذه الصفحة للمدير العام فقط</h1>
+            <h1 class="text-[15px] font-extrabold text-red-600">هذه الصفحة للطاقم الإداري فقط</h1>
             <a href="./index.html" class="inline-block px-5 py-2 rounded-xl bg-[#2463eb] text-white text-[12.5px] font-bold no-underline">العودة للرئيسية</a>
           </div>`;
         return;
       }
 
+      myRoleMeta = rm;
+      document.getElementById('adminHeaderTitle').textContent = rm.isOwner ? 'لوحة إدارة الموقع' : (rm.isAdmin ? 'لوحة الإدارة' : 'لوحة الإشراف');
+      document.getElementById('adminRoleLabel').textContent = rm.label;
+      document.getElementById('adminRoleIcon').className = `fa-solid ${rm.icon} text-[9.5px]`;
+      document.getElementById('ownerToolsRow').classList.toggle('hidden', !rm.isOwner);
+      document.getElementById('regToggleCard').classList.toggle('opacity-50', !rm.isAdmin);
+      document.getElementById('toggleRegistration').disabled = !rm.isAdmin;
+
       document.getElementById('adminGuardBox').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
 
-      if (adminListenersStarted) return;
+      if (adminListenersStarted) {
+        renderMembers();
+        return;
+      }
       adminListenersStarted = true;
 
       const { db, ref, onValue } = window.LaqaaFB;
@@ -1058,7 +1108,7 @@
       onValue(ref(db, 'reports'), (s) => {
         reports = s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
         updateStats(); renderReports();
-      });
+      }, () => {});
       onValue(ref(db, 'forums'), (s) => {
         topics = s.exists() ? Object.keys(s.val()).map((k) => ({ id: k, ...s.val()[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
         updateStats(); renderTopics();
@@ -1070,7 +1120,7 @@
       onValue(ref(db, 'settings/admin_log'), (s) => {
         activityLog = s.exists() ? Object.values(s.val()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
         document.getElementById('logCountBadge').textContent = activityLog.length;
-      });
+      }, () => {});
       onValue(ref(db, 'settings/chatLocked'), (s) => {
         document.getElementById('toggleChatLock').checked = Boolean(s.val());
       });

@@ -263,7 +263,7 @@
         return;
       }
 
-      const isAdm = currentProfile && (currentProfile.role === 'admin' || currentUser?.uid === window.LaqaaFB?.ADMIN_UID);
+      const isAdm = Boolean(currentUser && Laqaa.getRoleMeta(currentProfile?.role, currentUser.uid).isStaff);
 
       topicsList.innerHTML = list.map((topic) => {
         const likesObj = topic.likes || {};
@@ -295,9 +295,7 @@
 
                   <div class="flex flex-wrap items-center gap-1.5 mb-1">
                     ${Laqaa.renderNameHtml(topic.authorUid, liveAuthor, { href: `./profile.html?uid=${encodeURIComponent(topic.authorUid || '')}`, className: 'text-[12px] font-bold leading-none', style: 'color: var(--primary)' })}
-                    <span class="text-[10px] font-bold py-[2px] px-2 rounded-full border leading-none" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                      ${escapeHtml(liveAuthor.badge || (liveAuthor.rank.isAdmin ? 'مدير' : 'عضو'))}
-                    </span>
+                    ${Laqaa.renderRolePillHtml(topic.authorUid, liveAuthor)}
                   </div>
 
                   <div class="flex items-center gap-1 text-[10.5px] font-medium" style="color: var(--text-muted)">

@@ -1,11 +1,13 @@
 /* =========================================================
    لقاء العرب - ملف التنسيقات الموحد والوضع الليلي (theme.css)
+   تصميم متكامل للجوال + ألوان الرتب الإدارية + السحب للتحديث
    ========================================================= */
 
 :root {
   --bg-outer: #e9eff8;
   --bg-app: #f4f7fc;
   --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.92);
   --surface-soft: #f8fafd;
   --surface-hover: #eef3fb;
   --border: #e2e8f0;
@@ -22,8 +24,16 @@
   --danger: #ef4444;
   --success: #16a34a;
   --warning: #f59e0b;
-  --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.045);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.048);
   --shadow-frame: 0 22px 55px rgba(15, 23, 42, 0.14);
+
+  /* ألوان الرتب والمجموعات الإدارية */
+  --role-admin-m: #7c3aed;
+  --role-admin-f: #db2777;
+  --role-mod-m: #059669;
+  --role-mod-f: #0d9488;
+  --role-new: #64748b;
+  --role-max: #dc2626;
 }
 
 /* الوضع الليلي Dark Mode */
@@ -31,6 +41,7 @@
   --bg-outer: #070b14;
   --bg-app: #0f172a;
   --surface: #1e293b;
+  --surface-glass: rgba(30, 41, 59, 0.92);
   --surface-soft: #162033;
   --surface-hover: #263449;
   --border: #334155;
@@ -46,6 +57,13 @@
   --text-muted: #94a3b8;
   --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.28);
   --shadow-frame: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+  --role-admin-m: #a78bfa;
+  --role-admin-f: #f472b6;
+  --role-mod-m: #34d399;
+  --role-mod-f: #2dd4bf;
+  --role-new: #94a3b8;
+  --role-max: #f87171;
 }
 
 * {
@@ -61,6 +79,7 @@ html, body {
   color: var(--text-main);
   height: 100%;
   overflow: hidden;
+  overscroll-behavior-y: contain;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
@@ -100,6 +119,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  position: relative;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -110,17 +131,21 @@ body {
   scrollbar-width: none;
 }
 
+/* البطاقات الموحّدة بلمسة جوال ناعمة */
 .leqaa-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 17px;
   box-shadow: var(--shadow-card);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.16s ease;
 }
 
+/* الهيدر العلوي الزجاجي */
 .leqaa-header {
   height: 58px;
-  background-color: var(--surface);
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-soft);
   padding: 0 12px;
   display: flex;
@@ -128,6 +153,7 @@ body {
   justify-content: space-between;
   flex-shrink: 0;
   z-index: 30;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
 .leqaa-icon-btn {
@@ -142,12 +168,12 @@ body {
   justify-content: center;
   position: relative;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   text-decoration: none;
 }
 
 .leqaa-icon-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.91);
 }
 
 .leqaa-icon-btn:hover {
@@ -171,22 +197,27 @@ body {
   justify-content: center;
   border: 2px solid var(--surface);
   line-height: 1;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
 }
 
 .leqaa-badge.hidden {
   display: none;
 }
 
+/* شريط التنقل السفلي للجوال مع دعم Safe Area */
 .leqaa-bottom-nav {
-  height: 64px;
-  background-color: var(--surface);
+  min-height: 64px;
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--border-soft);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  padding: 4px 6px;
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
   flex-shrink: 0;
   z-index: 30;
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.035);
 }
 
 .leqaa-nav-link {
@@ -194,34 +225,43 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2.5px;
   text-decoration: none;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 4px 0;
-  border-radius: 12px;
-  transition: color 0.2s ease, transform 0.15s ease;
+  padding: 5px 2px;
+  border-radius: 13px;
+  position: relative;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
 }
 
 .leqaa-nav-link i {
-  font-size: 18px;
+  font-size: 17.5px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .leqaa-nav-link.active {
   color: var(--primary);
   font-weight: 800;
+  background-color: var(--soft-blue-bg);
+}
+
+.leqaa-nav-link.active i {
+  transform: translateY(-1px) scale(1.05);
 }
 
 .leqaa-nav-link:active {
-  transform: scale(0.94);
+  transform: scale(0.93);
 }
 
+/* القائمة الجانبية */
 .leqaa-drawer-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(15, 23, 42, 0.5);
   backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   z-index: 60;
   opacity: 0;
   pointer-events: none;
@@ -238,7 +278,7 @@ body {
   top: 0;
   right: 0;
   bottom: 0;
-  width: 286px;
+  width: 288px;
   max-width: 84%;
   background-color: var(--surface);
   z-index: 70;
@@ -253,33 +293,7 @@ body {
   transform: translateX(0);
 }
 
-.leqaa-drawer-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 12px;
-  color: var(--text-body);
-  text-decoration: none;
-  font-size: 13.5px;
-  font-weight: 700;
-  transition: background-color 0.2s ease, color 0.2s ease;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  width: 100%;
-  font-family: inherit;
-}
-
-.leqaa-drawer-item:hover {
-  background-color: var(--surface-hover);
-}
-
-.leqaa-drawer-item.active {
-  background-color: var(--soft-blue-bg);
-  color: var(--primary);
-}
-
+/* تنبيه التوست */
 .leqaa-toast {
   position: absolute;
   bottom: 78px;
@@ -303,7 +317,7 @@ body {
 }
 
 [data-theme="dark"] .leqaa-toast {
-  background: #3b82f6;
+  background: #2563eb;
 }
 
 .leqaa-toast.show {
@@ -312,7 +326,65 @@ body {
 }
 
 /* =========================================================
-   شارة المستوى الصغيرة جداً داخل صورة العضو + شارة التوثيق الموحّدة
+   ميزة السحب للأسفل لتحديث الصفحة (Pull-to-Refresh للجوال)
+   ========================================================= */
+.leqaa-ptr {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translate(-50%, -60px);
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.leqaa-ptr.no-header {
+  top: 12px;
+}
+
+.leqaa-ptr.pulling {
+  transition: none;
+}
+
+.leqaa-ptr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--soft-blue-border);
+  box-shadow: 0 8px 22px rgba(36, 99, 235, 0.18);
+  color: var(--primary-title);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.leqaa-ptr-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--soft-blue-bg);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.leqaa-ptr.ready .leqaa-ptr-icon,
+.leqaa-ptr.refreshing .leqaa-ptr-icon {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* =========================================================
+   شارة المستوى داخل صورة العضو + شارة التوثيق + ألوان الرتب
    ========================================================= */
 .leqaa-av-box {
   position: relative;
@@ -330,31 +402,33 @@ body {
   font-size: 7.5px;
   font-weight: 800;
   line-height: 1;
-  padding: 1.5px 3.5px;
+  padding: 1.5px 4px;
   border-radius: 999px;
-  background: rgba(36, 99, 235, 0.94);
+  background: rgba(36, 99, 235, 0.95);
   color: #ffffff;
-  border: 1.2px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  border: 1.3px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
   pointer-events: none;
   z-index: 4;
   letter-spacing: -0.2px;
   white-space: nowrap;
 }
 
-.leqaa-av-lvl.vip {
+.leqaa-av-lvl.max {
   background: linear-gradient(135deg, #f97316, #dc2626);
+  border-color: #fde047;
+  box-shadow: 0 1px 6px rgba(220, 38, 38, 0.45);
 }
 
 .leqaa-av-lvl.xs {
   font-size: 6.5px;
-  padding: 1px 2.5px;
+  padding: 1px 3px;
   border-width: 1px;
 }
 
 .leqaa-av-lvl.lg {
   font-size: 9px;
-  padding: 2px 5px;
+  padding: 2px 6px;
   bottom: 2px;
   right: 2px;
 }
@@ -371,22 +445,14 @@ body {
   pointer-events: none;
 }
 
-.leqaa-av-dot.online {
-  background-color: #22c55e;
-}
-
-.leqaa-av-dot.offline {
-  background-color: #94a3b8;
-}
-
-.leqaa-av-dot.blocked {
-  background-color: #ef4444;
-}
+.leqaa-av-dot.online { background-color: #22c55e; }
+.leqaa-av-dot.offline { background-color: #94a3b8; }
+.leqaa-av-dot.blocked { background-color: #ef4444; }
 
 .leqaa-name-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 3.5px;
   max-width: 100%;
   min-width: 0;
   vertical-align: middle;
@@ -394,52 +460,100 @@ body {
 
 .leqaa-verified-badge {
   color: #1d9bf0;
-  font-size: 0.88em;
+  font-size: 0.9em;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   line-height: 1;
 }
 
-.leqaa-vip-name {
-  color: #dc2626 !important;
+/* ألوان الأسماء حسب المجموعة الإدارية والماكس */
+.leqaa-name-admin-m { color: var(--role-admin-m) !important; }
+.leqaa-name-admin-f { color: var(--role-admin-f) !important; }
+.leqaa-name-mod-m { color: var(--role-mod-m) !important; }
+.leqaa-name-mod-f { color: var(--role-mod-f) !important; }
+.leqaa-name-new { color: var(--role-new) !important; }
+.leqaa-max-name {
+  color: var(--role-max) !important;
+  text-shadow: 0 0 10px rgba(220, 38, 38, 0.22);
 }
 
-[data-theme="dark"] .bg-white {
-  background-color: var(--surface) !important;
+/* شارات الرتب المصغّرة */
+.leqaa-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
+.leqaa-pill-owner {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #b45309;
+}
+[data-theme="dark"] .leqaa-pill-owner { color: #fcd34d; }
+
+.leqaa-pill-admin-m {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.3);
+  color: var(--role-admin-m);
+}
+.leqaa-pill-admin-f {
+  background: rgba(219, 39, 119, 0.12);
+  border-color: rgba(219, 39, 119, 0.3);
+  color: var(--role-admin-f);
+}
+.leqaa-pill-mod-m {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.3);
+  color: var(--role-mod-m);
+}
+.leqaa-pill-mod-f {
+  background: rgba(13, 148, 136, 0.12);
+  border-color: rgba(13, 148, 136, 0.3);
+  color: var(--role-mod-f);
+}
+.leqaa-pill-new {
+  background: rgba(100, 116, 139, 0.12);
+  border-color: rgba(100, 116, 139, 0.25);
+  color: var(--role-new);
+}
+.leqaa-pill-member {
+  background: var(--soft-blue-bg);
+  border-color: var(--soft-blue-border);
+  color: var(--soft-blue-text);
+}
+.leqaa-pill-max {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.32);
+  color: var(--role-max);
+}
+
+/* Dark Mode Tailwind overrides */
+[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
 [data-theme="dark"] .bg-\[\#f5f7fb\],
 [data-theme="dark"] .bg-slate-50,
-[data-theme="dark"] .bg-slate-100 {
-  background-color: var(--surface-soft) !important;
-}
-
+[data-theme="dark"] .bg-slate-100 { background-color: var(--surface-soft) !important; }
 [data-theme="dark"] .text-gray-900,
 [data-theme="dark"] .text-slate-900,
-[data-theme="dark"] .text-\[\#111827\] {
-  color: var(--text-main) !important;
-}
-
+[data-theme="dark"] .text-\[\#111827\] { color: var(--text-main) !important; }
 [data-theme="dark"] .text-gray-700,
 [data-theme="dark"] .text-slate-700,
-[data-theme="dark"] .text-\[\#374151\] {
-  color: var(--text-body) !important;
-}
-
+[data-theme="dark"] .text-\[\#374151\] { color: var(--text-body) !important; }
 [data-theme="dark"] .text-gray-500,
 [data-theme="dark"] .text-slate-500,
-[data-theme="dark"] .text-\[\#6b7280\] {
-  color: var(--text-muted) !important;
-}
-
+[data-theme="dark"] .text-\[\#6b7280\] { color: var(--text-muted) !important; }
 [data-theme="dark"] .border-slate-100,
 [data-theme="dark"] .border-slate-200,
 [data-theme="dark"] .border-gray-200,
-[data-theme="dark"] .border-gray-300 {
-  border-color: var(--border) !important;
-}
-
+[data-theme="dark"] .border-gray-300 { border-color: var(--border) !important; }
 [data-theme="dark"] input,
 [data-theme="dark"] textarea,
 [data-theme="dark"] select {
@@ -447,8 +561,5 @@ body {
   color: var(--text-main) !important;
   border-color: var(--border) !important;
 }
-
 [data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder {
-  color: var(--text-muted) !important;
-}
+[data-theme="dark"] textarea::placeholder { color: var(--text-muted) !important; }

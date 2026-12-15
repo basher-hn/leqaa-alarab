@@ -151,7 +151,7 @@
         return;
       }
       const isOwner = photoData.uploaderUid === currentAuthUser.uid;
-      const isAdmin = currentProfile && (currentProfile.role === 'admin' || currentAuthUser.uid === window.LaqaaFB?.ADMIN_UID);
+      const isAdmin = Boolean(currentAuthUser && Laqaa.getRoleMeta(currentProfile?.role, currentAuthUser.uid).isStaff);
       delBtn.classList.toggle('hidden', !(isOwner || isAdmin));
     }
 
