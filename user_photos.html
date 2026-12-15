@@ -23,7 +23,7 @@
       <!-- Top Summary + Upload Button -->
       <section class="leqaa-card p-3.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img id="upAvatar" src="./logo.png" alt="" class="w-11 h-11 rounded-full object-cover border-2 border-[#2463eb]/30 shrink-0" />
+          <div id="upAvatarWrap" class="shrink-0"></div>
           <div class="min-w-0">
             <h1 id="upOwnerName" class="text-[14px] font-extrabold truncate" style="color: var(--text-main)">ألبوم صوري</h1>
             <p id="upStats" class="text-[11px] font-semibold" style="color: var(--text-muted)">0 صورة</p>
@@ -79,8 +79,10 @@
   <script src="./layout.js"></script>
   <script>
     let currentUid = null;
+    let currentProfile = null;
     let albumPhotos = [];
     let activePrivacy = 'all';
+    let albumUnsub = null;
 
     const PRIVACY_LABELS = {
       public: { label: 'عامة', icon: 'fa-globe', cls: 'bg-slate-900/60 text-white' },
@@ -93,6 +95,17 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderOwnerHeader() {
+      if (!currentUid) return;
+      const live = Laqaa.getLiveUser(currentUid, currentProfile || {});
+      document.getElementById('upAvatarWrap').innerHTML = Laqaa.renderAvatarHtml(currentUid, live, {
+        sizeClass: 'w-11 h-11',
+        imgClass: 'border-2 border-[#2463eb]/30'
+      });
+      const vBadge = live.rank.isVerified ? ' <i class="fa-solid fa-circle-check leqaa-verified-badge" title="حساب موثق"></i>' : '';
+      document.getElementById('upOwnerName').innerHTML = `ألبوم ${escapeHtml(live.name)}${vBadge}`;
     }
 
     function renderAlbum() {
@@ -144,7 +157,7 @@
 
       try {
         const up = await window.LaqaaFB.uploadToImgBB(file);
-        const { db, ref, push } = window.LaqaaFB;
+        const { db, ref, push, awardPoints } = window.LaqaaFB;
         await push(ref(db, `user_photos/${currentUid}`), {
           url: up.url,
           thumb: up.thumb,
@@ -152,9 +165,10 @@
           privacy: document.getElementById('albumPrivacySelect').value,
           createdAt: Date.now()
         });
+        const ptRes = await awardPoints(currentUid, 'photo');
         document.getElementById('albumUploadForm').reset();
         closeModal('uploadModal');
-        Laqaa.toast('تمت إضافة الصورة لألبومك!');
+        Laqaa.toast(ptRes?.delta ? `تمت إضافة الصورة لألبومك (+${ptRes.delta} نقطة)!` : 'تمت إضافة الصورة لألبومك!');
       } catch {
         Laqaa.toast('فشل رفع الصورة');
       } finally {
@@ -179,19 +193,22 @@
       renderAlbum();
     });
 
-    window.addEventListener('laqaa:auth', (e) => {
-      const { user, profile } = e.detail || {};
+    function initUserPhotos(user, profile) {
       if (!user) {
         window.location.href = './auth.html';
         return;
       }
-      currentUid = user.uid;
-      if (profile) {
-        document.getElementById('upOwnerName').textContent = `ألبوم ${profile.name}`;
-        document.getElementById('upAvatar').src = profile.avatar || './logo.png';
+      currentProfile = profile || currentProfile;
+      if (currentUid === user.uid && albumUnsub) {
+        renderOwnerHeader();
+        return;
       }
+      if (albumUnsub) albumUnsub();
+      currentUid = user.uid;
+      renderOwnerHeader();
+
       const { db, ref, onValue } = window.LaqaaFB;
-      onValue(ref(db, `user_photos/${currentUid}`), (snap) => {
+      albumUnsub = onValue(ref(db, `user_photos/${currentUid}`), (snap) => {
         if (!snap.exists()) albumPhotos = [];
         else {
           const val = snap.val();
@@ -199,7 +216,11 @@
         }
         renderAlbum();
       });
-    });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => initUserPhotos(e.detail?.user, e.detail?.profile));
+    window.addEventListener('laqaa:users-updated', () => renderOwnerHeader());
+    if (window.LaqaaFB?.authReady) initUserPhotos(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
   </script>
 </body>
 </html>
