@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2463eb" />
-  <title>تعديل الملف الشخصي — لقاء العرب</title>
+  <title>تعديل الموضوع — منتديات لقاء العرب</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./logo.png" />
 
@@ -16,298 +16,137 @@
   <link rel="stylesheet" href="./theme.css" />
 
   <style>
-    .ios-switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-    .ios-switch input { opacity: 0; width: 0; height: 0; }
-    .ios-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #cbd5e1;
-      transition: background-color 0.22s ease;
-      border-radius: 999px;
-    }
-    .ios-slider:before {
-      position: absolute;
-      content: "";
-      height: 18px;
-      width: 18px;
-      right: 3px;
-      bottom: 3px;
-      background-color: #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .ios-switch input:checked + .ios-slider { background-color: #2463eb; }
-    .ios-switch input:checked + .ios-slider:before { transform: translateX(-18px); }
-
-    .accordion-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.26s ease; }
-    .accordion-body.open { grid-template-rows: 1fr; }
-    .accordion-inner { overflow: hidden; }
+    .blue-grad { background: linear-gradient(135deg, #2463eb 0%, #3b82f6 100%); }
+    .rich-editor:empty:before { content: attr(data-placeholder); color: #9ca3af; pointer-events: none; display: block; }
+    .rich-editor:focus { border-color: #2463eb; background-color: var(--surface); }
+    .toolbar-btn.active-tool { background-color: #2463eb !important; color: #ffffff !important; border-color: #2463eb !important; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out; }
+    .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
-<body data-page="edit_profile" data-hide-header="true">
+<body data-page="forums">
 
   <div id="appShell" class="app-shell">
+    <main class="app-main no-scrollbar px-3 pt-3 pb-6 flex flex-col gap-3">
 
-    <!-- 1. TOP STICKY BAR (Back | Title + Unsaved Pill | Quick Save) -->
-    <header class="h-[54px] px-3.5 flex items-center justify-between border-b shrink-0 z-20" style="background: var(--surface); border-color: var(--border-soft)">
-      <button id="topBackBtn" type="button" aria-label="رجوع" class="leqaa-icon-btn !w-8 !h-8 !rounded-full">
-        <i class="fa-solid fa-chevron-right text-[13px]"></i>
-      </button>
-
-      <div class="flex items-center gap-1.5 min-w-0">
-        <h1 class="text-[15px] font-extrabold leading-none truncate" style="color: var(--primary-title)">تعديل الملف الشخصي</h1>
-        <span id="unsavedPill" class="hidden inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold px-2 py-[2px] rounded-full shrink-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          <span>غير محفوظ</span>
-        </span>
-      </div>
-
-      <button id="topSaveBtn" type="button" class="text-[13px] font-extrabold text-[#2463eb] hover:bg-blue-50 px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
-        حفظ
-      </button>
-    </header>
-
-    <!-- SCROLLABLE CONTENT -->
-    <main class="app-main no-scrollbar pb-6 flex flex-col gap-2.5">
-
-      <!-- 2. COVER PHOTO & AVATAR EDITOR -->
-      <section class="w-full border-b pb-4" style="background: var(--surface); border-color: var(--border-soft)">
-        <div class="relative w-full h-[135px] overflow-hidden bg-[#2463eb]">
-          <div id="coverDisplay" class="w-full h-full"></div>
-          <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
-
-          <button id="changeCoverBtn" type="button"
-            class="absolute top-3 left-3 bg-slate-900/45 hover:bg-slate-900/65 backdrop-blur-md border border-white/30 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-camera"></i>
-            <span>تغيير الغلاف</span>
-          </button>
-
-          <!-- 4 Preset Cover Gradients -->
-          <div class="absolute bottom-2.5 left-3 bg-white/85 backdrop-blur-md border border-white/60 rounded-full px-2 py-1 flex items-center gap-1.5 shadow-sm">
-            <span class="text-[9.5px] font-bold text-[#2f5597] pl-0.5">خلفيات:</span>
-            <div id="coverPresetsRow" class="flex items-center gap-1.5"></div>
-          </div>
-        </div>
-
-        <div class="px-4 -mt-[39px] relative z-10 flex flex-col items-center text-center">
-          <div class="relative w-[78px] h-[78px]">
-            <img id="avatarDisplay" src="./logo.png" alt="الصورة الشخصية"
-              class="w-[78px] h-[78px] rounded-full object-cover border-[3.5px] border-white shadow-md bg-blue-50" />
-            <span id="previewOnlineDot" class="absolute bottom-1 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
-
-            <button id="changeAvatarBtn" type="button" title="تغيير الصورة الشخصية"
-              class="absolute bottom-0 left-0 w-7 h-7 rounded-full bg-[#2463eb] text-white border-2 border-white shadow-md flex items-center justify-center cursor-pointer">
-              <i class="fa-solid fa-camera text-[11px]"></i>
-            </button>
-            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
-          </div>
-
-          <p id="uploadStatusText" class="hidden text-[11px] font-bold text-[#2463eb] mt-1.5">جاري رفع الصورة...</p>
-          <h2 id="liveNamePreview" class="mt-2 text-[15.5px] font-extrabold leading-snug" style="color: var(--text-main)">—</h2>
-          <p id="liveBioPreview" class="mt-1 text-[11.5px] leading-relaxed max-w-[320px]" style="color: var(--text-muted)"></p>
+      <!-- 1. TOP QUICK TABS CARD -->
+      <section class="leqaa-card !rounded-[16px] p-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          <a href="./chat.html" class="flex items-center justify-center gap-1.5 py-2 px-1 rounded-[11px] text-[11.5px] font-semibold no-underline" style="background: var(--surface-soft); color: var(--text-body)">
+            <i class="fa-solid fa-comments text-[12px]"></i><span>الدردشة</span>
+          </a>
+          <a href="./forums.html" class="flex items-center justify-center gap-1.5 py-2 px-1 rounded-[11px] bg-[#2463eb] text-white text-[11.5px] font-bold shadow-sm no-underline">
+            <i class="fa-solid fa-newspaper text-[12px]"></i><span>المنتديات</span>
+          </a>
+          <a href="./friends.html" class="flex items-center justify-center gap-1.5 py-2 px-1 rounded-[11px] text-[11.5px] font-semibold no-underline" style="background: var(--surface-soft); color: var(--text-body)">
+            <i class="fa-solid fa-user-group text-[12px]"></i><span>الأصدقاء</span>
+          </a>
         </div>
       </section>
 
-      <!-- 3. BASIC INFORMATION FORM -->
-      <section class="w-full border-y px-4 py-4 flex flex-col gap-3.5" style="background: var(--surface); border-color: var(--border-soft)">
-        <div class="flex items-center gap-2">
-          <span class="w-1 h-4 rounded-full bg-[#2463eb]"></span>
-          <h3 class="text-[13px] font-extrabold" style="color: var(--primary-title)">المعلومات الأساسية</h3>
-        </div>
-
-        <!-- Display Name -->
-        <div class="flex flex-col gap-1">
-          <div class="flex items-center justify-between">
-            <label for="displayNameInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">الاسم الظاهر</label>
-            <span id="nameCounter" class="text-[11px] font-semibold" style="color: var(--text-muted)" dir="ltr">0 / 30</span>
+      <!-- 2. MAIN EDIT TOPIC CARD -->
+      <section class="leqaa-card !rounded-[18px] p-3.5 flex flex-col gap-3">
+        <div class="blue-grad rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2 shadow-[0_4px_12px_rgba(36,99,235,0.22)]">
+          <div class="flex items-center gap-2 text-white">
+            <i class="fa-solid fa-pen-to-square text-[14px]"></i>
+            <h1 class="text-[13.5px] font-bold leading-none">تعديل الموضوع</h1>
           </div>
-          <input id="displayNameInput" type="text" maxlength="30" autocomplete="off" placeholder="اكتب اسمك الظاهر..."
-            class="w-full border rounded-[11px] py-2 px-3 text-[13px] outline-none" />
+          <button id="headerBackBtn" type="button" class="bg-white/20 hover:bg-white/30 border border-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer leading-none">رجوع «</button>
         </div>
 
-        <!-- Bio -->
-        <div class="flex flex-col gap-1">
-          <div class="flex items-center justify-between">
-            <label for="bioInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">النبذة الشخصية</label>
-            <span id="bioCounter" class="text-[11px] font-semibold" style="color: var(--text-muted)" dir="ltr">0 / 160</span>
-          </div>
-          <textarea id="bioInput" rows="3" maxlength="160" placeholder="عرّف الأعضاء عن نفسك..."
-            class="w-full border rounded-[11px] py-2 px-3 text-[13px] leading-relaxed outline-none resize-none"></textarea>
-        </div>
-
-        <!-- Gender Segmented Toggle -->
-        <div class="flex flex-col gap-1">
-          <span class="text-[11.5px] font-bold" style="color: var(--text-body)">الجنس</span>
-          <div id="genderSegmented" class="grid grid-cols-2 gap-1.5 p-1 rounded-[11px] border" style="background: var(--surface-soft); border-color: var(--border)">
-            <button type="button" data-gender="ذكر" class="gender-btn py-1.5 rounded-[8px] text-[12.5px] font-bold bg-[#2463eb] text-white cursor-pointer">ذكر</button>
-            <button type="button" data-gender="أنثى" class="gender-btn py-1.5 rounded-[8px] text-[12.5px] font-semibold cursor-pointer" style="color: var(--text-body)">أنثى</button>
-          </div>
-        </div>
-
-        <!-- Country -->
-        <div class="flex flex-col gap-1">
-          <label for="countrySelect" class="text-[11.5px] font-bold" style="color: var(--text-body)">الدولة</label>
-          <select id="countrySelect" class="w-full border rounded-[11px] py-2 px-3 text-[13px] outline-none cursor-pointer">
-            <option value="العراق 🇮🇶">العراق 🇮🇶</option>
-            <option value="السعودية 🇸🇦">السعودية 🇸🇦</option>
-            <option value="الإمارات 🇦🇪">الإمارات 🇦🇪</option>
-            <option value="مصر 🇪🇬">مصر 🇪🇬</option>
-            <option value="الأردن 🇯🇴">الأردن 🇯🇴</option>
-            <option value="الكويت 🇰🇼">الكويت 🇰🇼</option>
-            <option value="قطر 🇶🇦">قطر 🇶🇦</option>
-            <option value="البحرين 🇧🇭">البحرين 🇧🇭</option>
-            <option value="عُمان 🇴🇲">عُمان 🇴🇲</option>
-            <option value="سوريا 🇸🇾">سوريا 🇸🇾</option>
-            <option value="لبنان 🇱🇧">لبنان 🇱🇧</option>
-            <option value="فلسطين 🇵🇸">فلسطين 🇵🇸</option>
-            <option value="المغرب 🇲🇦">المغرب 🇲🇦</option>
-            <option value="الجزائر 🇩🇿">الجزائر 🇩🇿</option>
-            <option value="تونس 🇹🇳">تونس 🇹🇳</option>
-          </select>
-        </div>
-
-        <!-- Birthdate + Read-only Join Date -->
-        <div class="flex flex-col gap-2">
-          <div class="flex flex-col gap-1">
-            <label for="birthdateInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">تاريخ الميلاد</label>
-            <input id="birthdateInput" type="date" class="w-full border rounded-[11px] py-2 px-3 text-[13px] outline-none" />
-          </div>
-
-          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-[10px] w-fit border"
-               style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-            <i class="fa-regular fa-calendar"></i>
-            <span id="joinDateChip">تاريخ الانضمام: —</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. CONTACT & ACCOUNT SECTION -->
-      <section class="w-full border-y px-4 py-4 flex flex-col gap-3.5" style="background: var(--surface); border-color: var(--border-soft)">
-        <div class="flex items-center gap-2">
-          <span class="w-1 h-4 rounded-full bg-[#2463eb]"></span>
-          <h3 class="text-[13px] font-extrabold" style="color: var(--primary-title)">بيانات الحساب</h3>
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label for="emailInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">البريد الإلكتروني</label>
-          <input id="emailInput" type="email" dir="ltr" readonly class="w-full border rounded-[11px] py-2 px-3 text-[13px] text-left opacity-75 cursor-not-allowed" />
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label for="phoneInput" class="text-[11.5px] font-bold" style="color: var(--text-body)">رقم الهاتف <span class="font-normal" style="color: var(--text-muted)">(اختياري)</span></label>
-          <input id="phoneInput" type="tel" dir="ltr" placeholder="+964 7XX XXX XXXX"
-            class="w-full border rounded-[11px] py-2 px-3 text-[13px] text-left outline-none" />
-          <p class="text-[11px]" style="color: var(--text-muted)">يُستخدم لتأمين الحساب ولا يظهر للعامة.</p>
-        </div>
-      </section>
-
-      <!-- 5. PRIVACY & PREFERENCES (4 iOS Toggles) -->
-      <section class="w-full border-y px-4 py-4 flex flex-col gap-3" style="background: var(--surface); border-color: var(--border-soft)">
-        <div class="flex items-center gap-2">
-          <span class="w-1 h-4 rounded-full bg-[#2463eb]"></span>
-          <h3 class="text-[13px] font-extrabold" style="color: var(--primary-title)">الخصوصية والتفضيلات</h3>
-        </div>
-
-        <div class="flex flex-col divide-y" style="border-color: var(--border-soft)">
-          <div class="py-2.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">السماح باستلام طلبات الصداقة</div>
-              <div class="text-[11px]" style="color: var(--text-muted)">يمكن للأعضاء إرسال طلب إضافة لك</div>
+        <!-- EDIT MODE CONTAINER -->
+        <div id="editModeContainer" class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-[19px] h-[19px] rounded-[6px] text-[11px] font-extrabold flex items-center justify-center border shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">H</span>
+                <label for="topicTitleInput" class="text-[12.5px] font-bold" style="color: var(--primary-title)">عنوان الموضوع:</label>
+                <span id="unsavedBadge" class="hidden inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold px-2 py-[1px] rounded-full">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>غير محفوظ</span>
+                </span>
+              </div>
+              <span id="titleCharCounter" class="text-[10.5px] font-semibold shrink-0" style="color: var(--text-muted)" dir="ltr">0 / 100</span>
             </div>
-            <label class="ios-switch"><input id="toggleFriendReq" type="checkbox" checked /><span class="ios-slider"></span></label>
+
+            <input id="topicTitleInput" type="text" maxlength="100" autocomplete="off" placeholder="اكتب عنوان الموضوع..."
+                   class="w-full border rounded-[12px] py-2.5 px-3 text-[13px] font-semibold outline-none transition" />
           </div>
 
-          <div class="py-2.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">إظهار حالة الاتصال (متصل الآن)</div>
-              <div class="text-[11px]" style="color: var(--text-muted)">عرض النقطة الخضراء عند تواجدك</div>
+          <!-- 7-Tool Formatting Toolbar -->
+          <div class="rounded-[12px] p-1.5 border flex flex-col gap-1.5" style="background: var(--surface-soft); border-color: var(--border)">
+            <div class="grid grid-cols-7 gap-1">
+              <button type="button" id="toolBold" title="خط عريض" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] font-bold text-[13.5px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">B</button>
+              <button type="button" id="toolItalic" title="خط مائل" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] font-serif italic font-bold text-[14.5px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">I</button>
+              <button type="button" id="toolUnderline" title="تسطير" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] font-bold underline text-[13.5px] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)">U</button>
+              <button type="button" id="toolAlign" title="محاذاة" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-align-right text-[12px]"></i></button>
+              <button type="button" id="toolColor" title="لون النص" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-palette text-[12px]"></i></button>
+              <button type="button" id="toolEmoji" title="سمايل" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-regular fa-face-smile text-[13px]"></i></button>
+              <button type="button" id="toolImage" title="إرفاق صورة" class="toolbar-btn h-[34px] rounded-[9px] border text-[#2463eb] flex items-center justify-center cursor-pointer" style="background: var(--surface); border-color: var(--border)"><i class="fa-solid fa-camera text-[12px]"></i></button>
+              <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
             </div>
-            <label class="ios-switch"><input id="toggleOnlineStatus" type="checkbox" checked /><span class="ios-slider"></span></label>
-          </div>
 
-          <div class="py-2.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">عرض الدولة والجنس في الملف الشخصي</div>
-              <div class="text-[11px]" style="color: var(--text-muted)">إظهارها في بطاقة معلومات العضو</div>
+            <div id="colorPopover" class="hidden rounded-[10px] p-1.5 border flex items-center justify-between gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)">
+              <span class="text-[10.5px] font-bold px-1" style="color: var(--text-muted)">لون النص:</span>
+              <div id="colorSwatches" class="flex items-center gap-1.5"></div>
             </div>
-            <label class="ios-switch"><input id="toggleShowDemo" type="checkbox" checked /><span class="ios-slider"></span></label>
+            <div id="emojiPopover" class="hidden rounded-[10px] p-1.5 border grid grid-cols-8 gap-1 animate-fade-up" style="background: var(--surface); border-color: var(--border)"></div>
           </div>
 
-          <div class="pt-2.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[12.5px] font-bold" style="color: var(--text-main)">تفعيل إشعارات الرسائل والردود</div>
-              <div class="text-[11px]" style="color: var(--text-muted)">تنبيهات فورية عند الرد على مواضيعك</div>
-            </div>
-            <label class="ios-switch"><input id="toggleNotifications" type="checkbox" checked /><span class="ios-slider"></span></label>
-          </div>
-        </div>
-      </section>
-
-      <!-- 6. CHANGE PASSWORD ACCORDION -->
-      <section class="w-full border-y px-4 py-3.5" style="background: var(--surface); border-color: var(--border-soft)">
-        <button id="passwordAccordionBtn" type="button" class="w-full flex items-center justify-between gap-2 cursor-pointer">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-[9px] border flex items-center justify-center shrink-0" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">
-              <i class="fa-solid fa-lock text-[12px]"></i>
-            </span>
-            <div class="text-right">
-              <div class="text-[13px] font-extrabold leading-tight" style="color: var(--primary-title)">تغيير كلمة المرور</div>
-              <div class="text-[11px]" style="color: var(--text-muted)">إرسال رابط آمن لتحديث كلمة المرور</div>
-            </div>
-          </div>
-          <i id="accordionChevron" class="fa-solid fa-chevron-down text-slate-400 text-[12px] transition-transform duration-200"></i>
-        </button>
-
-        <div id="passwordAccordionBody" class="accordion-body">
-          <div class="accordion-inner">
-            <div class="pt-3 mt-3 border-t space-y-2.5" style="border-color: var(--border-soft)">
-              <p class="text-[12px] leading-relaxed" style="color: var(--text-muted)">
-                لحماية حسابك، سيقوم النظام بإرسال رابط إعادة تعيين كلمة المرور مباشرة إلى بريدك الإلكتروني المسجّل.
-              </p>
-              <button id="sendResetPassBtn" type="button"
-                class="w-full py-2.5 rounded-xl border text-[12.5px] font-bold cursor-pointer"
-                style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                <i class="fa-solid fa-paper-plane ml-1"></i>
-                إرسال رابط تغيير كلمة المرور لبريدي
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12.5px] font-bold" style="color: var(--primary-title)">نص الموضوع:</span>
+              <button id="togglePreviewBtn" type="button"
+                class="inline-flex items-center gap-1 border text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer leading-none"
+                style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--primary)">
+                <i class="fa-regular fa-eye text-[11px]"></i><span>معاينة</span>
               </button>
             </div>
+
+            <div id="topicEditor" contenteditable="true" data-placeholder="اكتب نص الموضوع هنا..."
+                 class="rich-editor w-full min-h-[155px] max-h-[240px] overflow-y-auto no-scrollbar border rounded-[12px] p-3 text-[13px] leading-[1.65] outline-none transition"
+                 style="background: var(--surface-soft); border-color: var(--border); color: var(--text-main)"></div>
           </div>
         </div>
-      </section>
 
-      <!-- 7. BOTTOM ACTION BAR -->
-      <section class="w-full border-y px-4 py-4 flex flex-col gap-2.5" style="background: var(--surface); border-color: var(--border-soft)">
-        <button id="mainSaveBtn" type="button"
-          class="w-full h-[42px] rounded-[12px] bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13.5px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-check"></i>
-          <span>حفظ التعديلات</span>
-        </button>
+        <!-- LIVE PREVIEW MODE CONTAINER -->
+        <div id="livePreviewContainer" class="hidden flex-col gap-2.5 animate-fade-up">
+          <div class="flex items-center justify-between rounded-[11px] px-3 py-2 border" style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border)">
+            <span class="text-[11.5px] font-bold" style="color: var(--primary-title)">معاينة شكل الموضوع للقراء</span>
+            <button id="exitPreviewBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--surface); border-color: var(--soft-blue-border); color: var(--primary)">العودة للتعديل</button>
+          </div>
+          <article class="border border-r-[3px] border-r-[#2463eb] rounded-[13px] p-3.5 flex flex-col gap-2" style="background: var(--surface-soft); border-color: var(--border)">
+            <h2 id="previewTitleEl" class="text-[14px] font-bold pb-2 border-b" style="color: var(--text-main); border-color: var(--border-soft)"></h2>
+            <div id="previewContentEl" class="text-[13px] leading-[1.65] break-words" style="color: var(--text-body)"></div>
+          </article>
+        </div>
 
-        <button id="mainCancelBtn" type="button"
-          class="w-full h-[40px] rounded-[12px] border text-[12.5px] font-bold flex items-center justify-center cursor-pointer"
-          style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-          إلغاء والعودة للملف الشخصي
-        </button>
+        <!-- ACTION BUTTONS -->
+        <div class="flex flex-col gap-2 mt-1">
+          <button id="saveChangesBtn" type="button"
+            class="w-full h-[42px] rounded-[12px] bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold shadow-[0_5px_14px_rgba(36,99,235,0.24)] flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-circle-check"></i><span>حفظ التعديلات</span>
+          </button>
+
+          <button id="cancelEditBtn" type="button"
+            class="w-full h-[40px] rounded-[12px] border text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
+            <i class="fa-solid fa-arrow-right"></i><span>إلغاء والعودة للموضوع</span>
+          </button>
+        </div>
       </section>
     </main>
 
-    <!-- UNSAVED CHANGES MODAL -->
-    <div id="unsavedModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl text-center" style="background: var(--surface)">
+    <!-- DISCARD UNSAVED CHANGES SHEET -->
+    <div id="discardConfirmModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
+      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-sheet text-center" style="background: var(--surface)">
         <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <h2 class="text-[14.5px] font-extrabold mb-1" style="color: var(--text-main)">لديك تعديلات غير محفوظة</h2>
-        <p class="text-[12px] mb-4" style="color: var(--text-muted)">هل تريد تجاهل التغييرات والعودة للملف الشخصي؟</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <a href="./profile.html" class="bg-red-600 text-white text-[12.5px] font-bold py-2.5 rounded-[11px] no-underline">تجاهل</a>
-          <button id="stayPageBtn" type="button" class="bg-slate-100 text-slate-700 text-[12.5px] font-bold py-2.5 rounded-[11px] cursor-pointer">البقاء</button>
+        <h2 class="text-[14.5px] font-bold mb-1" style="color: var(--text-main)">هل تريد تجاهل التعديلات غير المحفوظة؟</h2>
+        <p class="text-[12px] mb-4" style="color: var(--text-muted)">سيتم فقدان التغييرات التي قمت بها ولم تحفظها بعد.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmDiscardBtn" type="button" class="bg-red-600 text-white text-[12px] font-bold py-2.5 rounded-[11px] cursor-pointer">نعم، تجاهل</button>
+          <button id="stayEditingBtn" type="button" class="bg-slate-100 text-slate-700 text-[12px] font-bold py-2.5 rounded-[11px] cursor-pointer">البقاء</button>
         </div>
       </div>
     </div>
@@ -316,230 +155,145 @@
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
-    const COVER_PRESETS = [
-      { name: 'الأزرق الهادئ', swatch: 'linear-gradient(135deg, #1d63ed, #3b82f6)', svg: `<svg viewBox="0 0 420 140" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d63ed"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="420" height="140" fill="url(#cg0)"/><circle cx="355" cy="25" r="62" fill="rgba(255,255,255,0.12)"/><circle cx="60" cy="125" r="70" fill="rgba(255,255,255,0.09)"/></svg>` },
-      { name: 'الأزرق الليلي', swatch: 'linear-gradient(135deg, #1e3a8a, #2563eb)', svg: `<svg viewBox="0 0 420 140" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="420" height="140" fill="url(#cg1)"/><circle cx="210" cy="70" r="85" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14"/></svg>` },
-      { name: 'الأزرق الفيروزي', swatch: 'linear-gradient(135deg, #0284c7, #0d9488)', svg: `<svg viewBox="0 0 420 140" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="420" height="140" fill="url(#cg2)"/><polygon points="0,140 145,32 290,140" fill="rgba(255,255,255,0.09)"/></svg>` },
-      { name: 'الأزرق الملكي', swatch: 'linear-gradient(135deg, #2563eb, #6366f1)', svg: `<svg viewBox="0 0 420 140" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="cg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="420" height="140" fill="url(#cg3)"/><circle cx="85" cy="35" r="42" fill="rgba(255,255,255,0.13)"/></svg>` }
-    ];
+    const params = new URLSearchParams(window.location.search);
+    const topicId = params.get('id');
+    const CALM_COLORS = ['#111827', '#2463eb', '#2f5597', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0d9488'];
+    const EMOJIS = ['😊', '😂', '❤️', '🔥', '👍', '🎉', '🌹', '✨', '🙏', '😍', '🤝', '💡', '👏', '⭐', '🏆', '💬'];
 
-    let currentUser = null;
-    let currentCoverPresetIdx = 0;
-    let currentCustomCoverUrl = '';
-    let currentAvatarUrl = './logo.png';
-    let currentGender = 'ذكر';
-    let isDirty = false;
+    let savedSnapshot = { title: '', html: '' };
+    let alignIndex = 0;
 
-    const coverDisplay = document.getElementById('coverDisplay');
-    const coverPresetsRow = document.getElementById('coverPresetsRow');
-    const avatarDisplay = document.getElementById('avatarDisplay');
-    const uploadStatusText = document.getElementById('uploadStatusText');
-    const displayNameInput = document.getElementById('displayNameInput');
-    const bioInput = document.getElementById('bioInput');
-    const countrySelect = document.getElementById('countrySelect');
-    const birthdateInput = document.getElementById('birthdateInput');
-    const emailInput = document.getElementById('emailInput');
-    const phoneInput = document.getElementById('phoneInput');
-    const toggleFriendReq = document.getElementById('toggleFriendReq');
-    const toggleOnlineStatus = document.getElementById('toggleOnlineStatus');
-    const toggleShowDemo = document.getElementById('toggleShowDemo');
-    const toggleNotifications = document.getElementById('toggleNotifications');
-    const unsavedPill = document.getElementById('unsavedPill');
+    const topicTitleInput = document.getElementById('topicTitleInput');
+    const titleCharCounter = document.getElementById('titleCharCounter');
+    const unsavedBadge = document.getElementById('unsavedBadge');
+    const topicEditor = document.getElementById('topicEditor');
+    const colorPopover = document.getElementById('colorPopover');
+    const emojiPopover = document.getElementById('emojiPopover');
+    const photoFileInput = document.getElementById('photoFileInput');
 
-    function setDirty(flag = true) {
-      isDirty = flag;
-      unsavedPill.classList.toggle('hidden', !isDirty);
+    function hasUnsaved() {
+      return topicTitleInput.value !== savedSnapshot.title || topicEditor.innerHTML !== savedSnapshot.html;
+    }
+    function refreshIndicators() {
+      titleCharCounter.textContent = `${topicTitleInput.value.length} / 100`;
+      unsavedBadge.classList.toggle('hidden', !hasUnsaved());
     }
 
-    function renderCoverAndPresets() {
-      if (currentCustomCoverUrl) {
-        coverDisplay.innerHTML = `<img src="${currentCustomCoverUrl}" alt="صورة الغلاف" class="w-full h-full object-cover" />`;
-      } else {
-        coverDisplay.innerHTML = COVER_PRESETS[currentCoverPresetIdx]?.svg || COVER_PRESETS[0].svg;
-      }
+    document.getElementById('colorSwatches').innerHTML = CALM_COLORS.map((c) => `<button type="button" data-color="${c}" style="background-color:${c}" class="w-[19px] h-[19px] rounded-full border-2 border-white shadow-xs cursor-pointer"></button>`).join('');
+    emojiPopover.innerHTML = EMOJIS.map((em) => `<button type="button" data-emoji="${em}" class="h-[27px] rounded-[7px] hover:bg-blue-50 text-[15px] flex items-center justify-center cursor-pointer">${em}</button>`).join('');
 
-      coverPresetsRow.innerHTML = COVER_PRESETS.map((p, idx) => {
-        const active = !currentCustomCoverUrl && currentCoverPresetIdx === idx;
-        return `<button type="button" data-preset="${idx}" title="${p.name}" style="background:${p.swatch};"
-          class="w-[18px] h-[18px] rounded-full cursor-pointer transition ${active ? 'ring-2 ring-[#2463eb] ring-offset-1 scale-110' : 'opacity-85'}"></button>`;
-      }).join('');
+    function execCmd(cmd, val = null) {
+      topicEditor.focus();
+      document.execCommand(cmd, false, val);
+      refreshIndicators();
     }
 
-    function renderGender() {
-      document.querySelectorAll('.gender-btn').forEach((b) => {
-        const active = b.dataset.gender === currentGender;
-        b.className = active
-          ? 'gender-btn py-1.5 rounded-[8px] text-[12.5px] font-bold bg-[#2463eb] text-white shadow-xs cursor-pointer'
-          : 'gender-btn py-1.5 rounded-[8px] text-[12.5px] font-semibold bg-transparent cursor-pointer';
-        b.style.color = active ? '#ffffff' : 'var(--text-body)';
-      });
-    }
-
-    function updateLivePreview() {
-      document.getElementById('nameCounter').textContent = `${displayNameInput.value.length} / 30`;
-      document.getElementById('bioCounter').textContent = `${bioInput.value.length} / 160`;
-      document.getElementById('liveNamePreview').textContent = displayNameInput.value.trim() || 'بدون اسم';
-      document.getElementById('liveBioPreview').textContent = bioInput.value.trim() || 'لا توجد نبذة شخصية حالياً.';
-      document.getElementById('previewOnlineDot').classList.toggle('hidden', !toggleOnlineStatus.checked);
-    }
-
-    // Uploads
-    document.getElementById('changeCoverBtn').addEventListener('click', () => document.getElementById('coverFileInput').click());
-    document.getElementById('changeAvatarBtn').addEventListener('click', () => document.getElementById('avatarFileInput').click());
-
-    coverPresetsRow.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-preset]');
-      if (!btn) return;
-      currentCoverPresetIdx = Number(btn.dataset.preset);
-      currentCustomCoverUrl = '';
-      renderCoverAndPresets();
-      setDirty(true);
+    document.getElementById('toolBold').addEventListener('click', () => execCmd('bold'));
+    document.getElementById('toolItalic').addEventListener('click', () => execCmd('italic'));
+    document.getElementById('toolUnderline').addEventListener('click', () => execCmd('underline'));
+    document.getElementById('toolAlign').addEventListener('click', () => {
+      alignIndex = (alignIndex + 1) % 3;
+      execCmd(['justifyRight', 'justifyCenter', 'justifyLeft'][alignIndex]);
     });
-
-    async function handleUpload(file, type) {
-      if (!file || !file.type.startsWith('image/')) return Laqaa.toast('يرجى اختيار صورة صالحة');
-      uploadStatusText.classList.remove('hidden');
-      uploadStatusText.textContent = type === 'avatar' ? 'جاري رفع الصورة الشخصية...' : 'جاري رفع صورة الغلاف...';
+    document.getElementById('toolColor').addEventListener('click', () => { emojiPopover.classList.add('hidden'); colorPopover.classList.toggle('hidden'); });
+    document.getElementById('colorSwatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-color]');
+      if (b) { execCmd('foreColor', b.dataset.color); colorPopover.classList.add('hidden'); }
+    });
+    document.getElementById('toolEmoji').addEventListener('click', () => { colorPopover.classList.add('hidden'); emojiPopover.classList.toggle('hidden'); });
+    emojiPopover.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-emoji]');
+      if (b) execCmd('insertText', b.dataset.emoji);
+    });
+    document.getElementById('toolImage').addEventListener('click', () => photoFileInput.click());
+    photoFileInput.addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      Laqaa.toast('جاري رفع الصورة...');
       try {
-        const res = await window.LaqaaFB.uploadToImgBB(file);
-        if (type === 'avatar') {
-          currentAvatarUrl = res.url;
-          avatarDisplay.src = res.url;
-        } else {
-          currentCustomCoverUrl = res.url;
-          renderCoverAndPresets();
-        }
-        setDirty(true);
-        Laqaa.toast('تم رفع الصورة بنجاح، اضغط حفظ');
+        const up = await window.LaqaaFB.uploadToImgBB(f);
+        topicEditor.focus();
+        document.execCommand('insertHTML', false, `<img src="${up.url}" style="max-width:100%;border-radius:10px;margin-top:8px;" />`);
+        refreshIndicators();
+        Laqaa.toast('تم إدراج الصورة');
       } catch {
         Laqaa.toast('فشل رفع الصورة');
       } finally {
-        uploadStatusText.classList.add('hidden');
-      }
-    }
-
-    document.getElementById('avatarFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'avatar'));
-    document.getElementById('coverFileInput').addEventListener('change', (e) => handleUpload(e.target.files[0], 'cover'));
-
-    // Form Listeners
-    [displayNameInput, bioInput].forEach((el) => el.addEventListener('input', () => { updateLivePreview(); setDirty(true); }));
-    [countrySelect, birthdateInput, phoneInput, toggleFriendReq, toggleOnlineStatus, toggleShowDemo, toggleNotifications].forEach((el) => {
-      el.addEventListener('change', () => { updateLivePreview(); setDirty(true); });
-    });
-
-    document.getElementById('genderSegmented').addEventListener('click', (e) => {
-      const btn = e.target.closest('.gender-btn');
-      if (!btn) return;
-      currentGender = btn.dataset.gender;
-      renderGender();
-      setDirty(true);
-    });
-
-    // Password Accordion
-    document.getElementById('passwordAccordionBtn').addEventListener('click', () => {
-      const open = document.getElementById('passwordAccordionBody').classList.toggle('open');
-      document.getElementById('accordionChevron').style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
-    });
-
-    document.getElementById('sendResetPassBtn').addEventListener('click', async () => {
-      if (!currentUser || !currentUser.email || !window.LaqaaFB) return Laqaa.toast('لا يوجد بريد إلكتروني مرتبط');
-      try {
-        const { auth, sendPasswordResetEmail } = window.LaqaaFB;
-        await sendPasswordResetEmail(auth, currentUser.email);
-        Laqaa.toast('تم إرسال رابط تغيير كلمة المرور إلى بريدك!');
-      } catch {
-        Laqaa.toast('تعذر إرسال الرابط حالياً');
+        photoFileInput.value = '';
       }
     });
 
-    // Save Action
-    async function saveProfile() {
-      if (!currentUser || !window.LaqaaFB) return;
-      const name = displayNameInput.value.trim();
-      if (!name) return Laqaa.toast('يرجى كتابة الاسم الظاهر');
+    topicTitleInput.addEventListener('input', refreshIndicators);
+    topicEditor.addEventListener('input', refreshIndicators);
 
-      const btn = document.getElementById('mainSaveBtn');
+    document.getElementById('togglePreviewBtn').addEventListener('click', () => {
+      document.getElementById('previewTitleEl').textContent = topicTitleInput.value.trim() || '(بدون عنوان)';
+      document.getElementById('previewContentEl').innerHTML = topicEditor.innerHTML;
+      document.getElementById('editModeContainer').classList.add('hidden');
+      document.getElementById('livePreviewContainer').classList.remove('hidden');
+      document.getElementById('livePreviewContainer').classList.add('flex');
+    });
+    document.getElementById('exitPreviewBtn').addEventListener('click', () => {
+      document.getElementById('livePreviewContainer').classList.add('hidden');
+      document.getElementById('livePreviewContainer').classList.remove('flex');
+      document.getElementById('editModeContainer').classList.remove('hidden');
+    });
+
+    document.getElementById('saveChangesBtn').addEventListener('click', async () => {
+      if (!topicId || !window.LaqaaFB) return;
+      const title = topicTitleInput.value.trim();
+      const plain = topicEditor.textContent.trim();
+      const html = topicEditor.innerHTML.trim();
+      if (!title || (!plain && !topicEditor.querySelector('img'))) return Laqaa.toast('أكمل العنوان والمحتوى');
+
+      const btn = document.getElementById('saveChangesBtn');
       btn.disabled = true;
       try {
         const { db, ref, update } = window.LaqaaFB;
-        const updates = {
-          name,
-          bio: bioInput.value.trim(),
-          gender: currentGender,
-          country: countrySelect.value,
-          birthdate: birthdateInput.value || '',
-          phone: phoneInput.value.trim(),
-          avatar: currentAvatarUrl || './logo.png',
-          cover: currentCustomCoverUrl || '',
-          coverPresetIdx: currentCoverPresetIdx,
-          allowFriendReq: toggleFriendReq.checked,
-          appearOnline: toggleOnlineStatus.checked,
-          online: toggleOnlineStatus.checked,
-          showDemo: toggleShowDemo.checked,
-          enableNotifications: toggleNotifications.checked
-        };
-        await update(ref(db, `users/${currentUser.uid}`), updates);
-        Laqaa.setUser({ ...Laqaa.getUser(), ...updates });
-        setDirty(false);
-        Laqaa.toast('تم حفظ تعديلات ملفك الشخصي بنجاح ✨');
-        setTimeout(() => { window.location.href = './profile.html'; }, 700);
+        await update(ref(db, `forums/${topicId}`), { title, body: plain, bodyHtml: html, updatedAt: Date.now() });
+        savedSnapshot = { title, html };
+        refreshIndicators();
+        Laqaa.toast('تم حفظ التعديلات بنجاح');
+        setTimeout(() => { window.location.href = `./topic_view.html?id=${encodeURIComponent(topicId)}`; }, 600);
       } catch {
-        Laqaa.toast('حدث خطأ أثناء الحفظ');
+        Laqaa.toast('تعذر حفظ التعديلات');
       } finally {
         btn.disabled = false;
       }
-    }
-
-    document.getElementById('topSaveBtn').addEventListener('click', saveProfile);
-    document.getElementById('mainSaveBtn').addEventListener('click', saveProfile);
+    });
 
     function handleBack() {
-      if (isDirty) {
-        const m = document.getElementById('unsavedModal');
+      if (hasUnsaved()) {
+        const m = document.getElementById('discardConfirmModal');
         m.classList.remove('hidden'); m.classList.add('flex');
       } else {
-        window.location.href = './profile.html';
+        window.location.href = topicId ? `./topic_view.html?id=${encodeURIComponent(topicId)}` : './forums.html';
       }
     }
-    document.getElementById('topBackBtn').addEventListener('click', handleBack);
-    document.getElementById('mainCancelBtn').addEventListener('click', handleBack);
-    document.getElementById('stayPageBtn').addEventListener('click', () => {
-      const m = document.getElementById('unsavedModal');
+    document.getElementById('headerBackBtn').addEventListener('click', handleBack);
+    document.getElementById('cancelEditBtn').addEventListener('click', handleBack);
+    document.getElementById('stayEditingBtn').addEventListener('click', () => {
+      const m = document.getElementById('discardConfirmModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     });
-
-    // Load User Profile
-    window.addEventListener('laqaa:auth', (e) => {
-      const { user, profile } = e.detail || {};
-      if (!user) { window.location.href = './auth.html'; return; }
-      currentUser = user;
-      if (profile) {
-        displayNameInput.value = profile.name || '';
-        bioInput.value = profile.bio || '';
-        currentGender = profile.gender || 'ذكر';
-        countrySelect.value = profile.country || 'العراق 🇮🇶';
-        birthdateInput.value = profile.birthdate || '';
-        emailInput.value = profile.email || user.email || '';
-        phoneInput.value = profile.phone || '';
-        currentAvatarUrl = profile.avatar || './logo.png';
-        avatarDisplay.src = currentAvatarUrl;
-        currentCustomCoverUrl = profile.cover || '';
-        currentCoverPresetIdx = Number(profile.coverPresetIdx) || 0;
-
-        toggleFriendReq.checked = profile.allowFriendReq !== false;
-        toggleOnlineStatus.checked = profile.appearOnline !== false;
-        toggleShowDemo.checked = profile.showDemo !== false;
-        toggleNotifications.checked = profile.enableNotifications !== false;
-
-        const joinTxt = profile.joinDate || (profile.createdAt ? new Date(profile.createdAt).toLocaleDateString('ar-IQ') : (user.metadata?.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString('ar-IQ') : '—'));
-        document.getElementById('joinDateChip').textContent = `تاريخ الانضمام: ${joinTxt}`;
-
-        renderCoverAndPresets();
-        renderGender();
-        updateLivePreview();
-        setDirty(false);
-      }
+    document.getElementById('confirmDiscardBtn').addEventListener('click', () => {
+      window.location.href = topicId ? `./topic_view.html?id=${encodeURIComponent(topicId)}` : './forums.html';
     });
+
+    async function loadTopic() {
+      if (!topicId || !window.LaqaaFB) return;
+      const { db, ref, get } = window.LaqaaFB;
+      const snap = await get(ref(db, `forums/${topicId}`));
+      if (!snap.exists()) return Laqaa.toast('الموضوع غير موجود');
+      const d = snap.val();
+      topicTitleInput.value = d.title || '';
+      topicEditor.innerHTML = d.bodyHtml || (d.body || '').replace(/\n/g, '<br>');
+      savedSnapshot = { title: topicTitleInput.value, html: topicEditor.innerHTML };
+      refreshIndicators();
+    }
+
+    if (window.LaqaaFB) loadTopic();
+    else window.addEventListener('laqaa:fb-ready', loadTopic);
   </script>
 </body>
 </html>
