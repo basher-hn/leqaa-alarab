@@ -99,7 +99,7 @@
       </div>
     </header>
 
-    <!-- Guard Box (Checking Admin Permission) -->
+    <!-- Guard Box -->
     <main id="adminGuardBox" class="app-main flex items-center justify-center p-6 text-center">
       <div class="leqaa-card p-6 w-full">
         <i class="fa-solid fa-shield-halved text-[#2463eb] text-[32px] mb-2"></i>
@@ -134,7 +134,6 @@
           </div>
         </div>
 
-        <!-- Quick Site Controls Bar -->
         <div class="grid grid-cols-2 gap-2">
           <div class="leqaa-card !rounded-[13px] px-3 py-2 flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold truncate" style="color: var(--text-main)">قفل الدردشة العامة</span>
@@ -383,6 +382,7 @@
     let topics = [];
     let photos = [];
     let activityLog = [];
+    let adminListenersStarted = false;
 
     let memberFilter = 'all';
     let memberSearch = '';
@@ -527,10 +527,15 @@
         const curPts = Number(m.points) || 0;
         const nextPts = Math.max(0, curPts + delta);
         const nextLvl = Math.max(1, Math.min(100, Math.floor(nextPts / 100)));
-        const { db, ref, update } = window.LaqaaFB;
+        const { db, ref, update, sendNotification } = window.LaqaaFB;
         await update(ref(db, `users/${m.uid}`), { points: nextPts, level: nextLvl });
         const reason = document.getElementById('pointsReasonInput').value.trim();
         await addLog(`تعديل نقاط ${m.name || 'عضو'} (${delta > 0 ? '+' : ''}${delta})${reason ? ' - ' + reason : ''}`);
+        await sendNotification(m.uid, {
+          type: 'points',
+          text: `قامت الإدارة بتعديل نقاطك (${delta > 0 ? '+' : ''}${delta} نقطة)${reason ? ' — ' + reason : ''}`,
+          link: './profile.html'
+        });
         closeModal('pointsModal');
         Laqaa.toast(`تم تحديث نقاط ${m.name || 'العضو'} إلى ${nextPts.toLocaleString('en-US')}`);
       } catch (err) {
@@ -557,9 +562,14 @@
       const m = members.find((x) => x.uid === targetMemberUid);
       const b = BADGE_CATALOG.find((x) => x.id === badgeId);
       if (!m || !b) return;
-      const { db, ref, update } = window.LaqaaFB;
+      const { db, ref, update, sendNotification } = window.LaqaaFB;
       await update(ref(db, `users/${m.uid}`), { badge: b.label, isVip: b.isVip, role: m.uid === window.LaqaaFB.ADMIN_UID ? 'admin' : b.role });
       await addLog(`تحديث شارة ${m.name} إلى "${b.label}"`);
+      await sendNotification(m.uid, {
+        type: 'badge',
+        text: `منحتك إدارة لقاء العرب شارة "${b.label}"`,
+        link: './profile.html'
+      });
       closeModal('badgeModal');
       Laqaa.toast(`تم منح شارة "${b.label}"`);
     };
@@ -805,7 +815,6 @@
       openModal('activityLogModal');
     });
 
-    // Main Tabs
     document.getElementById('mainTabsBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.main-tab-btn');
       if (!btn) return;
@@ -855,9 +864,7 @@
       Laqaa.toast(e.target.checked ? 'التسجيل مفتوح الآن' : 'تم إغلاق التسجيل مؤقتاً');
     });
 
-    // Auth & Realtime Listeners
-    window.addEventListener('laqaa:auth', (e) => {
-      const { user, profile } = e.detail || {};
+    function initAdminAccess(user, profile) {
       const isAdm = user && (user.uid === window.LaqaaFB.ADMIN_UID || profile?.role === 'admin');
       if (!isAdm) {
         document.getElementById('adminGuardBox').innerHTML = `
@@ -871,6 +878,9 @@
 
       document.getElementById('adminGuardBox').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
+
+      if (adminListenersStarted) return;
+      adminListenersStarted = true;
 
       const { db, ref, onValue } = window.LaqaaFB;
       onValue(ref(db, 'users'), (s) => {
@@ -904,7 +914,12 @@
       onValue(ref(db, 'settings/registrationOpen'), (s) => {
         document.getElementById('toggleRegistration').checked = s.val() !== false;
       });
-    });
+    }
+
+    window.addEventListener('laqaa:auth', (e) => initAdminAccess(e.detail?.user, e.detail?.profile));
+    if (window.LaqaaFB?.authReady) {
+      initAdminAccess(window.LaqaaFB.currentUser, window.LaqaaFB.currentProfile);
+    }
   </script>
 </body>
 </html>
