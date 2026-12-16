@@ -18,62 +18,986 @@
   <style>
     :root {
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --fb-primary: var(--primary, #1877f2);
+      --fb-danger: #e41e3f;
     }
 
-    .carousel-viewport {
-      overflow: hidden; position: relative; touch-action: pan-y; cursor: grab;
-      user-select: none; -webkit-user-select: none;
-    }
-    .carousel-viewport:active { cursor: grabbing; }
-    .carousel-track { display: flex; will-change: transform; transition: transform 0.45s var(--spring); }
-    .carousel-track.dragging { transition: none; }
-    .carousel-slide { flex: 0 0 82%; padding: 0 5px; transition: transform 0.4s var(--spring), opacity 0.4s ease; transform: scale(0.93); opacity: 0.78; }
-    .carousel-slide.is-active { transform: scale(1); opacity: 1; }
-    .img-fallback { background: linear-gradient(135deg, #1d63ed 0%, #3b82f6 60%, #60a5fa 100%); }
-
-    .glass-like-btn {
-      width: 34px; height: 34px; border-radius: 11px;
-      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.75); display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14); cursor: pointer; transition: transform 0.25s var(--bounce);
-    }
-    .glass-like-btn:active { transform: scale(0.86); }
-
-    @keyframes heartPop { 0% { transform: scale(1); } 35% { transform: scale(1.38); } 65% { transform: scale(0.88); } 100% { transform: scale(1); } }
-    .heart-pop { animation: heartPop 0.45s var(--bounce); }
-
-    @keyframes doubleTapBurst {
-      0% { transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); opacity: 0; }
-      35% { transform: translate(-50%, -50%) scale(1.22) rotate(6deg); opacity: 1; }
-      65% { transform: translate(-50%, -50%) scale(0.95) rotate(-2deg); opacity: 1; }
-      100% { transform: translate(-50%, -70%) scale(1.35) rotate(0deg); opacity: 0; }
-    }
-    .burst-heart {
-      position: absolute; top: 50%; left: 50%; pointer-events: none; z-index: 15;
-      color: #ff4d67; font-size: 58px; filter: drop-shadow(0 10px 24px rgba(255, 77, 103, 0.45));
-      animation: doubleTapBurst 0.75s var(--spring) forwards;
+    svg.fb-ico {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
 
-    .dot-pill { height: 7px; width: 7px; border-radius: 999px; background: #cbd5e1; transition: width 0.35s var(--spring), background-color 0.3s ease; cursor: pointer; border: none; padding: 0; }
-    .dot-pill.active { width: 24px; background: #2463eb; }
-
-    .lightbox-overlay {
-      position: fixed; inset: 0; z-index: 80; background: rgba(10, 14, 24, 0.96);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
-      display: flex; flex-direction: column; justify-content: space-between; touch-action: none;
+    /* بطاقات زجاجية متوافقة مع theme.css (نهاري + ليلي) */
+    .fb-glass-card {
+      background: var(--surface, rgba(255, 255, 255, 0.9));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft, rgba(0, 0, 0, 0.08));
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      padding: 12px;
     }
-    .lightbox-overlay.open { opacity: 1; pointer-events: auto; }
-    .lightbox-stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: grab; }
-    .lightbox-img-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; will-change: transform; transition: transform 0.35s var(--spring); }
-    .lightbox-img-wrap.dragging { transition: none; }
-    .lightbox-img { max-width: 94%; max-height: 72vh; border-radius: 20px; object-fit: contain; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); transition: transform 0.32s var(--spring); pointer-events: none; }
-    .lightbox-img.zoomed { transform: scale(1.85); }
+
+    /* ================= شريط القصص والحالات (تصميم بشير) ================= */
+    .fb-stories-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .fb-stories-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .fb-stories-row::-webkit-scrollbar { display: none; }
+
+    .fb-story-card {
+      min-width: 94px;
+      width: 94px;
+      height: 145px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-size: cover;
+      background-position: center;
+      border: none;
+      text-align: right;
+      padding: 0;
+    }
+
+    .fb-story-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.08) 55%, rgba(0, 0, 0, 0.22) 100%);
+      pointer-events: none;
+    }
+
+    .fb-story-avatar-ring {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid var(--fb-primary);
+      object-fit: cover;
+      z-index: 2;
+      background: var(--fb-primary);
+    }
+
+    .fb-story-avatar-ring.seen {
+      border-color: #94a3b8;
+    }
+
+    .fb-story-avatar-ring.vip-ring {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .fb-story-preview-snippet {
+      position: relative;
+      z-index: 2;
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      padding: 0 7px;
+      margin-bottom: auto;
+      margin-top: 48px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .fb-story-name {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 6px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .fb-story-count-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      backdrop-filter: blur(4px);
+    }
+
+    .fb-add-story-card {
+      background: var(--surface-soft, #f0f2f5);
+      border: 1.5px dashed var(--fb-primary);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .fb-add-story-card::after { display: none; }
+
+    .fb-add-story-plus {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--fb-primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 10px rgba(36, 99, 235, 0.25);
+    }
+
+    /* ================= صندوق إنشاء منشور (تصميم بشير) ================= */
+    .fb-composer-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .fb-avatar-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--surface, #fff);
+      flex-shrink: 0;
+      background: var(--fb-primary);
+    }
+
+    .fb-composer-input-wrap {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-soft, #f0f2f5);
+      border-radius: 18px;
+      padding: 8px 14px;
+      transition: all 0.2s ease;
+    }
+
+    .fb-composer-input-wrap.has-bg {
+      border-radius: 12px;
+      padding: 18px 14px;
+      min-height: 108px;
+      display: flex;
+      align-items: center;
+    }
+
+    .fb-composer-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      min-height: 38px;
+      line-height: 1.55;
+    }
+
+    .fb-composer-input-wrap.has-bg .fb-composer-textarea {
+      color: #fff;
+      text-align: center;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .fb-composer-input-wrap.has-bg .fb-composer-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .fb-btn-publish {
+      background: var(--fb-primary);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .fb-btn-publish:active { transform: scale(0.95); }
+    .fb-btn-publish:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .fb-btn-danger {
+      background: var(--fb-danger);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .fb-btn-sm-secondary {
+      background: var(--surface-soft, #f0f2f5);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft, transparent);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fb-preview-thumbs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .fb-thumb-item {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+    .fb-thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    .fb-thumb-remove {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fb-picker-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .fb-picker-drawer.open {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .fb-bg-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .fb-feeling-chip {
+      background: var(--surface-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fb-composer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .fb-tool-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .fb-tool-trigger:active { background: var(--surface-soft); }
+
+    /* ================= بطاقة المنشور (تصميم بشير) ================= */
+    .fb-post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      position: relative;
+      gap: 8px;
+    }
+
+    .fb-post-author-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      text-decoration: none;
+    }
+
+    .fb-post-feeling-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .fb-post-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .fb-post-menu-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fb-post-menu-btn:active { background: var(--surface-soft); }
+
+    .fb-post-dropdown {
+      position: absolute;
+      top: 38px;
+      left: 0;
+      background: var(--surface, #fff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      border-radius: 12px;
+      z-index: 25;
+      min-width: 175px;
+      overflow: hidden;
+      display: none;
+    }
+    .fb-post-dropdown.open { display: block; }
+
+    .fb-post-dropdown button {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: none;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fb-post-dropdown button:hover { background: var(--surface-soft); }
+    .fb-post-dropdown button.danger-item { color: var(--fb-danger); }
+
+    .fb-post-text {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text-main);
+      margin: 8px 0;
+      word-wrap: break-word;
+    }
+
+    .fb-post-text-bg {
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      color: #fff;
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.7;
+      margin: 8px 0;
+    }
+
+    .fb-read-more-btn {
+      background: transparent;
+      border: none;
+      color: var(--fb-primary);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      padding: 0 4px;
+      display: inline;
+    }
+
+    /* شبكات الصور (تصميم بشير الأصلي) */
+    .fb-images-grid {
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .fb-grid-1 img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .fb-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .fb-grid-2 img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .fb-grid-3 {
+      display: flex;
+      gap: 3px;
+      height: 240px;
+    }
+    .fb-grid-3-main {
+      width: 65%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .fb-grid-3-side {
+      width: 35%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      height: 100%;
+    }
+    .fb-grid-3-side img {
+      width: 100%;
+      height: calc(50% - 1.5px);
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .fb-grid-multi {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .fb-grid-multi-cell {
+      position: relative;
+      height: 155px;
+      cursor: pointer;
+    }
+    .fb-grid-multi-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .fb-more-imgs-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* إحصائيات وأزرار التفاعل */
+    .fb-post-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-soft);
+      margin-top: 4px;
+    }
+
+    .fb-likes-summary {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .fb-like-pill-icon {
+      background: #1877f2;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .fb-stats-comments-trigger {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+    .fb-stats-comments-trigger:hover { text-decoration: underline; }
+
+    .fb-post-actions {
+      display: flex;
+      justify-content: space-around;
+      padding-top: 6px;
+      position: relative;
+    }
+
+    .fb-action-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .fb-action-btn:active { background: var(--surface-soft); }
+    .fb-action-btn.reacted { color: var(--fb-primary); }
+
+    /* شريط التفاعلات الـ 6 */
+    .fb-reactions-bar {
+      position: absolute;
+      bottom: 46px;
+      right: 8px;
+      background: var(--surface, #fff);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      border-radius: 30px;
+      padding: 6px 10px;
+      display: none;
+      gap: 8px;
+      z-index: 30;
+    }
+    .fb-reactions-bar.open { display: flex; }
+
+    .fb-reaction-choice {
+      font-size: 23px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .fb-reaction-choice:hover { transform: scale(1.22); }
+
+    /* ================= التعليقات والردود المتداخلة (الشجرة) ================= */
+    .fb-comments-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      animation: fbSlideDown 0.18s ease-out;
+    }
+    .fb-comments-drawer.open { display: block; }
+
+    @keyframes fbSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fb-comment-node {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .fb-comment-node:last-child { margin-bottom: 0; }
+
+    .fb-comment-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .fb-comment-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--fb-primary);
+    }
+
+    .fb-reply-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--fb-primary);
+    }
+
+    .fb-comment-body-wrap { flex: 1; min-width: 0; }
+
+    .fb-comment-bubble {
+      background: var(--surface-soft, #f0f2f5);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .fb-comment-author {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .fb-comment-text {
+      font-size: 13px;
+      color: var(--text-body, var(--text-main));
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .fb-reply-mention-tag {
+      display: inline-block;
+      color: var(--fb-primary);
+      font-weight: 700;
+      font-size: 11.5px;
+      margin-left: 5px;
+      background: rgba(24, 119, 242, 0.12);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .fb-comment-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+      padding-right: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .fb-meta-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .fb-meta-action-btn.liked { color: var(--fb-primary); }
+    .fb-meta-action-btn.delete-btn { color: var(--fb-danger); }
+
+    .fb-replies-thread {
+      margin-top: 8px;
+      margin-right: 22px;
+      padding-right: 12px;
+      border-right: 2px solid var(--border, #ccd0d5);
+      position: relative;
+    }
+
+    .fb-replies-thread.max-depth {
+      margin-right: 0;
+      padding-right: 10px;
+      border-right-style: dashed;
+    }
+
+    .fb-replies-thread > .fb-comment-node::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      right: -14px;
+      width: 12px;
+      height: 12px;
+      border-right: 2px solid var(--border, #ccd0d5);
+      border-bottom: 2px solid var(--border, #ccd0d5);
+      border-bottom-right-radius: 8px;
+      pointer-events: none;
+    }
+
+    .fb-replies-thread.max-depth > .fb-comment-node::before { display: none; }
+
+    .fb-inline-reply-box {
+      display: none;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      padding-right: 8px;
+      border-right: 2px solid var(--fb-primary);
+    }
+    .fb-inline-reply-box.open {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fb-comment-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .fb-comment-input-field {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-soft, #f0f2f5);
+      border: 1px solid transparent;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .fb-comment-input-field:focus {
+      border-color: rgba(36, 99, 235, 0.45);
+    }
+
+    .fb-send-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--fb-primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ================= النوافذ المنبثقة (القصص + الصور + التأكيد + التعديل) ================= */
+    .fb-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .fb-modal-overlay.open { display: flex; }
+
+    .fb-modal-box {
+      background: var(--surface, #fff);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .fb-section-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* عارض القصة */
+    .fb-story-viewer-frame {
+      width: 100%;
+      max-width: 440px;
+      height: 84vh;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      background: #0f172a;
+    }
+
+    .fb-story-progress-bars {
+      display: flex;
+      gap: 4px;
+      padding: 10px 12px 0 12px;
+      z-index: 6;
+    }
+
+    .fb-story-progress-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .fb-story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+    }
+
+    .fb-story-viewer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      z-index: 6;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent);
+    }
+
+    .fb-story-viewer-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 3;
+      position: relative;
+    }
+
+    .fb-story-viewer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 14px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.58), transparent);
+      z-index: 6;
+    }
+
+    .fb-story-tap-left,
+    .fb-story-tap-right {
+      position: absolute;
+      top: 68px;
+      bottom: 52px;
+      width: 45%;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .fb-story-tap-right { right: 0; }
+    .fb-story-tap-left { left: 0; }
+
+    /* عارض الصور Lightbox */
+    .fb-lightbox-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    .fb-lightbox-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+
+    .fb-lightbox-img-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .fb-lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .fb-lb-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .animate-fade-in { animation: fadeIn 0.24s ease-out; }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out; }
     .animate-slide-up { animation: slideUp 0.24s var(--spring); }
   </style>
 </head>
@@ -83,7 +1007,7 @@
     <main class="app-main no-scrollbar pb-6">
 
       <!-- A) Promo Banner (فوق الحالات) -->
-      <section class="px-3.5 pt-3.5 pb-1.5">
+      <section class="px-3.5 pt-3.5 pb-2">
         <div id="promoBanner" role="button" tabindex="0"
           class="rounded-[22px] p-4 flex items-center justify-between gap-3 bg-gradient-to-br from-[#1d63ed] to-[#3b82f6] shadow-[0_8px_20px_rgba(36,99,235,0.22)] cursor-pointer active:scale-[0.985] transition-transform">
           <div class="flex-1 min-w-0">
@@ -108,90 +1032,90 @@
         </div>
       </section>
 
-      <!-- B) Member Stories (حالات 24 ساعة) -->
-      <section class="pt-1.5 pb-2.5">
-        <div id="storiesRow" class="stories-row flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-1">
-          <button id="addStoryBtn" type="button" class="flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
-            <div class="relative w-[54px] h-[54px] rounded-full border-2 border-dashed flex items-center justify-center"
-                 style="background: var(--soft-blue-bg); border-color: var(--primary); color: var(--primary)">
-              <i class="fa-solid fa-plus text-[18px]"></i>
-            </div>
-            <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-body)">حالتي</span>
-          </button>
+      <!-- B) Member Stories (شريط القصص والستوريات بتصميم بشير - 24 ساعة) -->
+      <section class="px-3.5 mb-2.5">
+        <div class="fb-glass-card">
+          <div class="fb-stories-header">
+            <span style="font-weight: 800;">القصص والحالات</span>
+            <span style="color: var(--fb-primary); font-weight: 700; font-size: 11.5px;">اضغط للمشاهدة</span>
+          </div>
+          <div class="fb-stories-row" id="storiesRow">
+            <button type="button" class="fb-story-card fb-add-story-card" onclick="openCreateStory()">
+              <div class="fb-add-story-plus">
+                <svg class="fb-ico" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              </div>
+              <div style="font-size:12px; font-weight:700; color:var(--text-main);">حالتي</div>
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- C1) New Arabic Post Composer (واجهة النشر الجديدة V8) -->
-      <section class="px-3.5 mb-3.5">
-        <div id="quickComposeCard" class="leqaa-card !rounded-[24px] p-3.5 relative">
-          <div class="flex items-center gap-2.5">
-            <div id="quickComposeAvatar" class="w-11 h-11 rounded-full border-2 border-dashed border-blue-500 p-0.5 shrink-0 flex items-center justify-center">
-              <img src="./logo.png" alt="" class="w-full h-full rounded-full object-cover" />
+      <!-- C1) Post Composer (صندوق نشر منشور جديد بتصميم بشير) -->
+      <section class="px-3.5 mb-3">
+        <div class="fb-glass-card">
+          <div class="fb-composer-top">
+            <div id="fbComposerAvatar" class="shrink-0">
+              <img src="./logo.png" alt="" class="fb-avatar-circle" />
             </div>
-
-            <div class="flex-1 min-w-0 flex items-center rounded-full h-11 pr-3.5 pl-1.5 border border-transparent focus-within:border-blue-400/50 transition" style="background: var(--surface-soft)">
-              <input id="inlinePostInput" type="text" placeholder="بماذا تفكر؟ أو ارفع صورتك..."
-                class="flex-1 min-w-0 bg-transparent text-[13px] outline-none" style="color: var(--text-main)" />
-              <button id="inlineEmojiToggleBtn" type="button" aria-label="إضافة إيموجي"
-                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition cursor-pointer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#111827" />
-                  <circle cx="8.75" cy="10" r="1.4" fill="#ffffff" />
-                  <circle cx="15.25" cy="10" r="1.4" fill="#ffffff" />
-                  <path d="M8.5 14.3C9.3 15.8 10.6 16.6 12 16.6C13.4 16.6 14.7 15.8 15.5 14.3" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
-                </svg>
-              </button>
+            <div class="fb-composer-input-wrap" id="composerInputWrap">
+              <textarea id="postComposerText" class="fb-composer-textarea" placeholder="بمَ تفكر؟ شاركنا يومياتك في لقاء العرب..." rows="2" oninput="autoGrow(this)"></textarea>
             </div>
+            <button id="fbPublishPostBtn" type="button" class="fb-btn-publish" onclick="publishPost()">نشر</button>
           </div>
 
-          <div id="inlineEmojiPicker" class="hidden mt-2.5 p-1.5 rounded-2xl border flex items-center justify-around gap-1 animate-fade-in" style="background: var(--surface-soft); border-color: var(--border-soft)">
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">😊</button>
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">❤️</button>
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">🌹</button>
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">✨</button>
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">🌅</button>
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">🔥</button>
-            <button type="button" class="inline-emoji-item text-lg p-1 rounded-xl hover:bg-blue-50 transition cursor-pointer">😍</button>
+          <div id="selectedFeelingBar" style="display:none; margin-top:8px; font-size:12px; color:var(--fb-primary); font-weight:700;">
+            <span id="selectedFeelingLabel"></span>
+            <button type="button" onclick="clearFeeling()" style="border:none; background:transparent; color:var(--fb-danger); margin-right:6px; cursor:pointer; font-weight:800;">✕</button>
           </div>
 
-          <div id="inlinePostPreviews" class="hidden mt-2.5 grid grid-cols-4 gap-1.5 animate-fade-in"></div>
+          <div class="fb-preview-thumbs" id="composerPreviews"></div>
 
-          <div class="flex items-center justify-between gap-1.5 mt-3 w-full">
-            <button id="quickPhotoPostBtn" type="button"
-              class="h-9 flex-1 min-w-0 px-2 rounded-full active:scale-95 flex items-center justify-center gap-1 text-[12px] font-bold whitespace-nowrap transition cursor-pointer"
-              style="background: var(--surface-soft); color: var(--text-main)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                <rect x="2.5" y="4" width="19" height="16" rx="3" fill="#2563eb" />
-                <circle cx="8.5" cy="9.5" r="1.8" fill="#ffffff" />
-                <path d="M5 17.5L9.8 12.6C10.2 12.2 10.8 12.2 11.2 12.6L13.5 14.9L15.8 12.4C16.2 12 16.8 12 17.2 12.4L19.5 15V17.5H5Z" fill="#ffffff" />
-              </svg>
+          <!-- لوحة اختيار الخلفيات -->
+          <div class="fb-picker-drawer" id="bgPickerDrawer">
+            <span style="font-size:12px; color:var(--text-muted); font-weight:700;">خلفية النص:</span>
+            <button type="button" class="fb-bg-swatch" style="background:#f0f2f5;" onclick="selectBgStyle('')" title="بدون خلفية"></button>
+            <button type="button" class="fb-bg-swatch" style="background:linear-gradient(135deg,#1877f2,#00c6ff);" onclick="selectBgStyle('linear-gradient(135deg,#1877f2,#00c6ff)')"></button>
+            <button type="button" class="fb-bg-swatch" style="background:linear-gradient(135deg,#8e2de2,#4a00e0);" onclick="selectBgStyle('linear-gradient(135deg,#8e2de2,#4a00e0)')"></button>
+            <button type="button" class="fb-bg-swatch" style="background:linear-gradient(135deg,#ff416c,#ff4b2b);" onclick="selectBgStyle('linear-gradient(135deg,#ff416c,#ff4b2b)')"></button>
+            <button type="button" class="fb-bg-swatch" style="background:linear-gradient(135deg,#11998e,#38ef7d);" onclick="selectBgStyle('linear-gradient(135deg,#11998e,#38ef7d)')"></button>
+            <button type="button" class="fb-bg-swatch" style="background:linear-gradient(135deg,#141e30,#243b55);" onclick="selectBgStyle('linear-gradient(135deg,#141e30,#243b55)')"></button>
+          </div>
+
+          <!-- لوحة اختيار الشعور -->
+          <div class="fb-picker-drawer" id="feelingPickerDrawer">
+            <button type="button" class="fb-feeling-chip" onclick="selectFeeling('يشعر بالسعادة 😊')">😊 سعيد</button>
+            <button type="button" class="fb-feeling-chip" onclick="selectFeeling('يشعر بالحماس 🔥')">🔥 متحمس</button>
+            <button type="button" class="fb-feeling-chip" onclick="selectFeeling('يشعر بالإبداع 🎨')">🎨 مبدع</button>
+            <button type="button" class="fb-feeling-chip" onclick="selectFeeling('يشعر بالامتنان 🤲')">🤲 ممتن</button>
+            <button type="button" class="fb-feeling-chip" onclick="selectFeeling('في مزاج رائق ☕')">☕ رائق</button>
+          </div>
+
+          <!-- أزرار أدوات المنشور + التصنيف -->
+          <div class="fb-composer-tools">
+            <label class="fb-tool-trigger">
+              <svg class="fb-ico" style="color:#45bd62;" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
               <span>صورة</span>
+              <input type="file" id="postImagesInput" accept="image/*" multiple style="display:none;" onchange="handleImagesSelect(event)" />
+            </label>
+
+            <button type="button" class="fb-tool-trigger" onclick="toggleDrawer('feelingPickerDrawer')">
+              <svg class="fb-ico" style="color:#f7b928;" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+              <span>شعور</span>
             </button>
 
-            <button id="inlineAiBtn" type="button"
-              class="h-9 flex-1 min-w-0 px-2 rounded-full active:scale-95 flex items-center justify-center gap-1 text-[12px] font-bold whitespace-nowrap transition cursor-pointer"
-              style="background: var(--surface-soft); color: var(--text-main)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                <path d="M10.5 3L12.2 8.3L17.5 10L12.2 11.7L10.5 17L8.8 11.7L3.5 10L8.8 8.3L10.5 3Z" fill="#7c3aed" />
-                <path d="M18 14L18.9 16.6L21.5 17.5L18.9 18.4L18 21L17.1 18.4L14.5 17.5L17.1 16.6L18 14Z" fill="#7c3aed" />
-              </svg>
-              <span>ذكاء</span>
+            <button type="button" class="fb-tool-trigger" onclick="toggleDrawer('bgPickerDrawer')">
+              <svg class="fb-ico" style="color:#1877f2;" viewBox="0 0 24 24"><path d="M9.93 13.5h4.14L12 7.98zM20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4.05 16.5-1.14-3H9.17l-1.12 3H5.96l5.11-13h1.86l5.11 13h-2.09z"/></svg>
+              <span>خلفية</span>
             </button>
 
-            <button id="newPostBtn" type="button"
-              class="h-9 flex-1 min-w-0 px-2 rounded-full active:scale-95 flex items-center justify-center gap-1 text-[12px] font-bold whitespace-nowrap transition cursor-pointer"
-              style="background: var(--surface-soft); color: var(--text-main)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                <rect x="2" y="6" width="14" height="12" rx="3" fill="#ec4899" />
-                <path d="M17.2 9.8L21.2 7.3C21.8 6.9 22.5 7.4 22.5 8.1V15.9C22.5 16.6 21.8 17.1 21.2 16.7L17.2 14.2V9.8Z" fill="#ec4899" />
-              </svg>
-              <span>متقدم</span>
-            </button>
-
-            <button id="inlinePublishBtn" type="button"
-              class="h-9 shrink-0 px-4 rounded-full bg-[#3b82f6] hover:bg-[#2563eb] active:scale-95 inline-flex items-center justify-center text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(59,130,246,0.35)] whitespace-nowrap transition cursor-pointer">
-              نشر
-            </button>
+            <select id="fbPostCategory" aria-label="تصنيف المنشور"
+              class="text-[11.5px] font-bold rounded-full px-2.5 py-1 border outline-none cursor-pointer"
+              style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-main);">
+              <option value="عام">عام</option>
+              <option value="تسجيل الحضور">الحضور</option>
+              <option value="الاستبدالات">الاستبدالات</option>
+              <option value="المهام">المهام</option>
+            </select>
           </div>
         </div>
       </section>
@@ -217,303 +1141,219 @@
         </nav>
       </div>
 
-      <!-- D) Community Feed List -->
-      <section id="feedList" class="px-3.5 flex flex-col gap-3.5">
-        <div class="leqaa-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل منشورات المجتمع...</div>
+      <!-- D) Community Feed List (المنشورات بتصميم بشير) -->
+      <section id="feedList" class="px-3.5 flex flex-col gap-3">
+        <div class="fb-glass-card p-6 text-center text-[12.5px]" style="color: var(--text-muted)">جاري تحميل منشورات المجتمع...</div>
       </section>
     </main>
-
-    <!-- ================= MODALS & BOTTOM SHEETS ================= -->
-
-    <!-- 1. Comments Sheet -->
-    <div id="commentModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up max-h-[82%] flex flex-col" style="background: var(--surface)">
-        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <span id="commentModalTitle" class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">التعليقات</span>
-          <button type="button" onclick="closeSheet('commentModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
-          </button>
-        </div>
-        <div id="commentsList" class="flex-1 max-h-[220px] overflow-y-auto no-scrollbar mb-3 flex flex-col gap-2"></div>
-        <form id="commentForm" class="space-y-2.5">
-          <textarea id="commentInput" rows="2" required placeholder="اكتب تعليقك هنا..."
-            class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none"></textarea>
-          <button type="submit" class="w-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-paper-plane text-[12px]"></i>
-            <span>نشر التعليق</span>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- 2. Create Post Sheet -->
-    <div id="newPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
-        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[15px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
-            <span>إنشاء منشور جديد</span>
-          </span>
-          <button type="button" onclick="closeSheet('newPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
-          </button>
-        </div>
-
-        <form id="newPostForm" class="space-y-3">
-          <div>
-            <label for="newPostCategory" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-muted)">اختر التصنيف</label>
-            <select id="newPostCategory" class="w-full border rounded-xl px-3 py-2 text-[13px] outline-none">
-              <option value="عام">عام</option>
-              <option value="تسجيل الحضور">تسجيل الحضور</option>
-              <option value="الاستبدالات">الاستبدالات</option>
-              <option value="المهام">المهام</option>
-            </select>
-          </div>
-
-          <textarea id="newPostInput" rows="3" required placeholder="شاركنا يومياتك، تسجيل حضورك، أو أفكارك في لقاء العرب..."
-            class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none"></textarea>
-
-          <div class="space-y-2">
-            <label for="newPostImage" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11.5px] font-bold cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--primary)">
-              <i class="fa-regular fa-images"></i>
-              <span id="newPostImageLabel">إرفاق صور (حتى 4 صور)</span>
-            </label>
-            <input id="newPostImage" type="file" accept="image/*" multiple class="hidden" />
-            <div id="newPostPreviews" class="hidden grid grid-cols-4 gap-2"></div>
-          </div>
-
-          <button id="submitNewPostBtn" type="submit" class="w-full bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-paper-plane text-[12px]"></i>
-            <span>نشر في المجتمع</span>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- 3. Three-Dots Post Options Sheet -->
-    <div id="postOptionsSheet" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
-        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[14.5px] font-extrabold" style="color: var(--primary-title)">خيارات المنشور</span>
-          <button type="button" onclick="closeSheet('postOptionsSheet')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
-          </button>
-        </div>
-        <div id="postOptionsList" class="flex flex-col gap-2"></div>
-      </div>
-    </div>
-
-    <!-- 4. Edit Post Modal -->
-    <div id="editPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
-        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[14.5px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-            <i class="fa-solid fa-pen-to-square text-[#2463eb]"></i>
-            <span>تعديل المنشور</span>
-          </span>
-          <button type="button" onclick="closeSheet('editPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
-          </button>
-        </div>
-
-        <label for="editPostCategory" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-muted)">التصنيف</label>
-        <select id="editPostCategory" class="w-full border rounded-xl px-3 py-2 text-[13px] outline-none mb-3">
-          <option value="عام">عام</option>
-          <option value="تسجيل الحضور">تسجيل الحضور</option>
-          <option value="الاستبدالات">الاستبدالات</option>
-          <option value="المهام">المهام</option>
-        </select>
-
-        <textarea id="editPostInput" rows="3" placeholder="عدّل نص منشورك هنا..."
-          class="w-full border rounded-xl px-3 py-2 text-[13px] resize-none outline-none mb-3"></textarea>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="saveEditPostBtn" type="button" class="bg-[#2463eb] hover:bg-[#1d4ed8] text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-check text-[12px]"></i>
-            <span>حفظ التعديلات</span>
-          </button>
-          <button type="button" onclick="closeSheet('editPostModal')" class="bg-slate-100 text-slate-700 font-bold text-[13px] py-2.5 rounded-xl cursor-pointer">إلغاء</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. Delete Confirmation Modal -->
-    <div id="deletePostModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-5 z-50">
-      <div class="w-full max-w-[310px] rounded-[20px] p-4 shadow-2xl text-center animate-fade-in" style="background: var(--surface)">
-        <div class="w-11 h-11 rounded-full bg-red-50 text-[#ef4444] border border-red-100 flex items-center justify-center mx-auto mb-2.5 text-[18px]">
-          <i class="fa-solid fa-trash-can"></i>
-        </div>
-        <h3 id="deletePostTitle" class="text-[14.5px] font-extrabold mb-1" style="color: var(--text-main)">حذف المنشور</h3>
-        <p id="deletePostDesc" class="text-[12px] leading-relaxed mb-4" style="color: var(--text-muted)">هل أنت متأكد من حذف هذا المنشور نهائياً؟</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="confirmDeletePostBtn" type="button" class="bg-[#ef4444] hover:bg-red-600 text-white text-[12px] font-bold py-2.5 rounded-xl cursor-pointer">نعم، احذف</button>
-          <button type="button" onclick="closeSheet('deletePostModal')" class="bg-slate-100 text-slate-700 text-[12px] font-bold py-2.5 rounded-xl cursor-pointer">إلغاء</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. Report Post Sheet -->
-    <div id="reportPostModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up max-h-[85%] overflow-y-auto no-scrollbar" style="background: var(--surface)">
-        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-1.5 text-amber-600">
-            <i class="fa-solid fa-flag text-[15px]"></i>
-            <span class="text-[15px] font-extrabold" style="color: var(--text-main)">الإبلاغ عن المنشور</span>
-          </div>
-          <button type="button" onclick="closeSheet('reportPostModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
-          </button>
-        </div>
-        <p class="text-[11.5px] mb-3" style="color: var(--text-muted)">اختر سبب البلاغ وسيقوم فريق إدارة لقاء العرب بمراجعته فوراً:</p>
-
-        <div id="reportReasonsList" class="flex flex-wrap gap-1.5 mb-3"></div>
-
-        <textarea id="reportDetailsInput" rows="2" placeholder="تفاصيل إضافية (اختياري)..."
-          class="w-full border rounded-xl px-3 py-2 text-[12.5px] resize-none outline-none mb-3.5"></textarea>
-
-        <button id="submitReportBtn" type="button" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-paper-plane text-[12px]"></i>
-          <span>إرسال البلاغ للإدارة</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 7. Create Story Sheet -->
-    <div id="createStoryModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] items-end justify-center z-50">
-      <div class="w-full rounded-t-[24px] p-4 pb-5 shadow-2xl animate-slide-up" style="background: var(--surface)">
-        <div class="w-10 h-1 bg-slate-300/60 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[15px] font-extrabold flex items-center gap-1.5" style="color: var(--primary-title)">
-            <i class="fa-solid fa-circle-plus text-[#2463eb]"></i>
-            <span>إضافة حالة جديدة (24 ساعة)</span>
-          </span>
-          <button type="button" onclick="closeSheet('createStoryModal')" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-            <i class="fa-solid fa-xmark text-[12px]"></i>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1.5 mb-3">
-          <button type="button" id="storyTypeTextBtn" class="py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-font"></i><span>حالة نصية</span>
-          </button>
-          <button type="button" id="storyTypeImgBtn" class="py-2 rounded-xl text-[12px] font-semibold border cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-            <i class="fa-solid fa-image"></i><span>حالة صورة</span>
-          </button>
-        </div>
-
-        <div id="storyTextBox" class="space-y-2.5 mb-3">
-          <div id="storyTextPreview" class="w-full h-[140px] rounded-2xl p-4 flex items-center justify-center text-center text-white font-extrabold text-[15px] leading-relaxed shadow-sm"
-               style="background: linear-gradient(135deg, #1d63ed, #3b82f6);">
-            <textarea id="storyTextInput" rows="3" maxlength="160" placeholder="اكتب حالتك هنا..."
-              class="w-full bg-transparent text-white placeholder-white/75 text-center font-bold text-[14.5px] outline-none resize-none border-0"
-              style="background: transparent !important; color: #ffffff !important;"></textarea>
-          </div>
-          <div id="storyBgSwatches" class="flex items-center justify-center gap-2"></div>
-        </div>
-
-        <div id="storyImgBox" class="hidden space-y-2.5 mb-3">
-          <label for="storyFileInput" class="block w-full border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer" style="border-color: var(--border); background: var(--surface-soft)">
-            <input id="storyFileInput" type="file" accept="image/*" class="hidden" />
-            <div id="storyImgPrompt">
-              <i class="fa-solid fa-cloud-arrow-up text-[#2463eb] text-[22px] mb-1 block"></i>
-              <span class="text-[12px] font-bold" style="color: var(--text-main)">اختر صورة لحالتك</span>
-            </div>
-            <img id="storyImgPreview" src="" class="hidden w-full h-[155px] object-cover rounded-xl" />
-          </label>
-          <input id="storyCaptionInput" type="text" maxlength="90" placeholder="تعليق قصير على الصورة (اختياري)..."
-            class="w-full border rounded-xl px-3 py-2 text-[12.5px] outline-none" />
-        </div>
-
-        <button id="publishStoryBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[13px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-paper-plane text-[12px]"></i>
-          <span>نشر الحالة الآن</span>
-        </button>
-      </div>
-    </div>
-
   </div>
 
-    <!-- 8. Fullscreen Story Viewer -->
-    <div id="storyViewerModal" class="hidden fixed inset-0 z-[90] bg-slate-950 flex-col justify-between p-4">
-      <div class="space-y-2.5 z-20">
-        <div id="svProgressBar" class="flex items-center gap-1"></div>
-        <div class="flex items-center justify-between gap-2">
-          <a id="svAuthorLink" href="#" class="flex items-center gap-2 min-w-0 no-underline text-white">
-            <div id="svAuthorAvatar" class="shrink-0"></div>
-            <div class="min-w-0">
-              <div id="svAuthorName" class="text-[13px] font-extrabold truncate"></div>
-              <div id="svTime" class="text-[10.5px] text-white/75"></div>
-            </div>
-          </a>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="svDeleteBtn" type="button" class="hidden w-8 h-8 rounded-full bg-red-600/80 text-white flex items-center justify-center text-[12px] cursor-pointer" title="حذف الحالة">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-            <button id="svCloseBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center text-[14px] cursor-pointer">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
+  <!-- ================= MODALS (خارج appShell لتغطية كاملة) ================= -->
+
+  <!-- 1. نافذة عارض القصة (تصميم بشير + ربط Firebase) -->
+  <div class="fb-modal-overlay" id="storyViewerModal" onclick="handleBackdropClose(event, closeStoryViewer)">
+    <div class="fb-story-viewer-frame" id="storyViewerFrame">
+      <div class="fb-story-progress-bars" id="svProgressBars"></div>
+
+      <div class="fb-story-viewer-top">
+        <a id="svAuthorLink" href="#" class="flex items-center gap-2 min-w-0 no-underline text-white">
+          <img id="svAvatar" src="./logo.png" onerror="this.src='./logo.png'" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #fff;" alt="" />
+          <div class="min-w-0">
+            <div id="svName" style="font-size:13.5px; font-weight:800;" class="truncate"></div>
+            <div id="svTime" style="font-size:11px; opacity:0.85;"></div>
           </div>
+        </a>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="svDeleteBtn" type="button" onclick="requestDeleteCurrentStory()" class="hidden" style="background:rgba(228,30,63,0.85); color:#fff; border:none; width:34px; height:34px; border-radius:50%; font-size:13px; cursor:pointer;" title="حذف الحالة">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+          <button type="button" onclick="closeStoryViewer()" style="background:rgba(0,0,0,0.45); color:#fff; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer;">✕</button>
         </div>
       </div>
 
-      <div id="svStage" class="flex-1 flex items-center justify-center my-3 relative overflow-hidden rounded-2xl"></div>
+      <div class="fb-story-tap-right" onclick="prevStory()"></div>
+      <div class="fb-story-tap-left" onclick="nextStory()"></div>
 
-      <div class="flex items-center justify-between text-white/85 text-[12px] font-bold px-1 z-20">
+      <div class="fb-story-viewer-body" id="svBody"></div>
+
+      <div class="fb-story-viewer-footer">
         <span id="svViewsText" class="inline-flex items-center gap-1.5"><i class="fa-regular fa-eye"></i><span>0 مشاهدة</span></span>
-        <div class="flex items-center gap-2">
-          <button id="svPrevBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-right text-[12px]"></i></button>
-          <button id="svNextBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-left text-[12px]"></i></button>
-        </div>
+        <span style="font-size:11px; opacity:0.8;">اضغط يمين أو يسار للتنقل</span>
       </div>
     </div>
+  </div>
 
-    <!-- 9. Post Images Lightbox Viewer -->
-    <div id="postImgViewerModal" class="hidden fixed inset-0 z-[92] bg-slate-950/95 backdrop-blur-md flex-col justify-between p-4">
-      <div class="flex items-center justify-between text-white">
-        <button id="pivCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-        <span id="pivCounter" class="text-[12.5px] font-bold bg-white/15 px-3 py-1 rounded-full">1 / 1</span>
-        <span class="w-9"></span>
+  <!-- 2. نافذة إضافة قصة / حالة جديدة (تصميم بشير + نص أو صورة) -->
+  <div class="fb-modal-overlay" id="createStoryModal" onclick="handleBackdropClose(event, closeCreateStory)">
+    <div class="fb-modal-box">
+      <div class="fb-section-title">
+        <span>إنشاء حالة جديدة (24 ساعة)</span>
+        <button type="button" onclick="closeCreateStory()" style="border:none; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer;">✕</button>
       </div>
-      <div class="flex-1 flex items-center justify-center my-3 relative">
-        <button id="pivPrevBtn" type="button" class="absolute right-1 z-10 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-right text-[13px]"></i></button>
-        <img id="pivImg" src="" alt="" class="max-w-full max-h-[75vh] rounded-2xl object-contain shadow-2xl" />
-        <button id="pivNextBtn" type="button" class="absolute left-1 z-10 w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-chevron-left text-[13px]"></i></button>
+
+      <div class="grid grid-cols-2 gap-1.5 mb-3">
+        <button type="button" id="storyTypeTextBtn" onclick="setStoryMode('text')" class="py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-font"></i><span>حالة نصية</span>
+        </button>
+        <button type="button" id="storyTypeImgBtn" onclick="setStoryMode('image')" class="py-2 rounded-xl text-[12px] font-semibold border cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
+          <i class="fa-solid fa-image"></i><span>حالة صورة</span>
+        </button>
       </div>
-      <div class="h-4"></div>
+
+      <div id="storyTextBox" class="space-y-2.5 mb-3">
+        <div id="storyTextPreview" class="w-full h-[140px] rounded-2xl p-4 flex items-center justify-center text-center text-white font-extrabold text-[15px] leading-relaxed shadow-sm"
+             style="background: linear-gradient(135deg, #1877f2, #00c6ff);">
+          <textarea id="storyTextInput" rows="3" maxlength="180" placeholder="اكتب نص حالتك هنا..."
+            class="w-full bg-transparent text-white placeholder-white/80 text-center font-bold text-[14.5px] outline-none resize-none border-0"
+            style="background: transparent !important; color: #ffffff !important;"></textarea>
+        </div>
+        <div id="storyBgSwatches" class="flex items-center justify-center gap-2"></div>
+      </div>
+
+      <div id="storyImgBox" class="hidden space-y-2.5 mb-3">
+        <label for="storyFileInput" class="block w-full border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer" style="border-color: var(--border); background: var(--surface-soft)">
+          <input id="storyFileInput" type="file" accept="image/*" class="hidden" onchange="handleStoryImage(event)" />
+          <div id="storyImgPrompt">
+            <i class="fa-solid fa-cloud-arrow-up text-[#2463eb] text-[22px] mb-1 block"></i>
+            <span class="text-[12px] font-bold" style="color: var(--text-main)">اختر صورة لحالتك</span>
+          </div>
+          <img id="storyImgPreview" src="" alt="" class="hidden w-full h-[160px] object-cover rounded-xl" />
+        </label>
+        <input id="storyCaptionInput" type="text" maxlength="100" placeholder="تعليق قصير على الصورة (اختياري)..."
+          class="w-full border rounded-xl px-3 py-2 text-[12.5px] outline-none"
+          style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-main);" />
+      </div>
+
+      <button id="publishStoryBtn" type="button" class="fb-btn-publish" style="width:100%; padding:10px;" onclick="saveNewStory()">نشر الحالة الآن</button>
     </div>
+  </div>
+
+  <!-- 3. نافذة عارض الصور (Lightbox - تصميم بشير) -->
+  <div class="fb-modal-overlay" id="lightboxModal" onclick="handleBackdropClose(event, closeLightbox)">
+    <div class="fb-lightbox-container">
+      <div class="fb-lightbox-top">
+        <span id="lbCounter" style="font-size:14px; font-weight:700;">1 / 1</span>
+        <button type="button" onclick="closeLightbox()" style="background:rgba(255,255,255,0.2); color:#fff; border:none; width:36px; height:36px; border-radius:50%; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <div class="fb-lightbox-img-wrap">
+        <button id="lbPrevBtn" type="button" class="fb-lb-arrow" style="right:8px;" onclick="lbPrev()">❮</button>
+        <img id="lbImage" src="" alt="معاينة الصورة" />
+        <button id="lbNextBtn" type="button" class="fb-lb-arrow" style="left:8px;" onclick="lbNext()">❯</button>
+      </div>
+      <div style="text-align:center; font-size:12px; opacity:0.75; padding-bottom:8px;">لقاء العرب — معرض الصور</div>
+    </div>
+  </div>
+
+  <!-- 4. نافذة تعديل المنشور -->
+  <div class="fb-modal-overlay" id="editPostModal" onclick="handleBackdropClose(event, closeEditModal)">
+    <div class="fb-modal-box">
+      <div class="fb-section-title">
+        <span>تعديل المنشور</span>
+        <button type="button" onclick="closeEditModal()" style="border:none; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <label for="editPostCategory" class="block text-[11.5px] font-bold mb-1" style="color: var(--text-muted)">التصنيف</label>
+      <select id="editPostCategory" class="w-full border rounded-xl px-3 py-2 text-[13px] outline-none mb-3"
+        style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-main);">
+        <option value="عام">عام</option>
+        <option value="تسجيل الحضور">تسجيل الحضور</option>
+        <option value="الاستبدالات">الاستبدالات</option>
+        <option value="المهام">المهام</option>
+      </select>
+      <textarea id="editPostTextarea" class="fb-composer-textarea" style="background:var(--surface-soft); border-radius:12px; padding:10px; margin-bottom:12px; min-height:110px;" rows="4"></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="fb-btn-sm-secondary" onclick="closeEditModal()">إلغاء</button>
+        <button type="button" class="fb-btn-publish" onclick="saveEditedPost()">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. نافذة التأكيد المخصصة (لحذف المنشور / التعليق / الحالة) -->
+  <div class="fb-modal-overlay" id="confirmModal" onclick="handleBackdropClose(event, closeConfirmModal)">
+    <div class="fb-modal-box">
+      <div class="fb-section-title">
+        <span id="confirmModalTitle">تأكيد الإجراء</span>
+        <button type="button" onclick="closeConfirmModal()" style="border:none; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <div id="confirmModalMessage" style="font-size:14px; line-height:1.6; color:var(--text-main); margin-bottom:16px;">هل أنت متأكد من المتابعة؟</div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="fb-btn-sm-secondary" onclick="closeConfirmModal()">إلغاء</button>
+        <button type="button" class="fb-btn-danger" id="confirmModalActionBtn" onclick="executeConfirmAction()">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. نافذة الإبلاغ عن المنشور (مربوطة بإدارة لقاء العرب) -->
+  <div class="fb-modal-overlay" id="reportPostModal" onclick="handleBackdropClose(event, closeReportModal)">
+    <div class="fb-modal-box">
+      <div class="fb-section-title">
+        <span class="flex items-center gap-1.5 text-amber-600">
+          <i class="fa-solid fa-flag text-[14px]"></i>
+          <span style="color: var(--text-main)">الإبلاغ عن المنشور</span>
+        </span>
+        <button type="button" onclick="closeReportModal()" style="border:none; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <p class="text-[12px] mb-3" style="color: var(--text-muted)">اختر سبب البلاغ وسيقوم فريق إدارة لقاء العرب بمراجعته فوراً:</p>
+      <div id="reportReasonsList" class="flex flex-wrap gap-1.5 mb-3"></div>
+      <textarea id="reportDetailsInput" rows="2" placeholder="تفاصيل إضافية (اختياري)..."
+        class="w-full border rounded-xl px-3 py-2 text-[12.5px] resize-none outline-none mb-3.5"
+        style="background: var(--surface-soft); border-color: var(--border-soft); color: var(--text-main);"></textarea>
+      <button id="submitReportBtn" type="button" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-[13px] py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer border-0">
+        <i class="fa-solid fa-paper-plane text-[12px]"></i>
+        <span>إرسال البلاغ للإدارة</span>
+      </button>
+    </div>
+  </div>
 
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
+    /* =========================================================
+       الثوابت والمتغيرات العامة
+       ========================================================= */
     const REPORT_REASONS = ['محتوى غير لائق', 'إزعاج أو سبام', 'إساءة أو تنمر', 'معلومات مضللة'];
-    const BADGE_MAP = { 'تسجيل الحضور': 'تم تسجيل الحضور', 'الاستبدالات': 'تم الاستبدال', 'المهام': 'مهمة يومية', 'عام': 'منشور جديد' };
+    const STORY_GRADS = [
+      'linear-gradient(135deg, #1877f2, #00c6ff)',
+      'linear-gradient(135deg, #8e2de2, #4a00e0)',
+      'linear-gradient(135deg, #11998e, #38ef7d)',
+      'linear-gradient(135deg, #ff416c, #ff4b2b)',
+      'linear-gradient(135deg, #141e30, #243b55)'
+    ];
+    const REACTIONS_MAP = {
+      like:  { emoji: '👍', label: 'أعجبني', color: '#1877f2' },
+      love:  { emoji: '❤️', label: 'أحببته', color: '#f33e58' },
+      haha:  { emoji: '😂', label: 'هاهاها', color: '#f7b125' },
+      wow:   { emoji: '😮', label: 'واو',    color: '#f7b125' },
+      sad:   { emoji: '😢', label: 'حزين',   color: '#f7b125' },
+      angry: { emoji: '😡', label: 'أغضبني', color: '#e9710f' }
+    };
 
     let currentAuthUser = null;
     let currentProfile = null;
     let allPosts = [];
+    let allStories = [];
     let hiddenPostIds = new Set();
+    let expandedPostIds = new Set();
+    let openCommentPostIds = new Set();
+    let openReplyBoxKey = null;
 
     let activeTab = 'الكل';
-    let activeCommentPostId = null;
-    let activeManagePostId = null;
+    let editingPostId = null;
+    let reportingPostId = null;
     let selectedReportReason = REPORT_REASONS[0];
-    let pendingPostFiles = [];
+    let pendingConfirmCallback = null;
 
     const feedList = document.getElementById('feedList');
 
-    window.openSheet = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
-    window.closeSheet = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
-
-    ['commentModal','newPostModal','postOptionsSheet','editPostModal','deletePostModal','reportPostModal','createStoryModal'].forEach((id) => {
-      document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) closeSheet(id); });
-    });
-
+    /* =========================================================
+       دوال مساعدة
+       ========================================================= */
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function timeAgo(ts) {
@@ -525,103 +1365,838 @@
       return `منذ ${Math.floor(diff / 86400)} يوم`;
     }
 
+    function formatArabicNumber(num) {
+      if (num >= 1000) return (num / 1000).toFixed(1).replace('.0', '') + ' ألف';
+      return String(num);
+    }
+
     function isStaff() {
-      if (!currentAuthUser) return false;
+      if (!currentAuthUser || !window.Laqaa) return false;
       return Laqaa.getRoleMeta(currentProfile?.role, currentAuthUser.uid).isStaff;
     }
 
-    // ================= COMMUNITY FEED (v7 - Polished Mobile Cards & 4-Tier VIP) =================
-    let postLightboxImgs = [];
-    let postLightboxIdx = 0;
-
-    window.openPostGallery = (postId, startIdx = 0) => {
-      const p = allPosts.find((x) => x.id === postId);
-      if (!p) return;
-      const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
-      if (!imgs.length) return;
-      postLightboxImgs = imgs;
-      postLightboxIdx = Math.max(0, Math.min(imgs.length - 1, Number(startIdx) || 0));
-      renderPostGallerySlide();
-      const m = document.getElementById('postImgViewerModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    };
-
-    function renderPostGallerySlide() {
-      if (!postLightboxImgs.length) return;
-      document.getElementById('pivImg').src = postLightboxImgs[postLightboxIdx];
-      document.getElementById('pivCounter').textContent = `${postLightboxIdx + 1} / ${postLightboxImgs.length}`;
-      const multi = postLightboxImgs.length > 1;
-      document.getElementById('pivPrevBtn').classList.toggle('hidden', !multi);
-      document.getElementById('pivNextBtn').classList.toggle('hidden', !multi);
+    function handleBackdropClose(event, closeFn) {
+      if (event.target === event.currentTarget) closeFn();
     }
 
-    document.getElementById('pivCloseBtn').addEventListener('click', () => {
-      const m = document.getElementById('postImgViewerModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    });
-    document.getElementById('pivPrevBtn').addEventListener('click', () => {
-      postLightboxIdx = (postLightboxIdx - 1 + postLightboxImgs.length) % postLightboxImgs.length;
-      renderPostGallerySlide();
-    });
-    document.getElementById('pivNextBtn').addEventListener('click', () => {
-      postLightboxIdx = (postLightboxIdx + 1) % postLightboxImgs.length;
-      renderPostGallerySlide();
+    function getLocalReactions() {
+      try { return JSON.parse(localStorage.getItem('leqaa_post_reactions') || '{}'); }
+      catch { return {}; }
+    }
+    function setLocalReaction(postId, reactionKey) {
+      const map = getLocalReactions();
+      if (reactionKey) map[postId] = reactionKey;
+      else delete map[postId];
+      localStorage.setItem('leqaa_post_reactions', JSON.stringify(map));
+    }
+
+    function getSavedPostIds() {
+      try { return JSON.parse(localStorage.getItem('leqaa_saved_posts') || '[]'); }
+      catch { return []; }
+    }
+
+    function openConfirmModal(message, onConfirm, title = 'تأكيد الإجراء', actionLabel = 'حذف') {
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      document.getElementById('confirmModalActionBtn').textContent = actionLabel;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    function executeConfirmAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    /* =========================================================
+       1. القصص والحالات (تصميم بشير + Firebase 24 ساعة)
+       ========================================================= */
+    let storyMode = 'text';
+    let selectedStoryGrad = STORY_GRADS[0];
+    let pendingStoryFile = null;
+    let viewingStories = [];
+    let viewingIdx = 0;
+    let storyInterval = null;
+
+    document.getElementById('storyBgSwatches').innerHTML = STORY_GRADS.map((g, i) => `
+      <button type="button" data-sg="${i}" style="background:${g}" class="fb-bg-swatch"></button>
+    `).join('');
+
+    document.getElementById('storyBgSwatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-sg]');
+      if (!b) return;
+      selectedStoryGrad = STORY_GRADS[Number(b.dataset.sg)] || STORY_GRADS[0];
+      document.getElementById('storyTextPreview').style.background = selectedStoryGrad;
     });
 
-    function buildPostMediaHtml(p) {
-      const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+    function setStoryMode(m) {
+      storyMode = m;
+      const tBtn = document.getElementById('storyTypeTextBtn');
+      const iBtn = document.getElementById('storyTypeImgBtn');
+      const activeCls = 'py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer flex items-center justify-center gap-1.5';
+      const idleCls = 'py-2 rounded-xl text-[12px] font-semibold border cursor-pointer flex items-center justify-center gap-1.5';
+      tBtn.className = m === 'text' ? activeCls : idleCls;
+      iBtn.className = m === 'image' ? activeCls : idleCls;
+      if (m !== 'text') {
+        tBtn.style.background = 'var(--surface-soft)'; tBtn.style.color = 'var(--text-body)';
+        iBtn.style.background = '#2463eb'; iBtn.style.color = '#ffffff';
+      } else {
+        iBtn.style.background = 'var(--surface-soft)'; iBtn.style.color = 'var(--text-body)';
+        tBtn.style.background = '#2463eb'; tBtn.style.color = '#ffffff';
+      }
+      document.getElementById('storyTextBox').classList.toggle('hidden', m !== 'text');
+      document.getElementById('storyImgBox').classList.toggle('hidden', m !== 'image');
+    }
+
+    function openCreateStory() {
+      if (!currentAuthUser) {
+        Laqaa.toast('سجّل الدخول أولاً لإضافة حالة', 'fa-lock');
+        setTimeout(() => { window.location.href = './auth.html'; }, 700);
+        return;
+      }
+      setStoryMode('text');
+      document.getElementById('storyTextInput').value = '';
+      document.getElementById('storyCaptionInput').value = '';
+      pendingStoryFile = null;
+      const fileInp = document.getElementById('storyFileInput');
+      if (fileInp) fileInp.value = '';
+      document.getElementById('storyImgPreview').classList.add('hidden');
+      document.getElementById('storyImgPrompt').classList.remove('hidden');
+      document.getElementById('createStoryModal').classList.add('open');
+    }
+
+    function closeCreateStory() {
+      document.getElementById('createStoryModal').classList.remove('open');
+    }
+
+    function handleStoryImage(event) {
+      const f = event.target.files[0];
+      if (!f || !f.type.startsWith('image/')) return;
+      pendingStoryFile = f;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        document.getElementById('storyImgPreview').src = ev.target.result;
+        document.getElementById('storyImgPreview').classList.remove('hidden');
+        document.getElementById('storyImgPrompt').classList.add('hidden');
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function saveNewStory() {
+      if (!currentAuthUser) return;
+      const btn = document.getElementById('publishStoryBtn');
+      if (storyMode === 'text') {
+        const text = document.getElementById('storyTextInput').value.trim();
+        if (!text) return Laqaa.toast('اكتب نص الحالة أولاً');
+        btn.disabled = true;
+        btn.textContent = 'جاري النشر...';
+        try {
+          const { db, ref, push } = window.LaqaaFB;
+          await push(ref(db, 'stories'), {
+            uid: currentAuthUser.uid,
+            type: 'text',
+            text,
+            bg: selectedStoryGrad,
+            createdAt: Date.now()
+          });
+          closeCreateStory();
+          Laqaa.toast('تم نشر حالتك لمدة 24 ساعة', 'fa-check');
+        } catch {
+          Laqaa.toast('تعذر نشر الحالة');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'نشر الحالة الآن';
+        }
+      } else {
+        if (!pendingStoryFile) return Laqaa.toast('اختر صورة لحالتك أولاً');
+        btn.disabled = true;
+        btn.textContent = 'جاري رفع الصورة...';
+        try {
+          const up = await window.LaqaaFB.uploadToImgBB(pendingStoryFile);
+          const { db, ref, push } = window.LaqaaFB;
+          await push(ref(db, 'stories'), {
+            uid: currentAuthUser.uid,
+            type: 'image',
+            image: up.url,
+            caption: document.getElementById('storyCaptionInput').value.trim(),
+            createdAt: Date.now()
+          });
+          closeCreateStory();
+          Laqaa.toast('تم نشر حالتك لمدة 24 ساعة', 'fa-check');
+        } catch {
+          Laqaa.toast('فشل رفع صورة الحالة');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'نشر الحالة الآن';
+        }
+      }
+    }
+
+    function renderStoriesBar() {
+      const row = document.getElementById('storiesRow');
+      if (!row) return;
+      const now = window.LaqaaFB?.getServerNow ? window.LaqaaFB.getServerNow() : Date.now();
+      const fresh = allStories.filter((s) => (now - (s.createdAt || 0)) < 86400000);
+
+      const byUid = new Map();
+      fresh.forEach((s) => {
+        if (!byUid.has(s.uid)) byUid.set(s.uid, []);
+        byUid.get(s.uid).push(s);
+      });
+
+      const groups = Array.from(byUid.entries()).map(([uid, items]) => {
+        const live = Laqaa.getLiveUser(uid, {});
+        items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const allSeen = currentAuthUser && items.every((st) => st.views && st.views[currentAuthUser.uid]);
+        const latest = items[items.length - 1];
+        return { uid, live, items, allSeen, latest, latestAt: latest?.createdAt || 0 };
+      }).sort((a, b) => {
+        if (a.uid === currentAuthUser?.uid) return -1;
+        if (b.uid === currentAuthUser?.uid) return 1;
+        if ((b.live.rank.isVip ? 1 : 0) !== (a.live.rank.isVip ? 1 : 0)) {
+          return (b.live.rank.isVip ? 1 : 0) - (a.live.rank.isVip ? 1 : 0);
+        }
+        return b.latestAt - a.latestAt;
+      });
+
+      let html = `
+        <button type="button" class="fb-story-card fb-add-story-card" onclick="openCreateStory()">
+          <div class="fb-add-story-plus">
+            <svg class="fb-ico" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          </div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-main);">حالتي</div>
+        </button>
+      `;
+
+      groups.forEach((g) => {
+        const latest = g.latest;
+        const bgStyle = (latest.type === 'image' && latest.image)
+          ? `background-image: url('${escapeHtml(latest.image)}');`
+          : `background: ${latest.bg || STORY_GRADS[0]};`;
+
+        const ringCls = g.live.rank.isVip ? 'vip-ring' : (g.allSeen ? 'seen' : '');
+        const textPreview = (latest.type !== 'image' && latest.text)
+          ? `<div class="fb-story-preview-snippet">${escapeHtml(latest.text)}</div>`
+          : '';
+        const countBadge = g.items.length > 1
+          ? `<span class="fb-story-count-badge">${g.items.length}</span>`
+          : '';
+
+        html += `
+          <button type="button" class="fb-story-card" style="${bgStyle}" onclick="openStoryGroup('${escapeHtml(g.uid)}')">
+            <img class="fb-story-avatar-ring ${ringCls}" src="${escapeHtml(g.live.avatar)}" onerror="this.src='./logo.png'" alt="" />
+            ${countBadge}
+            ${textPreview}
+            <div class="fb-story-name">${escapeHtml(g.live.name)}</div>
+          </button>
+        `;
+      });
+
+      row.innerHTML = html;
+    }
+
+    function openStoryGroup(uid) {
+      const now = window.LaqaaFB?.getServerNow ? window.LaqaaFB.getServerNow() : Date.now();
+      viewingStories = allStories
+        .filter((s) => s.uid === uid && (now - (s.createdAt || 0)) < 86400000)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (!viewingStories.length) return;
+      viewingIdx = 0;
+      document.getElementById('storyViewerModal').classList.add('open');
+      renderStorySlide();
+    }
+
+    function renderStorySlide() {
+      clearInterval(storyInterval);
+      if (!viewingStories.length) { closeStoryViewer(); return; }
+      const st = viewingStories[viewingIdx];
+      const live = Laqaa.getLiveUser(st.uid, {});
+      const frame = document.getElementById('storyViewerFrame');
+
+      document.getElementById('svProgressBars').innerHTML = viewingStories.map((_, i) => `
+        <div class="fb-story-progress-track">
+          <div class="fb-story-progress-fill" id="svFill-${i}" style="width: ${i < viewingIdx ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('svAuthorLink').href = `./profile.html?uid=${encodeURIComponent(st.uid)}`;
+      document.getElementById('svAvatar').src = live.avatar || './logo.png';
+      document.getElementById('svName').textContent = live.name || 'عضو';
+      document.getElementById('svTime').textContent = timeAgo(st.createdAt);
+
+      const canDel = currentAuthUser && (st.uid === currentAuthUser.uid || isStaff());
+      document.getElementById('svDeleteBtn').classList.toggle('hidden', !canDel);
+
+      const body = document.getElementById('svBody');
+      if (st.type === 'image' && st.image) {
+        frame.style.background = '#05070c';
+        body.innerHTML = `
+          <img src="${escapeHtml(st.image)}" alt="" style="max-width:100%; max-height:62vh; object-fit:contain; border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,0.5);" />
+          ${st.caption ? `<p style="margin-top:14px; font-size:14.5px; font-weight:700; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.7);">${escapeHtml(st.caption)}</p>` : ''}
+        `;
+      } else {
+        frame.style.background = st.bg || STORY_GRADS[0];
+        body.innerHTML = `
+          <div style="font-size:21px; font-weight:800; line-height:1.65; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,0.35); word-break:break-word;">
+            ${escapeHtml(st.text || '')}
+          </div>
+        `;
+      }
+
+      const viewsCount = st.views ? Object.keys(st.views).length : 0;
+      document.getElementById('svViewsText').innerHTML = `<i class="fa-regular fa-eye"></i><span>${viewsCount} مشاهدة</span>`;
+
+      if (currentAuthUser && (!st.views || !st.views[currentAuthUser.uid])) {
+        const { db, ref, set } = window.LaqaaFB;
+        set(ref(db, `stories/${st.id}/views/${currentAuthUser.uid}`), true).catch(() => {});
+      }
+
+      let progress = 0;
+      const activeFill = document.getElementById(`svFill-${viewingIdx}`);
+      storyInterval = setInterval(() => {
+        progress += 2;
+        if (activeFill) activeFill.style.width = progress + '%';
+        if (progress >= 100) nextStory();
+      }, 95);
+    }
+
+    function nextStory() {
+      if (viewingIdx < viewingStories.length - 1) {
+        viewingIdx++;
+        renderStorySlide();
+      } else {
+        closeStoryViewer();
+      }
+    }
+
+    function prevStory() {
+      if (viewingIdx > 0) {
+        viewingIdx--;
+        renderStorySlide();
+      }
+    }
+
+    function closeStoryViewer() {
+      clearInterval(storyInterval);
+      document.getElementById('storyViewerModal').classList.remove('open');
+    }
+
+    function requestDeleteCurrentStory() {
+      const st = viewingStories[viewingIdx];
+      if (!st) return;
+      clearInterval(storyInterval);
+      openConfirmModal('هل أنت متأكد من حذف هذه الحالة؟', async () => {
+        const { db, ref, remove } = window.LaqaaFB;
+        await remove(ref(db, `stories/${st.id}`));
+        closeStoryViewer();
+        Laqaa.toast('تم حذف الحالة', 'fa-trash-can');
+      }, 'حذف الحالة', 'حذف');
+    }
+
+    /* =========================================================
+       2. صندوق إنشاء المنشور (تصميم بشير + ImgBB + Firebase)
+       ========================================================= */
+    let composerImages = []; // [{ file, preview }]
+    let composerBg = '';
+    let composerFeeling = '';
+
+    function updateQuickComposeUI() {
+      const box = document.getElementById('fbComposerAvatar');
+      if (!box) return;
+      if (currentAuthUser) {
+        box.innerHTML = Laqaa.renderAvatarHtml(currentAuthUser.uid, currentProfile || Laqaa.getUser(), { sizeClass: 'w-[42px] h-[42px]', lvlSize: 'xs' });
+      } else {
+        box.innerHTML = `<img src="./logo.png" alt="" class="fb-avatar-circle" />`;
+      }
+    }
+
+    function autoGrow(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    function toggleDrawer(id) {
+      const target = document.getElementById(id);
+      const wasOpen = target.classList.contains('open');
+      document.querySelectorAll('.fb-picker-drawer').forEach((d) => d.classList.remove('open'));
+      if (!wasOpen) target.classList.add('open');
+    }
+
+    function selectBgStyle(bg) {
+      if (composerImages.length > 0 && bg) {
+        Laqaa.toast('احذف الصور أولاً لاستخدام خلفية ملونة');
+        return;
+      }
+      composerBg = bg;
+      const wrap = document.getElementById('composerInputWrap');
+      if (bg) {
+        wrap.classList.add('has-bg');
+        wrap.style.background = bg;
+      } else {
+        wrap.classList.remove('has-bg');
+        wrap.style.background = '';
+      }
+    }
+
+    function selectFeeling(f) {
+      composerFeeling = f;
+      document.getElementById('selectedFeelingLabel').textContent = f;
+      document.getElementById('selectedFeelingBar').style.display = 'block';
+      document.getElementById('feelingPickerDrawer').classList.remove('open');
+    }
+
+    function clearFeeling() {
+      composerFeeling = '';
+      document.getElementById('selectedFeelingBar').style.display = 'none';
+    }
+
+    function handleImagesSelect(event) {
+      const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+      const _vipInf = currentAuthUser ? Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }) : { active: false };
+      const maxImgs = (_vipInf.active && ['monthly', 'yearly', 'permanent'].includes(_vipInf.plan)) ? 6 : 4;
+      const remaining = maxImgs - composerImages.length;
+      if (remaining <= 0) {
+        Laqaa.toast('وصلت للحد الأقصى للصور في هذا المنشور');
+        event.target.value = '';
+        return;
+      }
+      selectBgStyle('');
+      const toAdd = files.slice(0, remaining);
+      if (files.length > remaining) Laqaa.toast('تم أخذ الحد الأقصى المسموح من الصور');
+      toAdd.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          composerImages.push({ file, preview: ev.target.result });
+          renderComposerPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderComposerPreviews() {
+      const box = document.getElementById('composerPreviews');
+      box.innerHTML = composerImages.map((item, i) => `
+        <div class="fb-thumb-item">
+          <img src="${item.preview}" alt="معاينة" />
+          <button type="button" class="fb-thumb-remove" onclick="removeComposerImage(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeComposerImage(idx) {
+      composerImages.splice(idx, 1);
+      renderComposerPreviews();
+    }
+
+    async function publishPost() {
+      if (!currentAuthUser) {
+        Laqaa.toast('يرجى تسجيل الدخول أولاً للنشر');
+        setTimeout(() => { window.location.href = './auth.html'; }, 700);
+        return;
+      }
+      const ta = document.getElementById('postComposerText');
+      const text = ta.value.trim();
+      if (!text && composerImages.length === 0) {
+        Laqaa.toast('اكتب شيئاً أو أضف صورة قبل النشر');
+        return;
+      }
+
+      const btn = document.getElementById('fbPublishPostBtn');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        const uploadedUrls = [];
+        for (let i = 0; i < composerImages.length; i++) {
+          btn.textContent = `${i + 1}/${composerImages.length}`;
+          const up = await window.LaqaaFB.uploadToImgBB(composerImages[i].file);
+          uploadedUrls.push(up.url);
+        }
+
+        const { db, ref, push, awardPoints } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        const category = document.getElementById('fbPostCategory')?.value || 'عام';
+
+        await push(ref(db, 'posts'), {
+          authorUid: currentAuthUser.uid,
+          authorName: u.name || 'عضو',
+          authorAvatar: u.avatar || './logo.png',
+          category,
+          feeling: composerFeeling || '',
+          bgStyle: uploadedUrls.length === 0 ? composerBg : '',
+          text,
+          images: uploadedUrls,
+          image: uploadedUrls[0] || '',
+          edited: false,
+          createdAt: Date.now()
+        });
+
+        const ptRes = await awardPoints(currentAuthUser.uid, 'post');
+        window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'post');
+
+        ta.value = '';
+        ta.style.height = '38px';
+        composerImages = [];
+        renderComposerPreviews();
+        selectBgStyle('');
+        clearFeeling();
+        document.querySelectorAll('.fb-picker-drawer').forEach((d) => d.classList.remove('open'));
+        Laqaa.toast(ptRes?.delta ? `تم نشر منشورك (+${ptRes.delta} نقطة)!` : 'تم نشر منشورك في لقاء العرب!');
+      } catch {
+        Laqaa.toast('حدث خطأ أثناء رفع الصور أو النشر');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'نشر';
+      }
+    }
+
+    /* =========================================================
+       3. شجرة التعليقات والردود المتداخلة (متوافقة مع Firebase)
+       ========================================================= */
+    function buildCommentTree(commentsObj) {
+      if (!commentsObj) return [];
+      const flat = Object.keys(commentsObj)
+        .map((cid) => ({ id: cid, ...commentsObj[cid], replies: [] }))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      const map = new Map(flat.map((c) => [c.id, c]));
+      const roots = [];
+      flat.forEach((c) => {
+        if (c.parentId && map.has(c.parentId)) {
+          map.get(c.parentId).replies.push(c);
+        } else {
+          roots.push(c);
+        }
+      });
+      return roots;
+    }
+
+    function buildCommentsTreeHTML(postId, postAuthorUid, list, isRoyal, depth = 0) {
+      if (!Array.isArray(list) || !list.length) return '';
+      return list.map((node) => {
+        const isReply = depth > 0;
+        const cUser = Laqaa.getLiveUser(node.authorUid, { name: node.authorName, avatar: node.authorAvatar });
+        const cLikes = node.likes || {};
+        const cLikeCount = Object.keys(cLikes).length;
+        const cLiked = Boolean(currentAuthUser && cLikes[currentAuthUser.uid]);
+        const canDel = Boolean(currentAuthUser && (node.authorUid === currentAuthUser.uid || postAuthorUid === currentAuthUser.uid || isStaff()));
+        const isReplyBoxOpen = openReplyBoxKey === `${postId}_${node.id}`;
+        const avatarClass = isReply ? 'fb-reply-avatar' : 'fb-comment-avatar';
+
+        const mentionHTML = node.replyToName
+          ? `<span class="fb-reply-mention-tag">@${escapeHtml(node.replyToName)}</span>`
+          : '';
+
+        const threadClass = depth >= 2 ? 'fb-replies-thread max-depth' : 'fb-replies-thread';
+        const childrenHTML = node.replies && node.replies.length
+          ? `<div class="${threadClass}">${buildCommentsTreeHTML(postId, postAuthorUid, node.replies, isRoyal, depth + 1)}</div>`
+          : '';
+
+        const bubbleStyle = isRoyal ? 'background: rgba(255,255,255,0.08);' : '';
+        const textStyle = isRoyal ? 'color: #f1f5f9;' : '';
+
+        return `
+          <div class="fb-comment-node" id="cnode-${postId}-${node.id}">
+            <div class="fb-comment-row">
+              <a href="./profile.html?uid=${encodeURIComponent(node.authorUid || '')}" class="shrink-0">
+                <img src="${escapeHtml(cUser.avatar)}" onerror="this.src='./logo.png'" class="${avatarClass}" alt="" />
+              </a>
+              <div class="fb-comment-body-wrap">
+                <div class="fb-comment-bubble" style="${bubbleStyle}">
+                  <div class="fb-comment-author">
+                    ${Laqaa.renderNameHtml(node.authorUid, cUser, { href: `./profile.html?uid=${encodeURIComponent(node.authorUid || '')}`, style: isRoyal ? 'color:#fde047' : 'color:var(--text-main)' })}
+                  </div>
+                  <div class="fb-comment-text" style="${textStyle}">${mentionHTML}${escapeHtml(node.text)}</div>
+                </div>
+                <div class="fb-comment-meta-actions" style="${isRoyal ? 'color:#cbd5e1;' : ''}">
+                  <span>${timeAgo(node.createdAt)}</span>
+                  <button type="button" class="fb-meta-action-btn ${cLiked ? 'liked' : ''}" onclick="toggleCommentLike('${postId}', '${node.id}')">
+                    أعجبني${cLikeCount > 0 ? ` (${cLikeCount})` : ''}
+                  </button>
+                  <button type="button" class="fb-meta-action-btn" onclick="toggleReplyBox('${postId}', '${node.id}')">رد</button>
+                  ${canDel ? `<button type="button" class="fb-meta-action-btn delete-btn" onclick="requestDeleteComment('${postId}', '${node.id}', ${isReply})">حذف</button>` : ''}
+                </div>
+
+                <div class="fb-inline-reply-box ${isReplyBoxOpen ? 'open' : ''}">
+                  <input type="text" class="fb-comment-input-field" id="reply-input-${postId}-${node.id}"
+                    placeholder="اكتب رداً على ${escapeHtml(cUser.name)}..."
+                    onkeydown="if(event.key==='Enter') submitReply('${postId}', '${node.id}')" />
+                  <button type="button" class="fb-send-icon-btn" onclick="submitReply('${postId}', '${node.id}')" title="إرسال الرد">
+                    <svg class="fb-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            ${childrenHTML}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       4. عرض المنشورات (تصميم بشير + حفاظ على المسودات أثناء التحديث)
+       ========================================================= */
+    function getUserReactionForPost(post) {
+      if (!currentAuthUser || !post.likes) return null;
+      const val = post.likes[currentAuthUser.uid];
+      if (!val) return null;
+      if (typeof val === 'string' && REACTIONS_MAP[val]) return val;
+      const localMap = getLocalReactions();
+      if (localMap[post.id] && REACTIONS_MAP[localMap[post.id]]) return localMap[post.id];
+      return 'like';
+    }
+
+    function buildPostImagesHtml(post) {
+      const imgs = Array.isArray(post.images) && post.images.length ? post.images : (post.image ? [post.image] : []);
       if (!imgs.length) return '';
       if (imgs.length === 1) {
-        return `
-          <div onclick="openPostGallery('${p.id}', 0)" class="rounded-2xl overflow-hidden mb-3 cursor-pointer border bg-slate-900/5" style="border-color: var(--border-soft)">
-            <img src="${imgs[0]}" loading="lazy" alt="" class="w-full max-h-[290px] object-cover hover:opacity-95 transition" />
-          </div>`;
+        return `<div class="fb-images-grid fb-grid-1"><img src="${escapeHtml(imgs[0])}" loading="lazy" onclick="openLightbox('${post.id}', 0)" alt="صورة" /></div>`;
       }
       if (imgs.length === 2) {
         return `
-          <div class="grid grid-cols-2 gap-1.5 mb-3">
-            ${imgs.map((src, i) => `
-              <div onclick="openPostGallery('${p.id}', ${i})" class="aspect-[4/4] rounded-2xl overflow-hidden cursor-pointer border" style="border-color: var(--border-soft)">
-                <img src="${src}" loading="lazy" alt="" class="w-full h-full object-cover" />
-              </div>`).join('')}
+          <div class="fb-images-grid fb-grid-2">
+            <img src="${escapeHtml(imgs[0])}" loading="lazy" onclick="openLightbox('${post.id}', 0)" alt="صورة 1" />
+            <img src="${escapeHtml(imgs[1])}" loading="lazy" onclick="openLightbox('${post.id}', 1)" alt="صورة 2" />
           </div>`;
       }
       if (imgs.length === 3) {
         return `
-          <div class="grid grid-cols-2 gap-1.5 mb-3">
-            <div onclick="openPostGallery('${p.id}', 0)" class="col-span-2 aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer border" style="border-color: var(--border-soft)">
-              <img src="${imgs[0]}" loading="lazy" alt="" class="w-full h-full object-cover" />
-            </div>
-            <div onclick="openPostGallery('${p.id}', 1)" class="aspect-square rounded-2xl overflow-hidden cursor-pointer border" style="border-color: var(--border-soft)">
-              <img src="${imgs[1]}" loading="lazy" alt="" class="w-full h-full object-cover" />
-            </div>
-            <div onclick="openPostGallery('${p.id}', 2)" class="aspect-square rounded-2xl overflow-hidden cursor-pointer border" style="border-color: var(--border-soft)">
-              <img src="${imgs[2]}" loading="lazy" alt="" class="w-full h-full object-cover" />
+          <div class="fb-images-grid fb-grid-3">
+            <img class="fb-grid-3-main" src="${escapeHtml(imgs[0])}" loading="lazy" onclick="openLightbox('${post.id}', 0)" alt="صورة 1" />
+            <div class="fb-grid-3-side">
+              <img src="${escapeHtml(imgs[1])}" loading="lazy" onclick="openLightbox('${post.id}', 1)" alt="صورة 2" />
+              <img src="${escapeHtml(imgs[2])}" loading="lazy" onclick="openLightbox('${post.id}', 2)" alt="صورة 3" />
             </div>
           </div>`;
       }
-      const extraCount = imgs.length - 4;
+      const extra = imgs.length - 4;
       return `
-        <div class="grid grid-cols-2 gap-1.5 mb-3">
+        <div class="fb-images-grid fb-grid-multi">
           ${imgs.slice(0, 4).map((src, i) => `
-            <div onclick="openPostGallery('${p.id}', ${i})" class="relative aspect-square rounded-2xl overflow-hidden cursor-pointer border" style="border-color: var(--border-soft)">
-              <img src="${src}" loading="lazy" alt="" class="w-full h-full object-cover" />
-              ${i === 3 && extraCount > 0 ? `<div class="absolute inset-0 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center text-white text-[18px] font-extrabold">+${extraCount}</div>` : ''}
-            </div>`).join('')}
+            <div class="fb-grid-multi-cell" onclick="openLightbox('${post.id}', ${i})">
+              <img src="${escapeHtml(src)}" loading="lazy" alt="صورة" />
+              ${i === 3 && extra > 0 ? `<div class="fb-more-imgs-overlay">+${extra}</div>` : ''}
+            </div>
+          `).join('')}
         </div>`;
     }
 
-    function updateQuickComposeUI() {
-      const box = document.getElementById('quickComposeAvatar');
-      if (!box) return;
-      if (currentAuthUser) {
-        box.innerHTML = Laqaa.renderAvatarHtml(currentAuthUser.uid, currentProfile || Laqaa.getUser(), { sizeClass: 'w-10 h-10', lvlSize: 'xs' });
-      } else {
-        box.innerHTML = `<img src="./logo.png" alt="" class="w-10 h-10 rounded-full object-cover border border-slate-200" />`;
+    function buildPostHTML(p) {
+      const likesObj = p.likes || {};
+      const likesCount = Object.keys(likesObj).length;
+      const userReaction = getUserReactionForPost(p);
+      const reactInfo = userReaction ? REACTIONS_MAP[userReaction] : null;
+
+      const totalComments = p.comments ? Object.keys(p.comments).length : 0;
+      const isCommentsOpen = openCommentPostIds.has(p.id);
+      const isExpanded = expandedPostIds.has(p.id);
+      const isSaved = getSavedPostIds().includes(p.id);
+      const isOwn = currentAuthUser && p.authorUid === currentAuthUser.uid;
+      const staff = isStaff();
+
+      const liveAuthor = Laqaa.getLiveUser(p.authorUid, { name: p.authorName, avatar: p.authorAvatar });
+      const vipCardCls = Laqaa.getVipCardClass(p.authorUid, liveAuthor);
+      const isRoyal = liveAuthor.rank.isVip && liveAuthor.rank.vip.tier === 'royal';
+      const roleOrVipTag = liveAuthor.rank.isVip
+        ? Laqaa.renderVipPillHtml(p.authorUid, liveAuthor)
+        : (liveAuthor.rank.isStaff ? Laqaa.renderRolePillHtml(p.authorUid, liveAuthor) : '');
+
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      const fullText = String(p.text || '');
+      let textHTML = '';
+
+      if (fullText) {
+        if (p.bgStyle && imgs.length === 0) {
+          textHTML = `<div class="fb-post-text-bg" style="background:${escapeHtml(p.bgStyle)};">${escapeHtml(fullText).replace(/\n/g, '<br>')}</div>`;
+        } else {
+          const limit = 140;
+          const isLong = fullText.length > limit;
+          const textColorStyle = isRoyal ? 'color: #f5efe2;' : '';
+          if (isLong && !isExpanded) {
+            const shortText = escapeHtml(fullText.slice(0, limit)).replace(/\n/g, '<br>');
+            textHTML = `
+              <div class="fb-post-text" style="${textColorStyle}">
+                ${shortText}...
+                <button type="button" class="fb-read-more-btn" onclick="toggleExpandPost('${p.id}')">عرض المزيد</button>
+              </div>`;
+          } else if (isLong && isExpanded) {
+            const fullEscaped = escapeHtml(fullText).replace(/\n/g, '<br>');
+            textHTML = `
+              <div class="fb-post-text" style="${textColorStyle}">
+                ${fullEscaped}
+                <button type="button" class="fb-read-more-btn" onclick="toggleExpandPost('${p.id}')">عرض أقل</button>
+              </div>`;
+          } else {
+            textHTML = `<div class="fb-post-text" style="${textColorStyle}">${escapeHtml(fullText).replace(/\n/g, '<br>')}</div>`;
+          }
+        }
       }
+
+      const imagesHTML = buildPostImagesHtml(p);
+
+      const likeBtnContent = reactInfo
+        ? `<span style="font-size:16px;">${reactInfo.emoji}</span> <span style="color:${reactInfo.color};">${reactInfo.label}</span>`
+        : `<svg class="fb-ico" viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg> <span>أعجبني</span>`;
+
+      let commentsDrawerHTML = '';
+      if (isCommentsOpen) {
+        const tree = buildCommentTree(p.comments);
+        const commentsTreeHTML = buildCommentsTreeHTML(p.id, p.authorUid, tree, isRoyal, 0);
+        const myAvatar = (currentProfile?.avatar || Laqaa.getUser()?.avatar || './logo.png');
+
+        commentsDrawerHTML = `
+          <div class="fb-comments-drawer open" id="comments-sec-${p.id}">
+            <div>
+              ${commentsTreeHTML || '<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:6px 0;">لا توجد تعليقات بعد، اكتب أول تعليق!</div>'}
+            </div>
+            <div class="fb-comment-input-row">
+              <img src="${escapeHtml(myAvatar)}" onerror="this.src='./logo.png'" class="fb-comment-avatar" alt="" />
+              <input type="text" class="fb-comment-input-field" id="comment-input-${p.id}" placeholder="اكتب تعليقاً..."
+                onkeydown="if(event.key==='Enter') submitComment('${p.id}')" />
+              <button type="button" class="fb-send-icon-btn" onclick="submitComment('${p.id}')" title="إرسال التعليق">
+                <svg class="fb-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </button>
+            </div>
+          </div>`;
+      }
+
+      let dropdownItems = `
+        <button type="button" onclick="toggleSavePost('${p.id}')">
+          <span>🔖</span> ${isSaved ? 'إزالة من المحفوظات' : 'حفظ المنشور'}
+        </button>
+        <button type="button" onclick="copyPostText('${p.id}')">
+          <span>📋</span> نسخ النص
+        </button>
+      `;
+
+      if (isOwn) {
+        dropdownItems += `
+          <button type="button" onclick="openEditPost('${p.id}')">
+            <span>✏️</span> تعديل النص
+          </button>
+          <button type="button" class="danger-item" onclick="requestDeletePost('${p.id}', false)">
+            <span>🗑️</span> حذف المنشور
+          </button>`;
+      } else {
+        dropdownItems += `
+          <button type="button" onclick="openReportPostModal('${p.id}')">
+            <span>🚩</span> الإبلاغ عن المنشور
+          </button>
+          <button type="button" onclick="hidePost('${p.id}')">
+            <span>👁️‍🗨️</span> إخفاء المنشور
+          </button>`;
+        if (staff) {
+          dropdownItems += `
+            <button type="button" class="danger-item" onclick="requestDeletePost('${p.id}', true)">
+              <span>🛡️</span> حذف (صلاحية الإشراف)
+            </button>`;
+        }
+      }
+
+      return `
+        <article class="fb-glass-card ${vipCardCls} animate-fade-in" id="post-${p.id}">
+          <div class="fb-post-header">
+            <a href="./profile.html?uid=${encodeURIComponent(p.authorUid || '')}" class="fb-post-author-info">
+              ${Laqaa.renderAvatarHtml(p.authorUid, { name: p.authorName, avatar: p.authorAvatar }, { sizeClass: 'w-[42px] h-[42px]', showOnline: true })}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${Laqaa.renderNameHtml(p.authorUid, { name: p.authorName }, { className: 'text-[14.5px] font-extrabold leading-tight', style: isRoyal ? 'color:#fde047' : 'color:var(--text-main)' })}
+                  ${roleOrVipTag}
+                  ${p.feeling ? `<span class="fb-post-feeling-tag">• ${escapeHtml(p.feeling)}</span>` : ''}
+                </div>
+                <div class="fb-post-time" style="${isRoyal ? 'color:#cbd5e1;' : ''}">
+                  <span>${timeAgo(p.createdAt)}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(p.category || 'عام')}</span>
+                  <span>🌐</span>
+                  ${p.edited ? `<span style="color:${isRoyal ? '#fde047' : 'var(--fb-primary)'}; font-weight:700;">• معدّل</span>` : ''}
+                </div>
+              </div>
+            </a>
+
+            <button type="button" class="fb-post-menu-btn" onclick="togglePostDropdown('${p.id}')" title="خيارات المنشور"
+              style="${isRoyal ? 'color:#fde047;' : ''}">
+              <svg class="fb-ico" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </button>
+
+            <div class="fb-post-dropdown" id="dropdown-${p.id}">
+              ${dropdownItems}
+            </div>
+          </div>
+
+          ${textHTML}
+          ${imagesHTML}
+
+          <div class="fb-post-stats" style="${isRoyal ? 'color:#e2e8f0; border-color:rgba(255,255,255,0.12);' : ''}">
+            <div class="fb-likes-summary">
+              <span class="fb-like-pill-icon">${reactInfo ? reactInfo.emoji : '👍'}</span>
+              <span>${formatArabicNumber(likesCount)}</span>
+            </div>
+            <div class="fb-stats-comments-trigger" onclick="toggleCommentsDrawer('${p.id}', false)">
+              <span>${totalComments} تعليق</span>
+            </div>
+          </div>
+
+          <div class="fb-post-actions">
+            <div class="fb-reactions-bar" id="reactions-bar-${p.id}">
+              <button type="button" class="fb-reaction-choice" onclick="setPostReaction('${p.id}', 'like')">👍</button>
+              <button type="button" class="fb-reaction-choice" onclick="setPostReaction('${p.id}', 'love')">❤️</button>
+              <button type="button" class="fb-reaction-choice" onclick="setPostReaction('${p.id}', 'haha')">😂</button>
+              <button type="button" class="fb-reaction-choice" onclick="setPostReaction('${p.id}', 'wow')">😮</button>
+              <button type="button" class="fb-reaction-choice" onclick="setPostReaction('${p.id}', 'sad')">😢</button>
+              <button type="button" class="fb-reaction-choice" onclick="setPostReaction('${p.id}', 'angry')">😡</button>
+            </div>
+
+            <button type="button" class="fb-action-btn ${reactInfo ? 'reacted' : ''}"
+              style="${isRoyal && !reactInfo ? 'color:#f1f5f9;' : ''}"
+              onmousedown="startReactionHold('${p.id}', event)"
+              onmouseup="cancelReactionHold()"
+              onmouseleave="cancelReactionHold()"
+              ontouchstart="startReactionHold('${p.id}', event)"
+              ontouchmove="handleReactionTouchMove(event)"
+              ontouchend="cancelReactionHold()"
+              ontouchcancel="cancelReactionHold()"
+              oncontextmenu="return false;"
+              onclick="handleLikeClick('${p.id}')">
+              ${likeBtnContent}
+            </button>
+
+            <button type="button" class="fb-action-btn ${isCommentsOpen ? 'reacted' : ''}"
+              style="${isRoyal && !isCommentsOpen ? 'color:#f1f5f9;' : ''}"
+              onclick="toggleCommentsDrawer('${p.id}', true)">
+              <svg class="fb-ico" viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+              <span>تعليق</span>
+            </button>
+
+            <button type="button" class="fb-action-btn"
+              style="${isRoyal ? 'color:#f1f5f9;' : ''}"
+              onclick="sharePost('${p.id}')">
+              <svg class="fb-ico" viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>
+              <span>مشاركة</span>
+            </button>
+          </div>
+
+          ${commentsDrawerHTML}
+        </article>
+      `;
     }
 
     function renderPosts() {
+      // حفظ مسودات التعليقات والردود وموضع التركيز قبل إعادة الرسم
+      const drafts = {};
+      const activeId = document.activeElement?.id || '';
+      feedList.querySelectorAll('input[id^="comment-input-"], input[id^="reply-input-"]').forEach((inp) => {
+        if (inp.value) drafts[inp.id] = inp.value;
+      });
+
       let list = allPosts.filter((p) => !hiddenPostIds.has(p.id));
       if (activeTab === 'الرائج') {
         list = [...list].sort((a, b) => Object.keys(b.likes || {}).length - Object.keys(a.likes || {}).length);
@@ -631,7 +2206,7 @@
 
       if (!list.length) {
         feedList.innerHTML = `
-          <div class="leqaa-card p-8 text-center">
+          <div class="fb-glass-card p-8 text-center">
             <i class="fa-regular fa-newspaper text-[28px] text-slate-400 mb-2 block"></i>
             <div class="text-[13px] font-bold" style="color: var(--text-main)">لا توجد منشورات في قسم ${escapeHtml(activeTab)} حالياً</div>
             <p class="text-[11.5px] mt-1" style="color: var(--text-muted)">كن أول من يشارك بمنشور جديد في المجتمع</p>
@@ -639,354 +2214,217 @@
         return;
       }
 
-      feedList.innerHTML = list.map((p) => {
-        const likesObj = p.likes || {};
-        const likesCount = Object.keys(likesObj).length;
-        const isLiked = currentAuthUser && likesObj[currentAuthUser.uid];
-        const commentsArr = p.comments ? Object.keys(p.comments).map((cid) => ({ id: cid, ...p.comments[cid] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
-        const commentsCount = commentsArr.length;
-        const latestComment = commentsCount ? commentsArr[commentsCount - 1] : null;
+      feedList.innerHTML = list.map((p) => buildPostHTML(p)).join('');
 
-        const badgeLabel = BADGE_MAP[p.category] || 'منشور جديد';
-        const liveAuthor = Laqaa.getLiveUser(p.authorUid, { name: p.authorName, avatar: p.authorAvatar });
-        const vipCardCls = Laqaa.getVipCardClass(p.authorUid, liveAuthor);
-        const isRoyal = liveAuthor.rank.isVip && liveAuthor.rank.vip.tier === 'royal';
-
-        const editedTag = p.edited
-          ? `<span class="text-[10px] font-bold" style="color: ${isRoyal ? '#fde047' : 'var(--primary)'}">• معدّل</span>`
-          : '';
-
-        const roleOrVipTag = liveAuthor.rank.isVip
-          ? Laqaa.renderVipPillHtml(p.authorUid, liveAuthor)
-          : (liveAuthor.rank.isStaff ? Laqaa.renderRolePillHtml(p.authorUid, liveAuthor) : '');
-
-        const mediaHtml = buildPostMediaHtml(p);
-
-        const previewCommentHtml = latestComment
-          ? `<button type="button" onclick="openComments('${p.id}')"
-               class="w-full text-right mt-2 px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer transition"
-               style="${isRoyal ? 'background: rgba(255,255,255,0.05); border-color: rgba(234,179,8,0.22);' : 'background: var(--surface-soft); border-color: var(--border-soft);'}">
-               <i class="fa-solid fa-comment-dots text-[11px] shrink-0" style="color: ${isRoyal ? '#fbbf24' : 'var(--primary)'}"></i>
-               <span class="text-[11.5px] truncate flex-1" style="color: ${isRoyal ? '#e2e8f0' : 'var(--text-body)'}">
-                 <strong style="color: ${isRoyal ? '#fde047' : 'var(--text-main)'}">${escapeHtml(Laqaa.getLiveUser(latestComment.authorUid, { name: latestComment.authorName }).name)}:</strong>
-                 ${escapeHtml(latestComment.text)}
-               </span>
-             </button>`
-          : '';
-
-        const savedPosts = JSON.parse(localStorage.getItem('leqaa_saved_posts') || '[]');
-        const isSaved = savedPosts.includes(p.id);
-        const fullText = String(p.text || '');
-        const isLongText = fullText.length > 140;
-        const shortPart = isLongText ? escapeHtml(fullText.slice(0, 140)) : escapeHtml(fullText);
-        const extraPart = isLongText ? escapeHtml(fullText.slice(140)) : '';
-        const textBlockHtml = fullText ? `
-          <div class="mt-3 text-[14.5px] leading-[1.72] vip-body-text break-words" style="color: ${isRoyal ? '#f5efe2' : 'var(--text-main)'}">
-            <p class="whitespace-pre-line">${shortPart}${isLongText ? `<span id="more-${p.id}" class="hidden">${extraPart}</span>` : ''}</p>
-            ${isLongText ? `<button type="button" onclick="togglePostMore('${p.id}', this)" class="text-[#2563eb] font-bold text-[13px] mt-0.5 hover:underline cursor-pointer">عرض المزيد...</button>` : ''}
-          </div>` : '';
-
-        const inlineCommentsHtml = commentsArr.slice(-1).map((c) => renderCommentCardHtml(p.id, p.authorUid, c, isRoyal, false)).join('');
-
-        return `
-          <article class="leqaa-card feed-post-card !rounded-[24px] ${vipCardCls} p-4 animate-fade-in">
-            <!-- Header -->
-            <header class="flex items-center justify-between gap-2">
-              <a href="./profile.html?uid=${encodeURIComponent(p.authorUid || '')}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
-                ${Laqaa.renderAvatarHtml(p.authorUid, { name: p.authorName, avatar: p.authorAvatar }, { sizeClass: 'w-[44px] h-[44px]', showOnline: true })}
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${Laqaa.renderNameHtml(p.authorUid, { name: p.authorName }, { className: 'text-[14.5px] font-extrabold leading-tight', style: 'color: var(--text-main)' })}
-                    ${roleOrVipTag}
-                  </div>
-                  <div class="vip-muted-text text-[11.5px] mt-0.5 flex items-center gap-1.5 flex-wrap" style="color: var(--text-muted)">
-                    <span>${timeAgo(p.createdAt)}</span>
-                    <span>•</span>
-                    <span class="font-semibold">${escapeHtml(p.category || 'عام')}</span>
-                    <i class="fa-solid fa-earth-americas text-[10.5px] opacity-70"></i>
-                    ${editedTag}
-                  </div>
-                </div>
-              </a>
-
-              <button type="button" onclick="openPostOptions('${p.id}')" aria-label="خيارات المنشور"
-                class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition cursor-pointer"
-                style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isRoyal ? '#fde047' : 'var(--text-main)'}">
-                <i class="fa-solid fa-ellipsis-vertical text-[14px]"></i>
-              </button>
-            </header>
-
-            <!-- Body Text -->
-            ${textBlockHtml}
-
-            <!-- Media Grid -->
-            <div class="mt-3">${mediaHtml}</div>
-
-            <!-- Interactive Pill Footer -->
-            <div class="flex items-center justify-between mt-3">
-              <div class="inline-flex items-center gap-4 rounded-full px-4 py-2" style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}">
-                <button type="button" onclick="togglePostLike('${p.id}')"
-                  class="flex items-center gap-1.5 font-bold text-[13px] active:scale-95 transition cursor-pointer"
-                  style="color: ${isLiked ? '#f43f5e' : (isRoyal ? '#f8fafc' : 'var(--text-main)')}">
-                  <i class="${isLiked ? 'fa-solid text-rose-500' : 'fa-regular'} fa-heart text-[15px]"></i>
-                  <span dir="ltr">${likesCount}</span>
-                </button>
-
-                <button type="button" onclick="openComments('${p.id}')"
-                  class="flex items-center gap-1.5 font-bold text-[13px] active:scale-95 transition cursor-pointer"
-                  style="color: ${isRoyal ? '#f8fafc' : 'var(--text-main)'}">
-                  <i class="fa-solid fa-comment text-[14px]"></i>
-                  <span dir="ltr">${commentsCount}</span>
-                </button>
-
-                <button type="button" onclick="Laqaa.copyText(window.location.href, 'تم نسخ رابط المنشور للمشاركة')"
-                  class="flex items-center gap-1.5 font-bold text-[13px] active:scale-95 transition cursor-pointer"
-                  style="color: ${isRoyal ? '#f8fafc' : 'var(--text-main)'}">
-                  <i class="fa-solid fa-paper-plane text-[13.5px]"></i>
-                </button>
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="handlePostReportClick('${p.id}')" aria-label="الإبلاغ عن المنشور" title="الإبلاغ عن المنشور"
-                  class="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition cursor-pointer"
-                  style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isRoyal ? '#fbbf24' : '#d97706'}">
-                  <i class="fa-regular fa-flag text-[13.5px]"></i>
-                </button>
-                <button type="button" onclick="toggleSavePost('${p.id}')" aria-label="حفظ المنشور" title="حفظ المنشور"
-                  class="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition cursor-pointer"
-                  style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isSaved ? '#2563eb' : (isRoyal ? '#fde047' : 'var(--text-main)')}">
-                  <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-[14px]"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- Inline Comment Preview (1 latest) + Quick Comment Box -->
-            <div class="vip-divider mt-3 pt-2.5 border-t space-y-2.5" style="border-color: var(--border-soft)">
-              ${inlineCommentsHtml ? `<div class="space-y-2">${inlineCommentsHtml}</div>` : ''}
-              ${commentsCount > 1 ? `<button type="button" onclick="openComments('${p.id}')" class="text-[11.5px] font-bold text-[#2563eb] hover:underline cursor-pointer">عرض كل التعليقات (${commentsCount})</button>` : ''}
-              <form onsubmit="submitInlineComment(event, '${p.id}')" class="flex items-center gap-2 w-full">
-                <input id="inline-cinput-${p.id}" type="text" name="ctext" autocomplete="off" placeholder="اكتب تعليقاً..."
-                  class="flex-1 min-w-0 h-9 rounded-full px-3.5 text-[12.5px] outline-none border border-transparent focus:border-blue-400/50 transition"
-                  style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isRoyal ? '#f8fafc' : 'var(--text-main)'}" />
-                <button type="submit"
-                  class="shrink-0 h-9 px-3.5 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[12px] font-bold whitespace-nowrap transition cursor-pointer">
-                  إرسال
-                </button>
-              </form>
-            </div>
-          </article>`;
-      }).join('');
+      Object.keys(drafts).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = drafts[id];
+      });
+      if (activeId && (activeId.startsWith('comment-input-') || activeId.startsWith('reply-input-'))) {
+        const el = document.getElementById(activeId);
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      }
     }
 
-    // Three-Dots Post Options
-    window.openPostOptions = (postId) => {
-      const p = allPosts.find((x) => x.id === postId);
-      if (!p) return;
-      activeManagePostId = postId;
-      const isOwn = currentAuthUser && p.authorUid === currentAuthUser.uid;
-      const staff = isStaff();
+    /* =========================================================
+       5. تفاعلات المنشورات والتعليقات والردود
+       ========================================================= */
+    function toggleExpandPost(postId) {
+      if (expandedPostIds.has(postId)) expandedPostIds.delete(postId);
+      else expandedPostIds.add(postId);
+      renderPosts();
+    }
 
-      let html = '';
-      if (isOwn) {
-        html += `
-          <button type="button" onclick="openEditPostModal('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-blue-50 text-[#2463eb] text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
-            <i class="fa-solid fa-pen-to-square w-4 text-center"></i><span>تعديل المنشور</span>
-          </button>
-          <button type="button" onclick="openDeletePostModal('${p.id}', false)" class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 text-red-600 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
-            <i class="fa-solid fa-trash-can w-4 text-center"></i><span>حذف المنشور</span>
-          </button>`;
+    function toggleCommentsDrawer(postId, shouldFocusInput) {
+      if (openCommentPostIds.has(postId)) openCommentPostIds.delete(postId);
+      else openCommentPostIds.add(postId);
+      renderPosts();
+      if (openCommentPostIds.has(postId) && shouldFocusInput) {
+        setTimeout(() => {
+          const inp = document.getElementById(`comment-input-${postId}`);
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    // الضغط المطول لفتح شريط التفاعلات الـ 6
+    let holdTimer = null;
+    let holdTriggered = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    function startReactionHold(postId, event) {
+      holdTriggered = false;
+      clearTimeout(holdTimer);
+      if (event && event.touches && event.touches.length > 0) {
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+      }
+      holdTimer = setTimeout(() => {
+        holdTriggered = true;
+        document.querySelectorAll('.fb-reactions-bar').forEach((b) => b.classList.remove('open'));
+        const bar = document.getElementById(`reactions-bar-${postId}`);
+        if (bar) bar.classList.add('open');
+      }, 380);
+    }
+
+    function handleReactionTouchMove(event) {
+      if (!holdTimer || !event.touches || event.touches.length === 0) return;
+      const dx = Math.abs(event.touches[0].clientX - touchStartX);
+      const dy = Math.abs(event.touches[0].clientY - touchStartY);
+      if (dx > 8 || dy > 8) cancelReactionHold();
+    }
+
+    function cancelReactionHold() {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+
+    async function handleLikeClick(postId) {
+      if (holdTriggered) { holdTriggered = false; return; }
+      const bar = document.getElementById(`reactions-bar-${postId}`);
+      if (bar && bar.classList.contains('open')) {
+        bar.classList.remove('open');
+        return;
+      }
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للتفاعل');
+      const p = allPosts.find((x) => x.id === postId);
+      const hasLiked = Boolean(p && p.likes && p.likes[currentAuthUser.uid]);
+      if (hasLiked) {
+        const { db, ref, remove } = window.LaqaaFB;
+        setLocalReaction(postId, null);
+        await remove(ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`));
       } else {
-        html += `
-          <button type="button" onclick="openReportPostModal('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 text-amber-700 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
-            <i class="fa-solid fa-flag w-4 text-center"></i><span>الإبلاغ عن المنشور</span>
-          </button>
-          <button type="button" onclick="hidePost('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 text-slate-700 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
-            <i class="fa-regular fa-eye-slash w-4 text-center"></i><span>إخفاء المنشور</span>
-          </button>`;
-        if (staff) {
-          html += `
-            <button type="button" onclick="openDeletePostModal('${p.id}', true)" class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[13px] font-bold flex items-center gap-2.5 cursor-pointer">
-              <i class="fa-solid fa-shield-halved w-4 text-center"></i><span>حذف المنشور (صلاحية الإشراف)</span>
-            </button>`;
-        }
+        await setPostReaction(postId, 'like');
+      }
+    }
+
+    async function setPostReaction(postId, reactionKey) {
+      document.querySelectorAll('.fb-reactions-bar').forEach((b) => b.classList.remove('open'));
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للتفاعل');
+      const { db, ref, set, sendNotification, awardLikeOnce } = window.LaqaaFB;
+      const p = allPosts.find((x) => x.id === postId);
+      const wasLiked = Boolean(p && p.likes && p.likes[currentAuthUser.uid]);
+      const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
+
+      setLocalReaction(postId, reactionKey);
+      try {
+        await set(r, reactionKey);
+      } catch {
+        // توافق تلقائي إذا كانت قواعد Firebase تقبل القيمة المنطقية true فقط
+        await set(r, true);
       }
 
-      html += `
-        <button type="button" onclick="copyPostText('${p.id}')" class="w-full py-2.5 px-3.5 rounded-xl border text-[13px] font-bold flex items-center gap-2.5 cursor-pointer" style="background: var(--surface-soft); border-color: var(--border); color: var(--text-body)">
-          <i class="fa-regular fa-copy w-4 text-center"></i><span>نسخ النص</span>
-        </button>`;
-
-      document.getElementById('postOptionsList').innerHTML = html;
-      openSheet('postOptionsSheet');
-    };
-
-    window.copyPostText = (id) => {
-      const p = allPosts.find((x) => x.id === id);
-      if (p) Laqaa.copyText(p.text, 'تم نسخ نص المنشور');
-      closeSheet('postOptionsSheet');
-    };
-
-    window.hidePost = (id) => {
-      hiddenPostIds.add(id);
-      closeSheet('postOptionsSheet');
-      renderPosts();
-      Laqaa.toast('تم إخفاء المنشور');
-    };
-
-    window.openEditPostModal = (id) => {
-      const p = allPosts.find((x) => x.id === id);
-      if (!p) return;
-      activeManagePostId = id;
-      closeSheet('postOptionsSheet');
-      document.getElementById('editPostCategory').value = p.category || 'عام';
-      document.getElementById('editPostInput').value = p.text || '';
-      openSheet('editPostModal');
-    };
-
-    document.getElementById('saveEditPostBtn').addEventListener('click', async () => {
-      const text = document.getElementById('editPostInput').value.trim();
-      const category = document.getElementById('editPostCategory').value;
-      if (!text || !activeManagePostId) return Laqaa.toast('يرجى كتابة نص المنشور');
-      const { db, ref, update } = window.LaqaaFB;
-      await update(ref(db, `posts/${activeManagePostId}`), { text, category, edited: true });
-      closeSheet('editPostModal');
-      Laqaa.toast('تم حفظ تعديلات المنشور');
-    });
-
-    window.openDeletePostModal = (id, byStaff) => {
-      activeManagePostId = id;
-      closeSheet('postOptionsSheet');
-      document.getElementById('deletePostTitle').textContent = byStaff ? 'حذف المنشور (صلاحية الإشراف)' : 'حذف المنشور';
-      openSheet('deletePostModal');
-    };
-
-    document.getElementById('confirmDeletePostBtn').addEventListener('click', async () => {
-      if (!activeManagePostId) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `posts/${activeManagePostId}`));
-      closeSheet('deletePostModal');
-      Laqaa.toast('تم حذف المنشور بنجاح');
-    });
-
-    function renderReportReasons() {
-      document.getElementById('reportReasonsList').innerHTML = REPORT_REASONS.map((r) => `
-        <button type="button" onclick="pickReportReason('${r}')" class="px-3 py-1.5 rounded-full text-[11.5px] font-bold border cursor-pointer ${r === selectedReportReason ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-200'}" style="${r === selectedReportReason ? '' : 'background: var(--surface-soft); color: var(--text-body)'}">${r}</button>
-      `).join('');
+      if (!wasLiked && p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
+        const me = Laqaa.getUser();
+        await awardLikeOnce(`posts/${postId}`, p.authorUid);
+        await sendNotification(p.authorUid, {
+          type: 'like',
+          text: `تفاعل ${me.name || 'عضو'} (${REACTIONS_MAP[reactionKey]?.emoji || '👍'}) مع منشورك في المجتمع`,
+          link: './index.html'
+        });
+      }
     }
-    window.pickReportReason = (r) => { selectedReportReason = r; renderReportReasons(); };
 
-    window.openReportPostModal = (id) => {
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإبلاغ');
-      activeManagePostId = id;
-      selectedReportReason = REPORT_REASONS[0];
-      document.getElementById('reportDetailsInput').value = '';
-      closeSheet('postOptionsSheet');
-      renderReportReasons();
-      openSheet('reportPostModal');
-    };
-
-    document.getElementById('submitReportBtn').addEventListener('click', async () => {
-      const p = allPosts.find((x) => x.id === activeManagePostId);
-      if (!p || !currentAuthUser) return;
-      const { db, ref, push } = window.LaqaaFB;
-      const me = Laqaa.getUser();
-      const extra = document.getElementById('reportDetailsInput').value.trim();
-      await push(ref(db, 'reports'), {
-        source: 'المجتمع',
-        reporterUid: currentAuthUser.uid,
-        reporterName: me.name || 'عضو',
-        reportedName: p.authorName || 'عضو',
-        reason: selectedReportReason + (extra ? ` (${extra})` : ''),
-        snippet: p.text || '',
-        status: 'open',
-        createdAt: Date.now()
-      });
-      closeSheet('reportPostModal');
-      Laqaa.toast('تم إرسال البلاغ لإدارة لقاء العرب');
-    });
-
-    // Likes & Comments
-    window.togglePostLike = async (postId) => {
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
-      const p = allPosts.find((x) => x.id === postId);
-      const isLiked = p && p.likes && p.likes[currentAuthUser.uid];
-      const r = ref(db, `posts/${postId}/likes/${currentAuthUser.uid}`);
-      if (isLiked) {
-        await remove(r);
-      } else {
-        await set(r, true);
-        if (p && p.authorUid && p.authorUid !== currentAuthUser.uid) {
-          const me = Laqaa.getUser();
-          await awardLikeOnce(`posts/${postId}`, p.authorUid);
-          await sendNotification(p.authorUid, {
-            type: 'like',
-            text: `أعجب ${me.name || 'عضو'} بمنشورك في المجتمع`,
+    async function submitComment(postId) {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للتعليق');
+      const inp = document.getElementById(`comment-input-${postId}`);
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.disabled = true;
+      try {
+        const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        await push(ref(db, `posts/${postId}/comments`), {
+          authorUid: currentAuthUser.uid,
+          authorName: u.name || 'عضو',
+          authorAvatar: u.avatar || './logo.png',
+          text,
+          createdAt: Date.now()
+        });
+        inp.value = '';
+        openCommentPostIds.add(postId);
+        const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
+        window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
+        const targetPost = allPosts.find((x) => x.id === postId);
+        if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
+          await sendNotification(targetPost.authorUid, {
+            type: 'comment',
+            text: `علّق ${u.name || 'عضو'} على منشورك في المجتمع`,
             link: './index.html'
           });
         }
+        Laqaa.toast(ptRes?.delta ? `تم نشر تعليقك (+${ptRes.delta} نقطة)` : 'تم إضافة تعليقك ✓');
+      } catch {
+        Laqaa.toast('تعذر إرسال التعليق');
+      } finally {
+        inp.disabled = false;
       }
-    };
-
-    window.openComments = (postId) => {
-      activeCommentPostId = postId;
-      renderCommentsModal();
-      openSheet('commentModal');
-    };
-
-    const pendingCommentReply = {};
-
-    function renderCommentCardHtml(postId, postAuthorUid, c, isRoyal, inModal) {
-      const cUser = Laqaa.getLiveUser(c.authorUid, { name: c.authorName, avatar: c.authorAvatar });
-      const cLikes = c.likes || {};
-      const cLikeCount = Object.keys(cLikes).length;
-      const cLiked = Boolean(currentAuthUser && cLikes[currentAuthUser.uid]);
-      const canDel = Boolean(currentAuthUser && (c.authorUid === currentAuthUser.uid || postAuthorUid === currentAuthUser.uid || isStaff()));
-      const safeAuthorName = escapeHtml(cUser.name).replace(/'/g, "\\'");
-
-      return `
-        <div class="flex items-start gap-2">
-          <a href="./profile.html?uid=${encodeURIComponent(c.authorUid || '')}" class="shrink-0 mt-0.5">
-            <img src="${escapeHtml(cUser.avatar)}" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.src='./logo.png'" />
-          </a>
-          <div class="flex-1 min-w-0">
-            <div class="rounded-2xl px-3 py-1.5" style="background: ${isRoyal && !inModal ? 'rgba(255,255,255,0.07)' : 'var(--surface-soft)'}">
-              <div class="flex items-center justify-between gap-2">
-                ${Laqaa.renderNameHtml(c.authorUid, cUser, { href: `./profile.html?uid=${encodeURIComponent(c.authorUid || '')}`, className: 'font-bold text-[12px]', style: `color: ${isRoyal && !inModal ? '#fde047' : 'var(--text-main)'}` })}
-                <span class="text-[10px] shrink-0" style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
-              </div>
-              <p class="text-[12.5px] leading-relaxed mt-0.5 break-words" style="color: ${isRoyal && !inModal ? '#e2e8f0' : 'var(--text-body)'}">${escapeHtml(c.text)}</p>
-            </div>
-            <div class="flex items-center gap-3.5 px-2.5 pt-1 text-[11px] font-bold" style="color: ${isRoyal && !inModal ? '#d6c5a3' : 'var(--text-muted)'}">
-              <button type="button" onclick="toggleCommentLike('${postId}', '${c.id}')" class="inline-flex items-center gap-1 cursor-pointer active:scale-95 transition ${cLiked ? 'text-rose-500' : ''}">
-                <i class="${cLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-[11px]"></i>
-                <span>إعجاب${cLikeCount > 0 ? ` (${cLikeCount})` : ''}</span>
-              </button>
-              <button type="button" onclick="replyToComment('${postId}', '${safeAuthorName}', '${c.authorUid || ''}', ${inModal ? 'true' : 'false'})" class="inline-flex items-center gap-1 cursor-pointer hover:text-[#2463eb] active:scale-95 transition">
-                <i class="fa-solid fa-reply text-[10px]"></i>
-                <span>رد</span>
-              </button>
-              ${canDel ? `
-                <button type="button" onclick="deleteComment('${postId}', '${c.id}')" class="inline-flex items-center gap-1 cursor-pointer text-red-500 hover:underline active:scale-95 transition">
-                  <i class="fa-regular fa-trash-can text-[10.5px]"></i>
-                  <span>حذف</span>
-                </button>` : ''}
-            </div>
-          </div>
-        </div>`;
     }
 
-    window.handlePostReportClick = (postId) => {
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإبلاغ عن المنشور');
-      const p = allPosts.find((x) => x.id === postId);
-      if (!p) return;
-      if (p.authorUid === currentAuthUser.uid) {
-        return Laqaa.toast('لا يمكنك الإبلاغ عن منشورك الخاص');
+    function toggleReplyBox(postId, commentId) {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للرد');
+      const key = `${postId}_${commentId}`;
+      openReplyBoxKey = (openReplyBoxKey === key) ? null : key;
+      openCommentPostIds.add(postId);
+      renderPosts();
+      if (openReplyBoxKey) {
+        setTimeout(() => {
+          const inp = document.getElementById(`reply-input-${postId}-${commentId}`);
+          if (inp) inp.focus();
+        }, 40);
       }
-      openReportPostModal(postId);
-    };
+    }
 
-    window.toggleCommentLike = async (postId, commentId) => {
+    async function submitReply(postId, targetCommentId) {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للرد');
+      const inp = document.getElementById(`reply-input-${postId}-${targetCommentId}`);
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const p = allPosts.find((x) => x.id === postId);
+      const targetC = p?.comments?.[targetCommentId];
+      if (!targetC) return;
+
+      const targetUser = Laqaa.getLiveUser(targetC.authorUid, { name: targetC.authorName });
+      inp.disabled = true;
+
+      try {
+        const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
+        const u = Laqaa.getUser();
+        await push(ref(db, `posts/${postId}/comments`), {
+          authorUid: currentAuthUser.uid,
+          authorName: u.name || 'عضو',
+          authorAvatar: u.avatar || './logo.png',
+          parentId: targetCommentId,
+          replyToName: targetUser.name || 'عضو',
+          text,
+          createdAt: Date.now()
+        });
+        inp.value = '';
+        openReplyBoxKey = null;
+        openCommentPostIds.add(postId);
+        const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
+        window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
+
+        if (targetC.authorUid && targetC.authorUid !== currentAuthUser.uid) {
+          sendNotification(targetC.authorUid, {
+            type: 'reply',
+            text: `ردّ ${u.name || 'عضو'} على تعليقك في المجتمع`,
+            link: './index.html'
+          });
+        }
+        Laqaa.toast(ptRes?.delta ? `تم إضافة الرد (+${ptRes.delta} نقطة)` : 'تم إضافة الرد ✓');
+      } catch {
+        Laqaa.toast('تعذر إرسال الرد');
+      } finally {
+        inp.disabled = false;
+      }
+    }
+
+    async function toggleCommentLike(postId, commentId) {
       if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب بالتعليق');
       const p = allPosts.find((x) => x.id === postId);
       const c = p && p.comments ? p.comments[commentId] : null;
@@ -1009,338 +2447,192 @@
           }
         }
       } catch {
-        Laqaa.toast('تعذر تسجيل الإعجاب — تأكد من نشر database.rules.json الجديد');
+        Laqaa.toast('تعذر تسجيل الإعجاب على التعليق');
       }
-    };
-
-    window.replyToComment = (postId, authorName, authorUid, inModal) => {
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للرد على التعليق');
-      pendingCommentReply[postId] = { name: authorName, uid: authorUid };
-      const inp = inModal ? document.getElementById('commentInput') : document.getElementById(`inline-cinput-${postId}`);
-      if (inp) {
-        const prefix = `@${authorName} `;
-        if (!inp.value.startsWith(prefix)) inp.value = prefix + inp.value;
-        inp.focus();
-      }
-    };
-
-    window.deleteComment = async (postId, commentId) => {
-      if (!currentAuthUser) return;
-      if (!confirm('هل أنت متأكد من حذف هذا التعليق؟')) return;
-      try {
-        const { db, ref, remove } = window.LaqaaFB;
-        await remove(ref(db, `posts/${postId}/comments/${commentId}`));
-        Laqaa.toast('تم حذف التعليق بنجاح', 'fa-trash-can');
-      } catch {
-        Laqaa.toast('تعذر حذف التعليق');
-      }
-    };
-
-    function renderCommentsModal() {
-      const p = allPosts.find((x) => x.id === activeCommentPostId);
-      const comments = p && p.comments ? Object.keys(p.comments).map((cid) => ({ id: cid, ...p.comments[cid] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
-      document.getElementById('commentModalTitle').textContent = `التعليقات (${comments.length})`;
-      const box = document.getElementById('commentsList');
-      if (!comments.length) {
-        box.innerHTML = `<div class="text-center py-4 text-[12px]" style="color: var(--text-muted)">كن أول من يعلق على هذا المنشور!</div>`;
-        return;
-      }
-      box.innerHTML = comments.map((c) => renderCommentCardHtml(p.id, p.authorUid, c, false, true)).join('');
     }
 
-    document.getElementById('commentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للتعليق');
-      const text = document.getElementById('commentInput').value.trim();
-      if (!text || !activeCommentPostId) return;
-      const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
-      const u = Laqaa.getUser();
-      await push(ref(db, `posts/${activeCommentPostId}/comments`), {
-        authorUid: currentAuthUser.uid,
-        authorName: u.name || 'عضو',
-        authorAvatar: u.avatar || './logo.png',
-        text,
-        createdAt: Date.now()
+    function requestDeleteComment(postId, commentId, isReply) {
+      const msg = isReply ? 'هل أنت متأكد من حذف هذا الرد؟' : 'هل أنت متأكد من حذف هذا التعليق؟';
+      const title = isReply ? 'حذف الرد' : 'حذف التعليق';
+      openConfirmModal(msg, async () => {
+        try {
+          const { db, ref, remove } = window.LaqaaFB;
+          await remove(ref(db, `posts/${postId}/comments/${commentId}`));
+          if (openReplyBoxKey === `${postId}_${commentId}`) openReplyBoxKey = null;
+          Laqaa.toast(isReply ? 'تم حذف الرد' : 'تم حذف التعليق', 'fa-trash-can');
+        } catch {
+          Laqaa.toast('تعذر حذف التعليق');
+        }
+      }, title, 'حذف');
+    }
+
+    function sharePost(postId) {
+      Laqaa.copyText(window.location.href, 'تم نسخ رابط المنشور للمشاركة');
+    }
+
+    /* =========================================================
+       6. قائمة المنشور (...) + التعديل + الحذف + المحفوظات + البلاغ
+       ========================================================= */
+    function togglePostDropdown(postId) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => {
+        if (d.id !== `dropdown-${postId}`) d.classList.remove('open');
       });
-      const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
-      window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
-      const targetPost = allPosts.find((x) => x.id === activeCommentPostId);
-      const repMeta = pendingCommentReply[activeCommentPostId];
-      if (repMeta && repMeta.uid && repMeta.uid !== currentAuthUser.uid && text.includes('@')) {
-        sendNotification(repMeta.uid, {
-          type: 'reply',
-          text: `ردّ ${u.name || 'عضو'} على تعليقك في المجتمع`,
-          link: './index.html'
-        });
-      }
-      delete pendingCommentReply[activeCommentPostId];
-      if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
-        await sendNotification(targetPost.authorUid, {
-          type: 'comment',
-          text: `علّق ${u.name || 'عضو'} على منشورك في المجتمع`,
-          link: './index.html'
-        });
-      }
-      document.getElementById('commentInput').value = '';
-      Laqaa.toast(ptRes?.delta ? `تم نشر تعليقك (+${ptRes.delta} نقطة)` : 'تم نشر تعليقك بنجاح');
-    });
+      const dd = document.getElementById(`dropdown-${postId}`);
+      if (dd) dd.classList.toggle('open');
+    }
 
-    // V8 New Inline Post Helpers (Bookmark, Expand Text, Inline Comment, Inline Composer)
-    window.togglePostMore = (id, btn) => {
-      const el = document.getElementById(`more-${id}`);
-      if (!el) return;
-      const hidden = el.classList.toggle('hidden');
-      btn.textContent = hidden ? 'عرض المزيد...' : 'عرض أقل';
-    };
-
-    window.toggleSavePost = (id) => {
-      const list = JSON.parse(localStorage.getItem('leqaa_saved_posts') || '[]');
-      const idx = list.indexOf(id);
+    function toggleSavePost(postId) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
+      const list = getSavedPostIds();
+      const idx = list.indexOf(postId);
       if (idx >= 0) {
         list.splice(idx, 1);
-        Laqaa.toast('تمت إزالة المنشور من المفضلة');
+        Laqaa.toast('تمت إزالة المنشور من المحفوظات');
       } else {
-        list.push(id);
-        Laqaa.toast('تم حفظ المنشور في المفضلة', 'fa-bookmark');
+        list.push(postId);
+        Laqaa.toast('تم حفظ المنشور في المحفوظات', 'fa-bookmark');
       }
       localStorage.setItem('leqaa_saved_posts', JSON.stringify(list));
       renderPosts();
-    };
-
-    window.submitInlineComment = async (ev, postId) => {
-      ev.preventDefault();
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للتعليق');
-      const inp = ev.target.querySelector('input[name="ctext"]');
-      const text = (inp?.value || '').trim();
-      if (!text) return;
-      inp.disabled = true;
-      try {
-        const { db, ref, push, sendNotification, awardPoints } = window.LaqaaFB;
-        const u = Laqaa.getUser();
-        await push(ref(db, `posts/${postId}/comments`), {
-          authorUid: currentAuthUser.uid,
-          authorName: u.name || 'عضو',
-          authorAvatar: u.avatar || './logo.png',
-          text,
-          createdAt: Date.now()
-        });
-        const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
-        window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
-        const repMeta = pendingCommentReply[postId];
-        if (repMeta && repMeta.uid && repMeta.uid !== currentAuthUser.uid && text.includes('@')) {
-          sendNotification(repMeta.uid, {
-            type: 'reply',
-            text: `ردّ ${u.name || 'عضو'} على تعليقك في المجتمع`,
-            link: './index.html'
-          });
-        }
-        delete pendingCommentReply[postId];
-        const targetPost = allPosts.find((x) => x.id === postId);
-        if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
-          await sendNotification(targetPost.authorUid, {
-            type: 'comment',
-            text: `علّق ${u.name || 'عضو'} على منشورك في المجتمع`,
-            link: './index.html'
-          });
-        }
-        inp.value = '';
-        Laqaa.toast(ptRes?.delta ? `تم نشر تعليقك (+${ptRes.delta} نقطة)` : 'تم نشر تعليقك بنجاح');
-      } catch {
-        Laqaa.toast('تعذر إرسال التعليق');
-      } finally {
-        inp.disabled = false;
-      }
-    };
-
-    // Inline Composer Interactions
-    const inlinePostInput = document.getElementById('inlinePostInput');
-    const inlineEmojiPicker = document.getElementById('inlineEmojiPicker');
-    document.getElementById('inlineEmojiToggleBtn')?.addEventListener('click', () => {
-      inlineEmojiPicker?.classList.toggle('hidden');
-    });
-    document.querySelectorAll('.inline-emoji-item').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (inlinePostInput) { inlinePostInput.value += b.textContent; inlinePostInput.focus(); }
-      });
-    });
-
-    const AI_SUGGESTIONS = [
-      'مساء هادئ ولحظات جميلة تستحق التوثيق، أتمنى لكم جميعاً أمسية سعيدة! ✨🌅',
-      'أجمل الأوقات هي تلك التي نقضيها مع الأصدقاء في مجتمع لقاء العرب 🌹😊',
-      'كوب قهوة دافئ وأجواء لطيفة.. بداية مثالية لمساء مريح ☕✨'
-    ];
-    let aiSugIdx = 0;
-    document.getElementById('inlineAiBtn')?.addEventListener('click', () => {
-      if (inlinePostInput) {
-        inlinePostInput.value = AI_SUGGESTIONS[aiSugIdx++ % AI_SUGGESTIONS.length];
-        inlinePostInput.focus();
-        Laqaa.toast('تم اقتراح نص سريع لك');
-      }
-    });
-
-    document.getElementById('inlinePublishBtn')?.addEventListener('click', async () => {
-      if (!currentAuthUser) {
-        Laqaa.toast('يرجى تسجيل الدخول أولاً للنشر');
-        setTimeout(() => { window.location.href = './auth.html'; }, 700);
-        return;
-      }
-      const text = (inlinePostInput?.value || '').trim();
-      if (!text && !pendingPostFiles.length) return Laqaa.toast('اكتب شيئاً أو أرفق صورة أولاً');
-      const btn = document.getElementById('inlinePublishBtn');
-      btn.disabled = true;
-      btn.textContent = '...';
-      try {
-        const uploadedUrls = [];
-        for (let i = 0; i < pendingPostFiles.length; i++) {
-          const up = await window.LaqaaFB.uploadToImgBB(pendingPostFiles[i].file);
-          uploadedUrls.push(up.url);
-        }
-        const { db, ref, push, awardPoints } = window.LaqaaFB;
-        const u = Laqaa.getUser();
-        await push(ref(db, 'posts'), {
-          authorUid: currentAuthUser.uid,
-          authorName: u.name || 'عضو',
-          authorAvatar: u.avatar || './logo.png',
-          category: 'عام',
-          text,
-          images: uploadedUrls,
-          image: uploadedUrls[0] || '',
-          edited: false,
-          createdAt: Date.now()
-        });
-        const ptRes = await awardPoints(currentAuthUser.uid, 'post');
-        window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'post');
-        if (inlinePostInput) inlinePostInput.value = '';
-        inlineEmojiPicker?.classList.add('hidden');
-        pendingPostFiles = [];
-        renderNewPostPreviews();
-        Laqaa.toast(ptRes?.delta ? `تم نشر منشورك (+${ptRes.delta} نقطة)!` : 'تم نشر منشورك في لقاء العرب!');
-      } catch {
-        Laqaa.toast('حدث خطأ أثناء النشر');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'نشر';
-      }
-    });
-
-    // Create New Post
-    document.getElementById('quickPhotoPostBtn').addEventListener('click', () => {
-      if (!currentAuthUser) {
-        Laqaa.toast('يرجى تسجيل الدخول أولاً للنشر');
-        setTimeout(() => { window.location.href = './auth.html'; }, 700);
-        return;
-      }
-      openSheet('newPostModal');
-      setTimeout(() => document.getElementById('newPostImage').click(), 180);
-    });
-
-    document.getElementById('newPostBtn').addEventListener('click', () => {
-      if (!currentAuthUser) {
-        Laqaa.toast('يرجى تسجيل الدخول أولاً للنشر');
-        setTimeout(() => { window.location.href = './auth.html'; }, 700);
-        return;
-      }
-      openSheet('newPostModal');
-    });
-
-    function renderNewPostPreviews() {
-      const box = document.getElementById('newPostPreviews');
-      const lbl = document.getElementById('newPostImageLabel');
-      if (!pendingPostFiles.length) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        lbl.textContent = 'إرفاق صور (حتى 4 صور)';
-        return;
-      }
-      const _vipInf = currentAuthUser ? Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }) : { active: false };
-      const maxLbl = (_vipInf.active && ['monthly','yearly','permanent'].includes(_vipInf.plan)) ? 6 : 4;
-      lbl.textContent = `تم اختيار ${pendingPostFiles.length} / ${maxLbl} صور`;
-      box.classList.remove('hidden');
-      box.innerHTML = pendingPostFiles.map((item, idx) => `
-        <div class="relative aspect-square rounded-xl overflow-hidden border" style="border-color: var(--border)">
-          <img src="${item.preview}" class="w-full h-full object-cover" />
-          <button type="button" onclick="removePendingPostImg(${idx})"
-            class="absolute top-1 left-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>`).join('');
     }
 
-    window.removePendingPostImg = (idx) => {
-      pendingPostFiles.splice(idx, 1);
-      renderNewPostPreviews();
-    };
+    function copyPostText(postId) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
+      const p = allPosts.find((x) => x.id === postId);
+      if (p) Laqaa.copyText(p.text || '', 'تم نسخ نص المنشور');
+    }
 
-    document.getElementById('newPostImage').addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
-      if (!files.length) return;
-      const _vipInf2 = currentAuthUser ? Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }) : { active: false };
-      const maxImgs = (_vipInf2.active && ['monthly','yearly','permanent'].includes(_vipInf2.plan)) ? 6 : 4;
-      const remaining = maxImgs - pendingPostFiles.length;
-      if (remaining <= 0) {
-        Laqaa.toast('وصلت للحد الأقصى للصور في هذا المنشور');
-        e.target.value = '';
-        return;
-      }
-      const toAdd = files.slice(0, remaining);
-      if (files.length > remaining) Laqaa.toast('تم أخذ الحد الأقصى المسموح من الصور');
-      toAdd.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          pendingPostFiles.push({ file, preview: ev.target.result });
-          renderNewPostPreviews();
-        };
-        reader.readAsDataURL(file);
+    function hidePost(postId) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
+      hiddenPostIds.add(postId);
+      renderPosts();
+      Laqaa.toast('تم إخفاء المنشور');
+    }
+
+    function openEditPost(postId) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
+      const p = allPosts.find((x) => x.id === postId);
+      if (!p) return;
+      editingPostId = postId;
+      document.getElementById('editPostCategory').value = p.category || 'عام';
+      document.getElementById('editPostTextarea').value = p.text || '';
+      document.getElementById('editPostModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      editingPostId = null;
+      document.getElementById('editPostModal').classList.remove('open');
+    }
+
+    async function saveEditedPost() {
+      if (!editingPostId) return;
+      const text = document.getElementById('editPostTextarea').value.trim();
+      const category = document.getElementById('editPostCategory').value;
+      if (!text) return Laqaa.toast('يرجى كتابة نص المنشور');
+      const { db, ref, update } = window.LaqaaFB;
+      await update(ref(db, `posts/${editingPostId}`), { text, category, edited: true });
+      closeEditModal();
+      Laqaa.toast('تم تحديث المنشور بنجاح ✓');
+    }
+
+    function requestDeletePost(postId, byStaff) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
+      const title = byStaff ? 'حذف المنشور (صلاحية الإشراف)' : 'حذف المنشور';
+      openConfirmModal('هل أنت متأكد من حذف هذا المنشور نهائياً؟', async () => {
+        const { db, ref, remove } = window.LaqaaFB;
+        await remove(ref(db, `posts/${postId}`));
+        Laqaa.toast('تم حذف المنشور بنجاح', 'fa-trash-can');
+      }, title, 'حذف');
+    }
+
+    function renderReportReasons() {
+      document.getElementById('reportReasonsList').innerHTML = REPORT_REASONS.map((r) => `
+        <button type="button" onclick="pickReportReason('${r}')"
+          class="px-3 py-1.5 rounded-full text-[11.5px] font-bold border cursor-pointer ${r === selectedReportReason ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-200'}"
+          style="${r === selectedReportReason ? '' : 'background: var(--surface-soft); color: var(--text-body)'}">${r}</button>
+      `).join('');
+    }
+    function pickReportReason(r) { selectedReportReason = r; renderReportReasons(); }
+
+    function openReportPostModal(postId) {
+      document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإبلاغ');
+      reportingPostId = postId;
+      selectedReportReason = REPORT_REASONS[0];
+      document.getElementById('reportDetailsInput').value = '';
+      renderReportReasons();
+      document.getElementById('reportPostModal').classList.add('open');
+    }
+
+    function closeReportModal() {
+      reportingPostId = null;
+      document.getElementById('reportPostModal').classList.remove('open');
+    }
+
+    document.getElementById('submitReportBtn').addEventListener('click', async () => {
+      const p = allPosts.find((x) => x.id === reportingPostId);
+      if (!p || !currentAuthUser) return;
+      const { db, ref, push } = window.LaqaaFB;
+      const me = Laqaa.getUser();
+      const extra = document.getElementById('reportDetailsInput').value.trim();
+      await push(ref(db, 'reports'), {
+        source: 'المجتمع',
+        reporterUid: currentAuthUser.uid,
+        reporterName: me.name || 'عضو',
+        reportedName: p.authorName || 'عضو',
+        reason: selectedReportReason + (extra ? ` (${extra})` : ''),
+        snippet: p.text || '',
+        status: 'open',
+        createdAt: Date.now()
       });
-      e.target.value = '';
+      closeReportModal();
+      Laqaa.toast('تم إرسال البلاغ لإدارة لقاء العرب');
     });
 
-    document.getElementById('newPostForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentAuthUser) return;
-      const text = document.getElementById('newPostInput').value.trim();
-      if (!text && !pendingPostFiles.length) return Laqaa.toast('اكتب نصاً أو أرفق صورة');
+    /* =========================================================
+       7. عارض الصور (Lightbox - تصميم بشير)
+       ========================================================= */
+    let lbImagesList = [];
+    let lbCurrentIndex = 0;
 
-      const btn = document.getElementById('submitNewPostBtn');
-      btn.disabled = true;
+    function openLightbox(postId, imgIndex) {
+      const p = allPosts.find((x) => x.id === postId);
+      if (!p) return;
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      if (!imgs.length) return;
+      lbImagesList = imgs;
+      lbCurrentIndex = Math.max(0, Math.min(imgs.length - 1, Number(imgIndex) || 0));
+      updateLightboxUI();
+      document.getElementById('lightboxModal').classList.add('open');
+    }
 
-      try {
-        const uploadedUrls = [];
-        for (let i = 0; i < pendingPostFiles.length; i++) {
-          btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري رفع الصور (${i + 1}/${pendingPostFiles.length})...`;
-          const up = await window.LaqaaFB.uploadToImgBB(pendingPostFiles[i].file);
-          uploadedUrls.push(up.url);
-        }
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...';
+    function updateLightboxUI() {
+      document.getElementById('lbImage').src = lbImagesList[lbCurrentIndex];
+      document.getElementById('lbCounter').textContent = `${lbCurrentIndex + 1} / ${lbImagesList.length}`;
+      const multi = lbImagesList.length > 1;
+      document.getElementById('lbPrevBtn').style.display = multi ? 'block' : 'none';
+      document.getElementById('lbNextBtn').style.display = multi ? 'block' : 'none';
+    }
 
-        const { db, ref, push, awardPoints } = window.LaqaaFB;
-        const u = Laqaa.getUser();
-        await push(ref(db, 'posts'), {
-          authorUid: currentAuthUser.uid,
-          authorName: u.name || 'عضو',
-          authorAvatar: u.avatar || './logo.png',
-          category: document.getElementById('newPostCategory').value,
-          text,
-          images: uploadedUrls,
-          image: uploadedUrls[0] || '',
-          edited: false,
-          createdAt: Date.now()
-        });
-        const ptRes = await awardPoints(currentAuthUser.uid, 'post');
-      window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'post');
-        document.getElementById('newPostForm').reset();
-        pendingPostFiles = [];
-        renderNewPostPreviews();
-        closeSheet('newPostModal');
-        Laqaa.toast(ptRes?.delta ? `تم نشر منشورك (+${ptRes.delta} نقطة)!` : 'تم نشر منشورك في لقاء العرب!');
-      } catch {
-        Laqaa.toast('حدث خطأ أثناء رفع الصور أو النشر');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane text-[12px]"></i><span>نشر في المجتمع</span>';
-      }
-    });
+    function lbNext() {
+      if (!lbImagesList.length) return;
+      lbCurrentIndex = (lbCurrentIndex + 1) % lbImagesList.length;
+      updateLightboxUI();
+    }
 
+    function lbPrev() {
+      if (!lbImagesList.length) return;
+      lbCurrentIndex = (lbCurrentIndex - 1 + lbImagesList.length) % lbImagesList.length;
+      updateLightboxUI();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
+    }
+
+    /* =========================================================
+       8. التبويبات والبانر الترويجي وإغلاق القوائم
+       ========================================================= */
     document.getElementById('tabsBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.tab-btn');
       if (!btn) return;
@@ -1367,242 +2659,32 @@
       }
     });
 
-
-    // ================= STORIES (24 HOURS) =================
-    const STORY_GRADS = [
-      'linear-gradient(135deg, #1d63ed, #3b82f6)',
-      'linear-gradient(135deg, #0f172a, #334155)',
-      'linear-gradient(135deg, #b45309, #f59e0b)',
-      'linear-gradient(135deg, #7c3aed, #db2777)',
-      'linear-gradient(135deg, #059669, #0d9488)'
-    ];
-    let allStories = [];
-    let storyMode = 'text';
-    let selectedStoryGrad = STORY_GRADS[0];
-    let pendingStoryFile = null;
-    let viewingStories = [];
-    let viewingIdx = 0;
-
-    document.getElementById('storyBgSwatches').innerHTML = STORY_GRADS.map((g, i) => `
-      <button type="button" data-sg="${i}" style="background:${g}" class="w-7 h-7 rounded-full border-2 border-white shadow-sm cursor-pointer"></button>
-    `).join('');
-    document.getElementById('storyBgSwatches').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-sg]');
-      if (!b) return;
-      selectedStoryGrad = STORY_GRADS[Number(b.dataset.sg)] || STORY_GRADS[0];
-      document.getElementById('storyTextPreview').style.background = selectedStoryGrad;
-    });
-
-    function setStoryMode(m) {
-      storyMode = m;
-      const tBtn = document.getElementById('storyTypeTextBtn');
-      const iBtn = document.getElementById('storyTypeImgBtn');
-      const activeCls = 'py-2 rounded-xl text-[12px] font-bold bg-[#2463eb] text-white cursor-pointer flex items-center justify-center gap-1.5';
-      const idleCls = 'py-2 rounded-xl text-[12px] font-semibold border cursor-pointer flex items-center justify-center gap-1.5';
-      tBtn.className = m === 'text' ? activeCls : idleCls;
-      iBtn.className = m === 'image' ? activeCls : idleCls;
-      if (m !== 'text') { tBtn.style.background = 'var(--surface-soft)'; tBtn.style.color = 'var(--text-body)'; iBtn.style.background = '#2463eb'; iBtn.style.color = '#ffffff'; }
-      else { iBtn.style.background = 'var(--surface-soft)'; iBtn.style.color = 'var(--text-body)'; tBtn.style.background = '#2463eb'; tBtn.style.color = '#ffffff'; }
-      document.getElementById('storyTextBox').classList.toggle('hidden', m !== 'text');
-      document.getElementById('storyImgBox').classList.toggle('hidden', m !== 'image');
-    }
-
-    document.getElementById('storyTypeTextBtn').addEventListener('click', () => setStoryMode('text'));
-    document.getElementById('storyTypeImgBtn').addEventListener('click', () => setStoryMode('image'));
-    document.getElementById('storyFileInput').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f || !f.type.startsWith('image/')) return;
-      pendingStoryFile = f;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        document.getElementById('storyImgPreview').src = ev.target.result;
-        document.getElementById('storyImgPreview').classList.remove('hidden');
-        document.getElementById('storyImgPrompt').classList.add('hidden');
-      };
-      r.readAsDataURL(f);
-    });
-
-    document.getElementById('storiesRow').addEventListener('click', (e) => {
-      if (e.target.closest('#addStoryBtn')) {
-        if (!currentAuthUser) {
-          Laqaa.toast('سجّل الدخول أولاً لإضافة حالة', 'fa-lock');
-          setTimeout(() => { window.location.href = './auth.html'; }, 700);
-          return;
-        }
-        setStoryMode('text');
-        document.getElementById('storyTextInput').value = '';
-        document.getElementById('storyCaptionInput').value = '';
-        pendingStoryFile = null;
-        document.getElementById('storyImgPreview').classList.add('hidden');
-        document.getElementById('storyImgPrompt').classList.remove('hidden');
-        openSheet('createStoryModal');
-        return;
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.fb-post-header')) {
+        document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
       }
-      const item = e.target.closest('.js-story-circle');
-      if (item) openStoryGroup(item.dataset.uid);
-    });
-
-    document.getElementById('publishStoryBtn').addEventListener('click', async () => {
-      if (!currentAuthUser) return;
-      const btn = document.getElementById('publishStoryBtn');
-      if (storyMode === 'text') {
-        const text = document.getElementById('storyTextInput').value.trim();
-        if (!text) return Laqaa.toast('اكتب نص الحالة أولاً');
-        btn.disabled = true;
-        try {
-          const { db, ref, push } = window.LaqaaFB;
-          await push(ref(db, 'stories'), {
-            uid: currentAuthUser.uid,
-            type: 'text',
-            text,
-            bg: selectedStoryGrad,
-            createdAt: Date.now()
-          });
-          closeSheet('createStoryModal');
-          Laqaa.toast('تم نشر حالتك لمدة 24 ساعة', 'fa-check');
-        } catch {
-          Laqaa.toast('تعذر نشر الحالة');
-        } finally { btn.disabled = false; }
-      } else {
-        if (!pendingStoryFile) return Laqaa.toast('اختر صورة لحالتك أولاً');
-        btn.disabled = true;
-        try {
-          const up = await window.LaqaaFB.uploadToImgBB(pendingStoryFile);
-          const { db, ref, push } = window.LaqaaFB;
-          await push(ref(db, 'stories'), {
-            uid: currentAuthUser.uid,
-            type: 'image',
-            image: up.url,
-            caption: document.getElementById('storyCaptionInput').value.trim(),
-            createdAt: Date.now()
-          });
-          closeSheet('createStoryModal');
-          Laqaa.toast('تم نشر حالتك لمدة 24 ساعة', 'fa-check');
-        } catch {
-          Laqaa.toast('فشل رفع صورة الحالة');
-        } finally { btn.disabled = false; }
+      if (!e.target.closest('.fb-post-actions')) {
+        document.querySelectorAll('.fb-reactions-bar').forEach((b) => b.classList.remove('open'));
       }
     });
 
-    function renderStoriesBar() {
-      const row = document.getElementById('storiesRow');
-      const now = window.LaqaaFB?.getServerNow ? window.LaqaaFB.getServerNow() : Date.now();
-      const fresh = allStories.filter((s) => (now - (s.createdAt || 0)) < 86400000);
-
-      // تجميع الحالات حسب العضو مع إعطاء أولوية لمشتركي VIP
-      const byUid = new Map();
-      fresh.forEach((s) => {
-        if (!byUid.has(s.uid)) byUid.set(s.uid, []);
-        byUid.get(s.uid).push(s);
-      });
-
-      const groups = Array.from(byUid.entries()).map(([uid, items]) => {
-        const live = Laqaa.getLiveUser(uid, {});
-        items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        const allSeen = currentAuthUser && items.every((st) => st.views && st.views[currentAuthUser.uid]);
-        const latestAt = items[items.length - 1]?.createdAt || 0;
-        return { uid, live, items, allSeen, latestAt };
-      }).sort((a, b) => {
-        if (a.uid === currentAuthUser?.uid) return -1;
-        if (b.uid === currentAuthUser?.uid) return 1;
-        if ((b.live.rank.isVip ? 1 : 0) !== (a.live.rank.isVip ? 1 : 0)) return (b.live.rank.isVip ? 1 : 0) - (a.live.rank.isVip ? 1 : 0);
-        return b.latestAt - a.latestAt;
-      });
-
-      const addBtnHtml = `
-        <button id="addStoryBtn" type="button" class="flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
-          <div class="relative w-[54px] h-[54px] rounded-full border-2 border-dashed flex items-center justify-center"
-               style="background: var(--soft-blue-bg); border-color: var(--primary); color: var(--primary)">
-            <i class="fa-solid fa-plus text-[18px]"></i>
-          </div>
-          <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-body)">حالتي</span>
-        </button>`;
-
-      const circlesHtml = groups.map((g) => {
-        const ringCls = g.live.rank.isVip ? `vip-${g.live.rank.vip.tier || 'daily'}` : (g.allSeen ? 'seen' : '');
-        return `
-          <button type="button" data-uid="${g.uid}" class="js-story-circle flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
-            <span class="story-ring ${ringCls}">
-              <span class="story-ring-inner">
-                <img src="${escapeHtml(g.live.avatar)}" class="w-[46px] h-[46px] rounded-full object-cover" onerror="this.src='./logo.png'" />
-              </span>
-            </span>
-            <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-main)">${escapeHtml(g.live.name)}</span>
-          </button>`;
-      }).join('');
-
-      row.innerHTML = addBtnHtml + circlesHtml;
-    }
-
-    function openStoryGroup(uid) {
-      const now = window.LaqaaFB?.getServerNow ? window.LaqaaFB.getServerNow() : Date.now();
-      viewingStories = allStories
-        .filter((s) => s.uid === uid && (now - (s.createdAt || 0)) < 86400000)
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      if (!viewingStories.length) return;
-      viewingIdx = 0;
-      renderStorySlide();
-      const m = document.getElementById('storyViewerModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function closeStoryViewer() {
-      const m = document.getElementById('storyViewerModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function renderStorySlide() {
-      if (!viewingStories.length) { closeStoryViewer(); return; }
-      const st = viewingStories[viewingIdx];
-      const live = Laqaa.getLiveUser(st.uid, {});
-      document.getElementById('svProgressBar').innerHTML = viewingStories.map((_, i) => `
-        <span class="flex-1 h-1 rounded-full ${i <= viewingIdx ? 'bg-white' : 'bg-white/30'}"></span>
-      `).join('');
-      document.getElementById('svAuthorLink').href = `./profile.html?uid=${encodeURIComponent(st.uid)}`;
-      document.getElementById('svAuthorAvatar').innerHTML = Laqaa.renderAvatarHtml(st.uid, live, { sizeClass: 'w-9 h-9', lvlSize: 'xs' });
-      document.getElementById('svAuthorName').innerHTML = Laqaa.renderNameHtml(st.uid, live, { className: 'text-white font-extrabold' });
-      document.getElementById('svTime').textContent = timeAgo(st.createdAt);
-
-      const canDel = currentAuthUser && (st.uid === currentAuthUser.uid || isStaff());
-      document.getElementById('svDeleteBtn').classList.toggle('hidden', !canDel);
-
-      const stage = document.getElementById('svStage');
-      if (st.type === 'text') {
-        stage.innerHTML = `<div class="w-full h-full flex items-center justify-center p-6 text-center text-white text-[20px] font-extrabold leading-relaxed rounded-2xl" style="background:${st.bg || STORY_GRADS[0]}">${escapeHtml(st.text || '')}</div>`;
-      } else {
-        stage.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-center">
-            <img src="${st.image}" class="max-w-full max-h-[68vh] object-contain rounded-2xl shadow-2xl" />
-            ${st.caption ? `<p class="mt-3 text-white text-[13.5px] font-bold text-center px-3">${escapeHtml(st.caption)}</p>` : ''}
-          </div>`;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('confirmModal').classList.contains('open')) closeConfirmModal();
+        else if (document.getElementById('editPostModal').classList.contains('open')) closeEditModal();
+        else if (document.getElementById('reportPostModal').classList.contains('open')) closeReportModal();
+        else if (document.getElementById('lightboxModal').classList.contains('open')) closeLightbox();
+        else if (document.getElementById('createStoryModal').classList.contains('open')) closeCreateStory();
+        else if (document.getElementById('storyViewerModal').classList.contains('open')) closeStoryViewer();
+      } else if (document.getElementById('lightboxModal').classList.contains('open')) {
+        if (e.key === 'ArrowRight') lbPrev();
+        else if (e.key === 'ArrowLeft') lbNext();
       }
-
-      const viewsCount = st.views ? Object.keys(st.views).length : 0;
-      document.getElementById('svViewsText').innerHTML = `<i class="fa-regular fa-eye"></i><span>${viewsCount} مشاهدة</span>`;
-
-      if (currentAuthUser && (!st.views || !st.views[currentAuthUser.uid])) {
-        const { db, ref, set } = window.LaqaaFB;
-        set(ref(db, `stories/${st.id}/views/${currentAuthUser.uid}`), true).catch(() => {});
-      }
-    }
-
-    document.getElementById('svCloseBtn').addEventListener('click', closeStoryViewer);
-    document.getElementById('svPrevBtn').addEventListener('click', () => {
-      if (viewingIdx > 0) { viewingIdx--; renderStorySlide(); }
-    });
-    document.getElementById('svNextBtn').addEventListener('click', () => {
-      if (viewingIdx < viewingStories.length - 1) { viewingIdx++; renderStorySlide(); }
-      else closeStoryViewer();
-    });
-    document.getElementById('svDeleteBtn').addEventListener('click', async () => {
-      const st = viewingStories[viewingIdx];
-      if (!st || !confirm('حذف هذه الحالة؟')) return;
-      const { db, ref, remove } = window.LaqaaFB;
-      await remove(ref(db, `stories/${st.id}`));
-      closeStoryViewer();
-      Laqaa.toast('تم حذف الحالة', 'fa-trash-can');
     });
 
+    /* =========================================================
+       9. الربط المباشر مع Firebase (القصص والمنشورات)
+       ========================================================= */
     let realtimeStarted = false;
     function initRealtime() {
       if (realtimeStarted || !window.LaqaaFB) return;
@@ -1622,10 +2704,11 @@
         if (!snap.exists()) allPosts = [];
         else {
           const val = snap.val();
-          allPosts = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          allPosts = Object.keys(val)
+            .map((k) => ({ id: k, ...val[k] }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
         renderPosts();
-        if (activeCommentPostId) renderCommentsModal();
       });
     }
 
@@ -1642,7 +2725,6 @@
       updateQuickComposeUI();
       renderStoriesBar();
       renderPosts();
-      if (activeCommentPostId) renderCommentsModal();
     });
 
     if (window.LaqaaFB) {
