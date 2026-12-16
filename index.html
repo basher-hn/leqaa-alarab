@@ -82,23 +82,10 @@
   <div id="appShell" class="app-shell">
     <main class="app-main no-scrollbar pb-6">
 
-      <!-- 0) Member Stories (حالات 24 ساعة — مدمجة بدون تزاحم) -->
-      <section class="pt-3 pb-1">
-        <div id="storiesRow" class="stories-row flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-1">
-          <button id="addStoryBtn" type="button" class="flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
-            <div class="relative w-[54px] h-[54px] rounded-full border-2 border-dashed flex items-center justify-center"
-                 style="background: var(--soft-blue-bg); border-color: var(--primary); color: var(--primary)">
-              <i class="fa-solid fa-plus text-[18px]"></i>
-            </div>
-            <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-body)">حالتي</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- A) Promo Banner -->
-      <section class="px-3.5 pt-3.5 pb-2">
+      <!-- A) Promo Banner (فوق الحالات) -->
+      <section class="px-3.5 pt-3.5 pb-1.5">
         <div id="promoBanner" role="button" tabindex="0"
-          class="rounded-[18px] p-4 flex items-center justify-between gap-3 bg-gradient-to-br from-[#1d63ed] to-[#3b82f6] shadow-[0_8px_20px_rgba(36,99,235,0.22)] cursor-pointer active:scale-[0.985] transition-transform">
+          class="rounded-[22px] p-4 flex items-center justify-between gap-3 bg-gradient-to-br from-[#1d63ed] to-[#3b82f6] shadow-[0_8px_20px_rgba(36,99,235,0.22)] cursor-pointer active:scale-[0.985] transition-transform">
           <div class="flex-1 min-w-0">
             <span class="inline-flex items-center gap-1 bg-white text-slate-800 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
               <i class="fa-solid fa-bolt text-amber-500 text-[10px]"></i>
@@ -112,7 +99,7 @@
             </p>
           </div>
 
-          <div class="relative w-[60px] h-[60px] rounded-[14px] bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-md">
+          <div class="relative w-[60px] h-[60px] rounded-[16px] bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-md">
             <i class="fa-solid fa-gift text-white text-[25px]"></i>
             <span class="absolute -bottom-1.5 -left-1.5 bg-[#ff4d67] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border-2 border-white leading-none shadow-sm">
               VIP
@@ -121,35 +108,17 @@
         </div>
       </section>
 
-      <!-- B) Swipeable Photo Carousel -->
-      <section class="mt-2 mb-4">
-        <div class="px-3.5 mb-2 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-[14px] font-extrabold flex items-center gap-1.5 leading-tight" style="color: var(--primary-title)">
-              <i class="fa-solid fa-images text-[#2463eb] text-[13.5px]"></i>
-              <span>لقطات مميزة من المعرض</span>
-            </h2>
-            <p class="text-[10.5px] font-medium mt-0.5" style="color: var(--text-muted)">اسحب يميناً أو يساراً • انقر مرتين للإعجاب</p>
-          </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <a href="./photos.html" class="text-[11px] font-bold text-[#2463eb] hover:underline ml-1 no-underline">رفع +</a>
-            <button id="carouselPrevBtn" type="button" aria-label="السابق" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-              <i class="fa-solid fa-chevron-right text-[10.5px]"></i>
-            </button>
-            <button id="carouselNextBtn" type="button" aria-label="التالي" class="leqaa-icon-btn !w-7 !h-7 !rounded-full">
-              <i class="fa-solid fa-chevron-left text-[10.5px]"></i>
-            </button>
-          </div>
+      <!-- B) Member Stories (حالات 24 ساعة) -->
+      <section class="pt-1.5 pb-2.5">
+        <div id="storiesRow" class="stories-row flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-1">
+          <button id="addStoryBtn" type="button" class="flex flex-col items-center gap-1 shrink-0 w-[62px] cursor-pointer">
+            <div class="relative w-[54px] h-[54px] rounded-full border-2 border-dashed flex items-center justify-center"
+                 style="background: var(--soft-blue-bg); border-color: var(--primary); color: var(--primary)">
+              <i class="fa-solid fa-plus text-[18px]"></i>
+            </div>
+            <span class="text-[10.5px] font-bold truncate w-full text-center" style="color: var(--text-body)">حالتي</span>
+          </button>
         </div>
-
-        <div id="carouselViewport" class="carousel-viewport py-1">
-          <div id="carouselTrack" class="carousel-track">
-            <div class="w-full px-4 py-6 text-center text-[12px]" style="color: var(--text-muted)">جاري تحميل الصور...</div>
-          </div>
-        </div>
-
-        <div id="carouselDots" class="flex items-center justify-center gap-1.5 mt-2"></div>
       </section>
 
       <!-- C1) New Arabic Post Composer (واجهة النشر الجديدة V8) -->
@@ -517,47 +486,6 @@
       <div class="h-4"></div>
     </div>
 
-  <!-- FULL-SCREEN SWIPEABLE LIGHTBOX -->
-  <div id="lightboxOverlay" class="lightbox-overlay" aria-hidden="true">
-    <div class="px-5 pt-5 pb-3 flex items-center justify-between z-20">
-      <button id="closeLightboxBtn" type="button" aria-label="إغلاق"
-        class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white flex items-center justify-center text-[16px] cursor-pointer">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <div id="lightboxCounter" class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-[13px] font-bold">1 / 1</div>
-
-      <div class="flex items-center gap-2">
-        <button id="lightboxZoomBtn" type="button" aria-label="تكبير"
-          class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white flex items-center justify-center text-[15px] cursor-pointer">
-          <i id="lightboxZoomIcon" class="fa-solid fa-magnifying-glass-plus"></i>
-        </button>
-        <a id="lightboxDetailsLink" href="./photos.html" aria-label="تفاصيل الصورة"
-          class="w-10 h-10 rounded-full bg-[#2463eb] text-white flex items-center justify-center text-[15px] no-underline">
-          <i class="fa-solid fa-circle-info"></i>
-        </a>
-      </div>
-    </div>
-
-    <div id="lightboxStage" class="lightbox-stage">
-      <button id="lightboxPrevBtn" type="button" class="hidden sm:flex absolute right-5 z-20 w-11 h-11 rounded-full bg-white/15 text-white items-center justify-center cursor-pointer">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <div id="lightboxImgWrap" class="lightbox-img-wrap">
-        <img id="lightboxImg" src="" alt="" class="lightbox-img" />
-      </div>
-      <button id="lightboxNextBtn" type="button" class="hidden sm:flex absolute left-5 z-20 w-11 h-11 rounded-full bg-white/15 text-white items-center justify-center cursor-pointer">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-    </div>
-
-    <div class="px-6 pb-7 pt-2 text-center z-20">
-      <h3 id="lightboxTitle" class="text-[17px] font-bold text-white mb-0.5"></h3>
-      <p id="lightboxSub" class="text-[13px] text-white/75 mb-2"></p>
-      <p class="text-[11px] text-white/45">اسحب يميناً أو يساراً للتقليب • اسحب للأسفل للإغلاق</p>
-    </div>
-  </div>
-
   <script type="module" src="./firebase-config.js"></script>
   <script src="./layout.js"></script>
   <script>
@@ -567,32 +495,15 @@
     let currentAuthUser = null;
     let currentProfile = null;
     let allPosts = [];
-    let allPhotos = [];
     let hiddenPostIds = new Set();
 
     let activeTab = 'الكل';
-    let activeCarouselIndex = 0;
-    let lightboxIndex = 0;
-    let isLightboxZoomed = false;
     let activeCommentPostId = null;
     let activeManagePostId = null;
     let selectedReportReason = REPORT_REASONS[0];
     let pendingPostFiles = [];
 
-    const carouselViewport = document.getElementById('carouselViewport');
-    const carouselTrack = document.getElementById('carouselTrack');
-    const carouselDots = document.getElementById('carouselDots');
     const feedList = document.getElementById('feedList');
-
-    const lightboxOverlay = document.getElementById('lightboxOverlay');
-    const lightboxStage = document.getElementById('lightboxStage');
-    const lightboxImgWrap = document.getElementById('lightboxImgWrap');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxCounter = document.getElementById('lightboxCounter');
-    const lightboxZoomIcon = document.getElementById('lightboxZoomIcon');
-    const lightboxTitle = document.getElementById('lightboxTitle');
-    const lightboxSub = document.getElementById('lightboxSub');
-    const lightboxDetailsLink = document.getElementById('lightboxDetailsLink');
 
     window.openSheet = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
     window.closeSheet = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
@@ -618,217 +529,6 @@
       if (!currentAuthUser) return false;
       return Laqaa.getRoleMeta(currentProfile?.role, currentAuthUser.uid).isStaff;
     }
-
-    function triggerDoubleTapBurst(containerEl) {
-      const burst = document.createElement('div');
-      burst.className = 'burst-heart';
-      burst.innerHTML = `<i class="fa-solid fa-heart"></i>`;
-      containerEl.appendChild(burst);
-      setTimeout(() => burst.remove(), 760);
-    }
-
-    // ================= CAROUSEL & LIGHTBOX =================
-    function updateCarouselTransform(dragOffset = 0) {
-      const w = carouselViewport.clientWidth;
-      if (!w || !allPhotos.length) return;
-      const slideW = w * 0.82;
-      const sidePad = (w - slideW) / 2;
-      const base = (activeCarouselIndex * slideW) - sidePad;
-      carouselTrack.style.transform = `translate3d(${base + dragOffset}px, 0, 0)`;
-
-      carouselTrack.querySelectorAll('.carousel-slide').forEach((s, i) => s.classList.toggle('is-active', i === activeCarouselIndex));
-      carouselDots.querySelectorAll('.dot-pill').forEach((d, i) => d.classList.toggle('active', i === activeCarouselIndex));
-    }
-
-    function renderCarousel() {
-      if (!allPhotos.length) {
-        carouselTrack.innerHTML = `
-          <div class="w-full px-4">
-            <a href="./photos.html" class="leqaa-card p-5 flex flex-col items-center justify-center text-center gap-2 no-underline">
-              <i class="fa-solid fa-cloud-arrow-up text-[#2463eb] text-[24px]"></i>
-              <div class="text-[13px] font-bold" style="color: var(--text-main)">لا توجد صور مرفوعة بعد</div>
-              <div class="text-[11.5px]" style="color: var(--text-muted)">اضغط هنا لرفع أول صورة في معرض لقاء العرب</div>
-            </a>
-          </div>`;
-        carouselDots.innerHTML = '';
-        return;
-      }
-
-      if (activeCarouselIndex >= allPhotos.length) activeCarouselIndex = 0;
-
-      carouselTrack.innerHTML = allPhotos.map((ph, idx) => {
-        const likesObj = ph.likes || {};
-        const liked = currentAuthUser && likesObj[currentAuthUser.uid];
-        return `
-          <div class="carousel-slide ${idx === activeCarouselIndex ? 'is-active' : ''}" data-index="${idx}">
-            <div class="leqaa-card !rounded-[18px] p-2.5">
-              <div class="relative w-full h-[185px] rounded-[15px] overflow-hidden img-fallback cursor-pointer js-carousel-photo" data-index="${idx}" data-id="${ph.id}">
-                <img src="${ph.thumb || ph.url}" alt="${escapeHtml(ph.title)}" class="w-full h-full object-cover pointer-events-none" />
-                <button type="button" class="glass-like-btn absolute top-2.5 left-2.5 z-10 text-[15px] js-carousel-like" data-id="${ph.id}" aria-label="إعجاب">
-                  <i class="${liked ? 'fa-solid fa-heart text-[#ff4d67]' : 'fa-regular fa-heart text-slate-500'}"></i>
-                </button>
-                <span class="absolute bottom-2 right-2 bg-slate-900/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  ${escapeHtml(ph.sizeText || '')}
-                </span>
-              </div>
-              <div class="pt-2.5 px-1 pb-0.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <h3 class="text-[13.5px] font-extrabold leading-snug truncate" style="color: var(--text-main)">${escapeHtml(ph.title || 'صورة من المعرض')}</h3>
-                  <div class="text-[11px] font-medium mt-0.5 flex items-center gap-1 min-w-0" style="color: var(--text-muted)">
-                    <span class="shrink-0">بواسطة:</span>
-                    ${Laqaa.renderNameHtml(ph.uploaderUid, { name: ph.uploaderName }, { className: 'font-semibold' })}
-                  </div>
-                </div>
-                <a href="./photo_view.html?id=${encodeURIComponent(ph.id)}"
-                  class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 no-underline"
-                  style="background: var(--soft-blue-bg); border-color: var(--soft-blue-border); color: var(--soft-blue-text)">
-                  التفاصيل
-                </a>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-
-      carouselDots.innerHTML = allPhotos.map((_, i) => `<button type="button" class="dot-pill ${i === activeCarouselIndex ? 'active' : ''}" data-dot="${i}"></button>`).join('');
-      carouselDots.querySelectorAll('.dot-pill').forEach((d) => {
-        d.addEventListener('click', () => { activeCarouselIndex = Number(d.dataset.dot); updateCarouselTransform(0); });
-      });
-      requestAnimationFrame(() => updateCarouselTransform(0));
-    }
-
-    async function togglePhotoLike(photoId, btnEl) {
-      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب');
-      const { db, ref, set, remove, sendNotification, awardLikeOnce } = window.LaqaaFB;
-      const ph = allPhotos.find((x) => x.id === photoId);
-      const isLiked = ph && ph.likes && ph.likes[currentAuthUser.uid];
-      if (btnEl) { btnEl.classList.remove('heart-pop'); void btnEl.offsetWidth; btnEl.classList.add('heart-pop'); }
-      const r = ref(db, `photos/${photoId}/likes/${currentAuthUser.uid}`);
-      if (isLiked) {
-        await remove(r);
-      } else {
-        await set(r, true);
-        if (ph && ph.uploaderUid && ph.uploaderUid !== currentAuthUser.uid) {
-          const me = Laqaa.getUser();
-          await awardLikeOnce(`photos/${photoId}`, ph.uploaderUid);
-          await sendNotification(ph.uploaderUid, {
-            type: 'like',
-            text: `أعجب ${me.name || 'عضو'} بصورتك في المعرض`,
-            link: `./photo_view.html?id=${encodeURIComponent(photoId)}`
-          });
-        }
-      }
-    }
-
-    let cDrag = false, cStartX = 0, cDeltaX = 0, cMoved = false;
-    carouselViewport.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, a')) return;
-      cDrag = true; cMoved = false; cStartX = e.clientX; cDeltaX = 0;
-      carouselTrack.classList.add('dragging');
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!cDrag) return;
-      cDeltaX = e.clientX - cStartX;
-      if (Math.abs(cDeltaX) > 6) cMoved = true;
-      updateCarouselTransform(cDeltaX);
-    });
-    window.addEventListener('pointerup', () => {
-      if (!cDrag) return;
-      cDrag = false;
-      carouselTrack.classList.remove('dragging');
-      if (cDeltaX > 45 && activeCarouselIndex < allPhotos.length - 1) activeCarouselIndex++;
-      else if (cDeltaX < -45 && activeCarouselIndex > 0) activeCarouselIndex--;
-      updateCarouselTransform(0);
-      setTimeout(() => { cMoved = false; }, 60);
-    });
-
-    document.getElementById('carouselNextBtn').addEventListener('click', () => {
-      if (activeCarouselIndex < allPhotos.length - 1) { activeCarouselIndex++; updateCarouselTransform(0); }
-    });
-    document.getElementById('carouselPrevBtn').addEventListener('click', () => {
-      if (activeCarouselIndex > 0) { activeCarouselIndex--; updateCarouselTransform(0); }
-    });
-    window.addEventListener('resize', () => updateCarouselTransform(0));
-
-    let lastTapTime = 0, lastTapId = null;
-    carouselViewport.addEventListener('click', (e) => {
-      const likeBtn = e.target.closest('.js-carousel-like');
-      if (likeBtn) { e.stopPropagation(); togglePhotoLike(likeBtn.dataset.id, likeBtn); return; }
-      if (cMoved) return;
-      const photoEl = e.target.closest('.js-carousel-photo');
-      if (!photoEl) return;
-      const id = photoEl.dataset.id;
-      const idx = Number(photoEl.dataset.index);
-      const now = Date.now();
-      if (lastTapId === id && (now - lastTapTime) < 300) {
-        lastTapTime = 0;
-        const ph = allPhotos.find((x) => x.id === id);
-        if (ph && !(currentAuthUser && ph.likes && ph.likes[currentAuthUser.uid])) {
-          togglePhotoLike(id, photoEl.querySelector('.js-carousel-like'));
-        }
-        triggerDoubleTapBurst(photoEl);
-        return;
-      }
-      lastTapId = id;
-      lastTapTime = now;
-      setTimeout(() => { if (lastTapTime === now) openLightbox(idx); }, 250);
-    });
-
-    function renderLightboxSlide() {
-      if (!allPhotos.length) return;
-      lightboxIndex = (lightboxIndex + allPhotos.length) % allPhotos.length;
-      const ph = allPhotos[lightboxIndex];
-      const u = Laqaa.getLiveUser(ph.uploaderUid, { name: ph.uploaderName });
-      lightboxImg.src = ph.url;
-      lightboxTitle.textContent = ph.title || 'صورة من المعرض';
-      lightboxSub.textContent = `بواسطة ${u.name} • ${ph.sizeText || ''}`;
-      lightboxCounter.textContent = `${lightboxIndex + 1} / ${allPhotos.length}`;
-      lightboxDetailsLink.href = `./photo_view.html?id=${encodeURIComponent(ph.id)}`;
-      isLightboxZoomed = false;
-      lightboxImg.classList.remove('zoomed');
-      lightboxZoomIcon.className = 'fa-solid fa-magnifying-glass-plus';
-    }
-
-    function openLightbox(index) {
-      lightboxIndex = index;
-      renderLightboxSlide();
-      lightboxOverlay.classList.add('open');
-      lightboxOverlay.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeLightbox() {
-      lightboxOverlay.classList.remove('open');
-      lightboxOverlay.setAttribute('aria-hidden', 'true');
-      lightboxImgWrap.style.transform = '';
-    }
-
-    document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
-    document.getElementById('lightboxPrevBtn').addEventListener('click', () => { lightboxIndex--; renderLightboxSlide(); });
-    document.getElementById('lightboxNextBtn').addEventListener('click', () => { lightboxIndex++; renderLightboxSlide(); });
-    document.getElementById('lightboxZoomBtn').addEventListener('click', () => {
-      isLightboxZoomed = !isLightboxZoomed;
-      lightboxImg.classList.toggle('zoomed', isLightboxZoomed);
-      lightboxZoomIcon.className = isLightboxZoomed ? 'fa-solid fa-magnifying-glass-minus' : 'fa-solid fa-magnifying-glass-plus';
-    });
-
-    let lbDrag = false, lbStartX = 0, lbStartY = 0, lbDX = 0, lbDY = 0;
-    lightboxStage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || isLightboxZoomed) return;
-      lbDrag = true; lbStartX = e.clientX; lbStartY = e.clientY; lbDX = 0; lbDY = 0;
-      lightboxImgWrap.classList.add('dragging');
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!lbDrag) return;
-      lbDX = e.clientX - lbStartX; lbDY = e.clientY - lbStartY;
-      const scale = lbDY > 0 ? Math.max(0.82, 1 - lbDY / 650) : 1;
-      lightboxImgWrap.style.transform = `translate3d(${lbDX}px, ${lbDY}px, 0) scale(${scale})`;
-    });
-    window.addEventListener('pointerup', () => {
-      if (!lbDrag) return;
-      lbDrag = false; lightboxImgWrap.classList.remove('dragging');
-      if (lbDY > 110 && Math.abs(lbDY) > Math.abs(lbDX)) { closeLightbox(); return; }
-      if (Math.abs(lbDX) > 60) { lightboxIndex += (lbDX > 0 ? -1 : 1); renderLightboxSlide(); }
-      lightboxImgWrap.style.transform = 'translate3d(0, 0, 0) scale(1)';
-    });
 
     // ================= COMMUNITY FEED (v7 - Polished Mobile Cards & 4-Tier VIP) =================
     let postLightboxImgs = [];
@@ -1918,15 +1618,6 @@
         renderStoriesBar();
       }, () => {});
 
-      onValue(ref(db, 'photos'), (snap) => {
-        if (!snap.exists()) allPhotos = [];
-        else {
-          const val = snap.val();
-          allPhotos = Object.keys(val).map((k) => ({ id: k, ...val[k] })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 12);
-        }
-        renderCarousel();
-      });
-
       onValue(ref(db, 'posts'), (snap) => {
         if (!snap.exists()) allPosts = [];
         else {
@@ -1943,7 +1634,6 @@
       currentProfile = profile || null;
       updateQuickComposeUI();
       renderStoriesBar();
-      renderCarousel();
       renderPosts();
     }
 
@@ -1951,7 +1641,6 @@
     window.addEventListener('laqaa:users-updated', () => {
       updateQuickComposeUI();
       renderStoriesBar();
-      renderCarousel();
       renderPosts();
       if (activeCommentPostId) renderCommentsModal();
     });
