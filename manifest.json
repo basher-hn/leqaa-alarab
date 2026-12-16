@@ -26,13 +26,13 @@
   "icons": [
     {
       "src": "./logo.png",
-      "sizes": "512x512",
+      "sizes": "2048x2048",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "./logo.png",
-      "sizes": "512x512",
+      "sizes": "2048x2048",
       "type": "image/png",
       "purpose": "maskable"
     }
@@ -45,7 +45,7 @@
       "icons": [
         {
           "src": "./logo.png",
-          "sizes": "512x512",
+          "sizes": "2048x2048",
           "type": "image/png"
         }
       ]
@@ -57,7 +57,7 @@
       "icons": [
         {
           "src": "./logo.png",
-          "sizes": "512x512",
+          "sizes": "2048x2048",
           "type": "image/png"
         }
       ]
@@ -69,7 +69,7 @@
       "icons": [
         {
           "src": "./logo.png",
-          "sizes": "512x512",
+          "sizes": "2048x2048",
           "type": "image/png"
         }
       ]
