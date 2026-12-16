@@ -47,8 +47,8 @@
             <i id="myVipStatusIcon" class="fa-solid fa-crown text-[16px]"></i>
           </div>
           <div class="min-w-0">
-            <div id="myVipStatusTitle" class="text-[13px] font-extrabold truncate" style="color: var(--text-main)">حالة اشتراكك الحالي</div>
-            <div id="myVipStatusSub" class="text-[11px] font-semibold truncate" style="color: var(--text-muted)">غير مشترك حالياً</div>
+            <div id="myVipStatusTitle" class="vip-body-text text-[13px] font-extrabold truncate" style="color: var(--text-main)">حالة اشتراكك الحالي</div>
+            <div id="myVipStatusSub" class="vip-muted-text text-[11px] font-semibold truncate" style="color: var(--text-muted)">غير مشترك حالياً</div>
           </div>
         </div>
         <span id="myVipStatusPill" class="hidden leqaa-vip-pill">VIP</span>
@@ -69,7 +69,7 @@
               <span class="leqaa-vip-pill"><i class="fa-solid fa-bolt text-[9px]"></i><span>VIP يومي</span></span>
               <span class="text-[11px] font-bold text-amber-800">24 ساعة</span>
             </div>
-            <p class="text-[11.5px] leading-relaxed text-amber-950/85">
+            <p class="text-[11.5px] leading-relaxed" style="color: var(--text-body)">
               بروفايل ذهبي كريمي زجاجي 3D، إطار متوهج، اسم ذهبي لامع، دخولية دردشة، ودخول ديوانية VIP.
             </p>
           </div>
@@ -84,7 +84,7 @@
               <span class="leqaa-vip-pill"><i class="fa-solid fa-star text-[9px]"></i><span>VIP أسبوعي</span></span>
               <span class="text-[11px] font-bold text-amber-900">7 أيام</span>
             </div>
-            <p class="text-[11.5px] leading-relaxed text-amber-950/90">
+            <p class="text-[11.5px] leading-relaxed" style="color: var(--text-body)">
               بروفايل ذهبي 3D أغنى مع إطار دوّار مضيء وشريط سفلي برونزي + <strong>كتابة لقب ملكي مخصص</strong> + تمييز مواضيعك ومنشوراتك.
             </p>
           </div>
@@ -99,7 +99,7 @@
               <span class="leqaa-vip-pill monthly"><i class="fa-solid fa-gem text-[9px]"></i><span>VIP شهري</span></span>
               <span class="text-[11px] font-bold text-amber-950">30 يوماً — الأكثر طلباً</span>
             </div>
-            <p class="text-[11.5px] leading-relaxed text-amber-950">
+            <p class="text-[11.5px] leading-relaxed" style="color: var(--text-body)">
               ثيم ماسي 3D ولوحة اسم داكنة بلمعة ذهبية متحركة + دخولية ماسية + <strong>التصفح الخفي (الشبح)</strong> + رفع حتى 6 صور بالمنشور.
             </p>
           </div>
@@ -147,7 +147,7 @@
         setTimeout(() => { window.location.href = './admin.html'; }, 700);
         return;
       }
-      window.location.href = `./messages.html?uid=${encodeURIComponent(window.LaqaaFB?.ADMIN_UID || 'otdlWaB35AS5cNtnAo2VuUebadz2')}`;
+      window.location.href = `./messages.html?uid=${encodeURIComponent(window.LaqaaFB?.ADMIN_UID || 'otdlWaB35AS5cNtnAo2VuUebadz2')}&plan=${encodeURIComponent(planName)}`;
     };
 
     function renderMyVip(user, profile) {

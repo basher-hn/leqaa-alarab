@@ -1230,7 +1230,7 @@
       onValue(ref(db, 'settings/registrationOpen'), (s) => {
         document.getElementById('toggleRegistration').checked = s.val() !== false;
       });
-      setInterval(renderMembers, 30000);
+      // تم إيقاف التحديث الدوري المزعج
     }
 
     window.addEventListener('laqaa:auth', (e) => initAdminAccess(e.detail?.user, e.detail?.profile));

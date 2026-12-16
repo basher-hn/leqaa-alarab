@@ -95,7 +95,7 @@
 
       <!-- 2. COVER PHOTO & AVATAR EDITOR -->
       <section class="w-full border-b pb-4" style="background: var(--surface); border-color: var(--border)">
-        <div class="relative w-full h-[135px] overflow-hidden bg-[#2463eb]">
+        <div class="relative w-full h-[185px] overflow-hidden bg-[#2463eb]">
           <div id="coverDisplay" class="w-full h-full"></div>
           <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
 
@@ -645,7 +645,6 @@
           gender: currentGender,
           country: countrySelect.value,
           birthdate: birthdateInput.value || '',
-          phone: phoneInput.value.trim(),
           avatar: currentAvatarUrl || './logo.png',
           cover: currentCustomCoverUrl || '',
           coverPresetIdx: currentCoverPresetIdx,
@@ -664,14 +663,37 @@
 
         // لا نعدّل uid أو joinDate لأن قواعد Firebase تحميهما بعد الإنشاء
 
+        // حفظ رقم الهاتف بشكل خاص داخل user_private وليس في المسار العام
+        const phoneVal = phoneInput.value.trim();
+        await update(ref(db, `user_private/${currentUser.uid}`), { phone: phoneVal }).catch(() => {});
+
+        // تغيير كلمة المرور فعلياً إذا أدخلها المستخدم
+        if (newP) {
+          if (!currentUser.email || !window.LaqaaFB.EmailAuthProvider || !window.LaqaaFB.updatePassword) {
+            Laqaa.toast('لا يمكن تغيير كلمة المرور لحسابات جوجل مباشرة');
+            btn.disabled = false;
+            return;
+          }
+          try {
+            const cred = window.LaqaaFB.EmailAuthProvider.credential(currentUser.email, curP);
+            await window.LaqaaFB.reauthenticateWithCredential(currentUser, cred);
+            await window.LaqaaFB.updatePassword(currentUser, newP);
+          } catch (passErr) {
+            const code = passErr?.code || '';
+            if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+              Laqaa.toast('كلمة المرور الحالية غير صحيحة');
+            } else {
+              Laqaa.toast('تعذر تحديث كلمة المرور — استخدم زر رابط الاستعادة بالبريد');
+            }
+            btn.disabled = false;
+            return;
+          }
+        }
+
         await update(ref(db, `users/${currentUser.uid}`), updates);
         localStorage.setItem('leqaa_sound', toggleSound.checked ? 'on' : 'off');
         Laqaa.setUser({ ...Laqaa.getUser(), ...updates });
         setupPresence(currentUser.uid, toggleOnlineStatus.checked);
-
-        if (newP && currentUser.email && window.LaqaaFB.sendPasswordResetEmail) {
-          await window.LaqaaFB.sendPasswordResetEmail(window.LaqaaFB.auth, currentUser.email).catch(() => {});
-        }
 
         currentPassInput.value = '';
         newPassInput.value = '';
@@ -738,6 +760,11 @@
       birthdateInput.value = currentProfile.birthdate || '';
       emailInput.value = currentProfile.email || user.email || '';
       phoneInput.value = currentProfile.phone || '';
+      if (window.LaqaaFB) {
+        window.LaqaaFB.get(window.LaqaaFB.ref(window.LaqaaFB.db, `user_private/${user.uid}/phone`)).then((ps) => {
+          if (ps.exists() && ps.val()) phoneInput.value = ps.val();
+        }).catch(() => {});
+      }
       currentAvatarUrl = currentProfile.avatar || './logo.png';
       avatarDisplay.src = currentAvatarUrl;
       currentCustomCoverUrl = currentProfile.cover || '';

@@ -30,8 +30,8 @@
     <main class="app-main no-scrollbar pb-5">
 
       <!-- 1. Cover Photo & Profile Hero Card -->
-      <section id="profileTopWrapper" class="w-full mb-2.5">
-        <div id="coverWrapBox" class="vip-ornate-box relative h-[150px] w-full overflow-hidden">
+      <section id="profileTopWrapper" class="w-full px-3 pt-3 mb-3">
+        <div id="coverWrapBox" class="vip-ornate-box relative h-[195px] w-full overflow-hidden rounded-t-[22px] shadow-sm">
           <div id="coverPhotoContainer" class="w-full h-full"></div>
           <div id="coverFiligreeMount"></div>
 
@@ -47,7 +47,7 @@
         </div>
 
         <!-- Hero Identity Card (يتحول إلى بطاقة زجاجية 3D مزخرفة حسب باقة VIP) -->
-        <div id="profileHeroSection" class="vip-hero-card vip-ornate-box w-full pb-4 border-b transition-all"
+        <div id="profileHeroSection" class="vip-hero-card vip-ornate-box flow-root w-full pb-4 pt-0.5 rounded-b-[22px] border border-t-0 shadow-[0_8px_24px_rgba(30,64,175,0.055)] transition-all"
              style="background: var(--surface); border-color: var(--border-soft)">
           <div id="heroFiligreeMount"></div>
 
@@ -144,10 +144,10 @@
       </section>
 
       <!-- Content Sections -->
-      <div class="w-full flex flex-col gap-2.5">
+      <div class="w-full px-3 flex flex-col gap-3">
 
         <!-- 2A. ROYAL EXCLUSIVE LAYOUT (لافتة المستوى المتوّجة + بطاقتين زجاجيتين متجاورتين — للملكي السنوي والدائم) -->
-        <div id="royalShowcaseBlock" class="hidden px-3 flex-col gap-3 pt-2">
+        <div id="royalShowcaseBlock" class="hidden flex-col gap-3 pt-2">
           <div class="vip-royal-ribbon vip-ornate-box">
             <div id="royalRibbonCrownMount" class="vip-ribbon-crown"></div>
             <div id="royalRibbonFiligreeMount"></div>
@@ -205,7 +205,7 @@
         <!-- 2B. STANDARD + DAILY/WEEKLY/MONTHLY VIP CARDS -->
         <div id="standardProfileCards" class="w-full flex flex-col gap-2.5">
           <!-- Progressive Level & Orange Evolution Card -->
-          <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+          <section class="vip-surface-card leqaa-card w-full px-4 py-4" style="background: var(--surface); border-color: var(--border-soft)">
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <div class="flex items-center gap-2 min-w-0">
                 <span id="levelBadgePill" class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-[#2463eb] text-white text-[12px] font-bold shadow-sm whitespace-nowrap shrink-0">
@@ -244,7 +244,7 @@
           </section>
 
           <!-- Member Info Card -->
-          <section class="vip-surface-card w-full px-4 py-4 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+          <section class="vip-surface-card leqaa-card w-full px-4 py-4" style="background: var(--surface); border-color: var(--border-soft)">
             <h2 class="vip-gold-text text-[13.5px] font-bold mb-2.5" style="color: var(--primary-title)">معلومات العضو</h2>
             <div class="grid grid-cols-3 gap-2">
               <div class="vip-sub-tile rounded-xl p-2.5 border flex flex-col items-center text-center" style="background: var(--surface-soft); border-color: var(--border-soft)">
@@ -269,7 +269,7 @@
         </div>
 
         <!-- 4. Navigation Link Buttons -->
-        <section class="vip-surface-card w-full px-4 py-3 border-y" style="background: var(--surface); border-color: var(--border-soft)">
+        <section class="vip-surface-card leqaa-card w-full px-3 py-3" style="background: var(--surface); border-color: var(--border-soft)">
           <nav id="profileLinksBar" class="grid grid-cols-4 gap-2" aria-label="أقسام الملف الشخصي">
             <button type="button" data-section="posts"
               class="profile-link-btn vip-action-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-[#2463eb] text-white shadow-[0_4px_12px_rgba(36,99,235,0.22)] transition cursor-pointer">
@@ -603,9 +603,9 @@
       if (vipTier) {
         shellEl?.classList.add(`vip-profile-${vipTier}`);
         avBoxEl?.classList.add(`is-vip-${vipTier}`, 'is-vip-lg', 'vip-centered-badge');
-        heroEl.className = 'vip-hero-card vip-ornate-box mx-3 -mt-3 rounded-[22px] pb-4 pt-1 border transition-all relative z-10';
+        heroEl.className = 'vip-hero-card vip-ornate-box flow-root -mt-3 rounded-[22px] pb-4 pt-1 border transition-all relative z-10';
       } else {
-        heroEl.className = 'vip-hero-card vip-ornate-box w-full pb-4 border-b transition-all';
+        heroEl.className = 'vip-hero-card vip-ornate-box flow-root w-full pb-4 pt-0.5 rounded-b-[22px] border border-t-0 shadow-[0_8px_24px_rgba(30,64,175,0.055)] transition-all';
       }
 
       // زخارف الزوايا العربية SVG (للملكي والأسبوعي)
@@ -697,6 +697,12 @@
         customTitleEl.classList.add('hidden');
       }
 
+      const bioEl = document.getElementById('profileBio');
+      if (bioEl) {
+        const bioTxt = String(profileData.bio || '').trim();
+        bioEl.textContent = bioTxt;
+        bioEl.classList.toggle('hidden', !bioTxt);
+      }
       document.getElementById('profileRolePillWrap').innerHTML = Laqaa.renderRolePillHtml(targetUid, profileData);
       document.getElementById('profileVipPlanWrap').innerHTML = info.isVip ? Laqaa.renderVipPillHtml(targetUid, profileData, true) : '';
 
@@ -870,7 +876,7 @@
               : '';
 
           const card = document.createElement('article');
-          card.className = 'vip-surface-card w-full px-4 py-4 border-y animate-fade-in';
+          card.className = 'vip-surface-card leqaa-card w-full px-4 py-4 animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <div class="flex items-center justify-between mb-2 gap-2">
@@ -908,7 +914,7 @@
         userFriends.forEach((f) => {
           const liveFriend = Laqaa.getLiveUser(f.uid, f);
           const card = document.createElement('div');
-          card.className = 'vip-surface-card w-full px-4 py-3.5 border-y flex items-center justify-between gap-2 animate-fade-in';
+          card.className = 'vip-surface-card leqaa-card w-full px-4 py-3.5 flex items-center justify-between gap-2 animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <a href="./profile.html?uid=${encodeURIComponent(f.uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline">
@@ -941,7 +947,7 @@
         }
 
         const grid = document.createElement('div');
-        grid.className = 'w-full grid grid-cols-3 gap-2 px-4 py-4 border-y animate-fade-in';
+        grid.className = 'leqaa-card w-full grid grid-cols-3 gap-2 px-3 py-3 animate-fade-in';
         grid.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
         grid.innerHTML = combinedPhotos.map((ph) => {
           const detailLink = ph.isGallery ? `./photo_view.html?id=${encodeURIComponent(ph.id)}` : '';
@@ -982,7 +988,7 @@
           const repliesCount = t.replies ? Object.keys(t.replies).length : 0;
           const card = document.createElement('a');
           card.href = `./topic_view.html?id=${encodeURIComponent(t.id)}`;
-          card.className = 'vip-surface-card block w-full px-4 py-3.5 border-y no-underline animate-fade-in';
+          card.className = 'vip-surface-card leqaa-card block w-full px-4 py-3.5 no-underline animate-fade-in';
           card.style.cssText = 'background: var(--surface); border-color: var(--border-soft);';
           card.innerHTML = `
             <div class="text-[13.5px] font-bold mb-1.5" style="color: var(--text-main)">${escapeHtml(t.title)}</div>
@@ -1361,10 +1367,7 @@
         renderActiveSection();
       });
 
-      setInterval(() => {
-        if (profileData) renderProfile();
-        if (activeSection === 'friends') renderActiveSection();
-      }, 30000);
+      // تم إيقاف التحديث الدوري المزعج كل 30 ثانية
     }
 
     function tryBootProfile() {

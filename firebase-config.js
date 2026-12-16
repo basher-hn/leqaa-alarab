@@ -17,7 +17,10 @@ import {
   sendPasswordResetEmail,
   signOut,
   onAuthStateChanged,
-  updateProfile
+  updateProfile,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getDatabase,
@@ -467,7 +470,8 @@ async function ensureUserProfile(user, extra = {}) {
           updates.badge = "المدير العام";
         }
       }
-      if (!existing.vipPlan || existing.vipPlan === "none") {
+      // لا نعيد تفعيل VIP تلقائياً إذا قام المدير العام بإلغائه (vipPlan === 'none')
+      if (existing.vipPlan === undefined) {
         updates.vipPlan = "permanent";
         updates.vipUntil = 0;
       }
@@ -937,6 +941,9 @@ window.LaqaaFB = {
   signOut,
   onAuthStateChanged,
   updateProfile,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
   ref,
   set,
   get,

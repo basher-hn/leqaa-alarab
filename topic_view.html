@@ -348,7 +348,7 @@
       document.getElementById('viewsCount').textContent = topicData.views || 1;
 
       const bodyEl = document.getElementById('topicBodyText');
-      if (topicData.bodyHtml) bodyEl.innerHTML = topicData.bodyHtml;
+      if (topicData.bodyHtml) bodyEl.innerHTML = Laqaa.sanitizeHtml(topicData.bodyHtml);
       else bodyEl.textContent = topicData.body || '';
 
       const imgEl = document.getElementById('tvMainImage');
@@ -395,7 +395,7 @@
         const likesCount = Object.keys(likesObj).length;
         const isLiked = currentUser && likesObj[currentUser.uid];
         const canDel = currentUser && (r.authorUid === currentUser.uid || adm);
-        const contentHtml = r.html ? r.html : escapeHtml(r.text || '');
+        const contentHtml = r.html ? Laqaa.sanitizeHtml(r.html) : escapeHtml(r.text || '');
         const liveR = Laqaa.getLiveUser(r.authorUid, {
           name: r.authorName,
           avatar: r.authorAvatar,

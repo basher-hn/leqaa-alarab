@@ -4,8 +4,8 @@
    ========================================================= */
 
 :root {
-  --bg-outer: #e9eff8;
-  --bg-app: #f4f7fc;
+  --bg-outer: #dbeafe;
+  --bg-app: #eef4ff;
   --surface: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.92);
   --surface-soft: #f8fafd;
@@ -94,7 +94,12 @@ body {
   width: 100%;
   max-width: 430px;
   height: 100dvh;
-  background-color: var(--bg-app);
+  background: linear-gradient(180deg, #e0edff 0%, #eef4ff 45%, #f5f9ff 100%);
+}
+[data-theme="dark"] .app-shell {
+  background: var(--bg-app);
+}
+.app-shell {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -131,13 +136,17 @@ body {
   scrollbar-width: none;
 }
 
-/* البطاقات الموحّدة بلمسة جوال ناعمة */
+/* البطاقات الموحّدة بلمسة جوال ناعمة وزوايا دائرية مريحة */
 .leqaa-card {
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(219, 234, 254, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.055);
   transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.16s ease;
+}
+[data-theme="dark"] .leqaa-card {
+  border-color: var(--border);
+  box-shadow: var(--shadow-card);
 }
 
 /* الهيدر العلوي الزجاجي */

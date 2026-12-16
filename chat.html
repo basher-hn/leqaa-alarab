@@ -233,7 +233,9 @@
     let currentProfile = null;
     let activeRoomId = 'general';
     let roomUnsub = null;
-    let isRoomLocked = false;
+    let isGlobalChatLocked = false;
+    let roomLocksMap = {};
+    function isCurrentRoomLocked() { return Boolean(isGlobalChatLocked || roomLocksMap[activeRoomId]); }
     let pendingFile = null;
     let replyToMsg = null;
     let pendingMentionUid = null;
@@ -290,6 +292,7 @@
       activeRoomId = btn.dataset.room;
       clearReply();
       renderRoomsBar();
+      updateLockUI();
       subscribeActiveRoom();
     });
 
@@ -302,6 +305,7 @@
 
       document.getElementById('adminActions').classList.toggle('hidden', !rm.isStaff);
       document.getElementById('clearChatBtn').classList.toggle('hidden', !rm.isAdmin);
+      const isRoomLocked = isCurrentRoomLocked();
       document.getElementById('roomLockedBanner').classList.toggle('hidden', !isRoomLocked);
       document.getElementById('mutedBanner').classList.toggle('hidden', !isMuted);
       if (isMuted) {
@@ -579,9 +583,14 @@
     // Staff/Admin Controls
     document.getElementById('lockRoomBtn').addEventListener('click', async () => {
       if (!myRole().isStaff) return;
-      const { db, ref, set } = window.LaqaaFB;
-      await set(ref(db, 'settings/chatLocked'), !isRoomLocked);
-      Laqaa.toast(!isRoomLocked ? 'تم قفل الدردشة العامة' : 'تم فتح الدردشة العامة', !isRoomLocked ? 'fa-lock' : 'fa-lock-open');
+      const { db, ref, set, getChatRoom } = window.LaqaaFB;
+      const nextLock = !isCurrentRoomLocked();
+      await set(ref(db, `settings/roomLocks/${activeRoomId}`), nextLock);
+      if (!nextLock && isGlobalChatLocked) {
+        await set(ref(db, 'settings/chatLocked'), false).catch(() => {});
+      }
+      const rName = getChatRoom(activeRoomId).name;
+      Laqaa.toast(nextLock ? `تم قفل غرفة ${rName}` : `تم فتح غرفة ${rName}`, nextLock ? 'fa-lock' : 'fa-lock-open');
     });
     document.getElementById('clearChatBtn').addEventListener('click', () => {
       if (!myRole().isAdmin) return;
@@ -632,7 +641,7 @@
         setTimeout(() => { window.location.href = './auth.html'; }, 700);
         return;
       }
-      if (isRoomLocked && !myRole().isStaff) return Laqaa.toast('الدردشة مقفلة حالياً');
+      if (isCurrentRoomLocked() && !myRole().isStaff) return Laqaa.toast('هذه الغرفة مقفلة حالياً');
       if (!myRole().isStaff && window.LaqaaFB.getMuteRemaining(currentProfile) > 0) {
         return Laqaa.toast('أنت مكتوم مؤقتاً في الدردشة');
       }
@@ -716,7 +725,7 @@
       const vip = Laqaa.getVipInfo(liveProf);
       if (!vip.active) return;
       if (room.vipOnly && !canEnterVipRoom()) return;
-      if (isRoomLocked && !myRole().isStaff) return;
+      if (isCurrentRoomLocked() && !myRole().isStaff) return;
       if (!myRole().isStaff && window.LaqaaFB.getMuteRemaining(liveProf) > 0) return;
 
       const key = `leqaa_vip_entry_v7_${currentUser.uid}_${room.id}`;
@@ -821,7 +830,8 @@
       chatStarted = true;
       const { db, ref, onValue } = window.LaqaaFB;
       renderRoomsBar();
-      onValue(ref(db, 'settings/chatLocked'), (s) => { isRoomLocked = Boolean(s.val()); updateLockUI(); });
+      onValue(ref(db, 'settings/chatLocked'), (s) => { isGlobalChatLocked = Boolean(s.val()); updateLockUI(); });
+      onValue(ref(db, 'settings/roomLocks'), (s) => { roomLocksMap = s.exists() ? s.val() : {}; updateLockUI(); });
       subscribeActiveRoom();
       setInterval(updateLockUI, 15000);
     }

@@ -228,7 +228,7 @@
 
     document.getElementById('togglePreviewBtn').addEventListener('click', () => {
       document.getElementById('previewTitleEl').textContent = topicTitleInput.value.trim() || '(بدون عنوان)';
-      document.getElementById('previewContentEl').innerHTML = topicEditor.innerHTML;
+      document.getElementById('previewContentEl').innerHTML = Laqaa.sanitizeHtml(topicEditor.innerHTML);
       document.getElementById('editModeContainer').classList.add('hidden');
       document.getElementById('livePreviewContainer').classList.remove('hidden');
       document.getElementById('livePreviewContainer').classList.add('flex');
@@ -296,7 +296,7 @@
       }
       const d = snap.val();
       topicTitleInput.value = d.title || '';
-      topicEditor.innerHTML = d.bodyHtml || (d.body || '').replace(/\n/g, '<br>');
+      topicEditor.innerHTML = Laqaa.sanitizeHtml(d.bodyHtml || (d.body || '').replace(/\n/g, '<br>'));
       savedSnapshot = { title: topicTitleInput.value, html: topicEditor.innerHTML };
       refreshIndicators();
     }

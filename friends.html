@@ -283,7 +283,7 @@
         friends = s.exists() ? Object.keys(s.val()).map((k) => ({ uid: k, ...s.val()[k] })) : [];
         renderAll();
       }));
-      setInterval(renderAll, 30000);
+      // تم إيقاف التحديث الدوري المزعج
     }
 
     window.addEventListener('laqaa:auth', (e) => initFriends(e.detail?.user || null));

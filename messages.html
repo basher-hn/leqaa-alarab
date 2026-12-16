@@ -160,6 +160,7 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const requestedPeerUid = params.get('uid');
+    const requestedVipPlan = params.get('plan');
 
     let myUid = null;
     let allUsers = {};
@@ -540,6 +541,9 @@
         if (requestedPeerUid && !handledRequestedPeer && allUsers[requestedPeerUid]) {
           handledRequestedPeer = true;
           openPrivateChat(requestedPeerUid);
+          if (requestedVipPlan && chatTextInput && !chatTextInput.value) {
+            chatTextInput.value = `مرحباً، أرغب بتفعيل اشتراك (${requestedVipPlan}) على حسابي.`;
+          }
         }
       }));
 
@@ -563,10 +567,7 @@
 
       // القراءة محصورة بـ user_chats/$myUid وفق قواعد الخصوصية الصارمة
 
-      setInterval(() => {
-        renderInbox();
-        if (activePeerUid) updateChatHeaderUI();
-      }, 30000);
+      // تم إيقاف التحديث الدوري المزعج
     }
 
     window.addEventListener('laqaa:blocked-changed', () => {

@@ -31,6 +31,35 @@
   let attachedUid = null;
   let audioCtx = null;
 
+  function sanitizeHtml(html) {
+    if (!html) return '';
+    const tpl = document.createElement('template');
+    tpl.innerHTML = String(html);
+    const blockedTags = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'STYLE', 'META', 'BASE', 'FORM']);
+    const walk = (node) => {
+      for (let i = node.childNodes.length - 1; i >= 0; i--) {
+        const child = node.childNodes[i];
+        if (child.nodeType === 1) {
+          if (blockedTags.has(child.tagName)) {
+            child.remove();
+            continue;
+          }
+          for (let j = child.attributes.length - 1; j >= 0; j--) {
+            const attr = child.attributes[j];
+            const name = attr.name.toLowerCase();
+            const val = (attr.value || '').trim().toLowerCase();
+            if (name.startsWith('on') || val.startsWith('javascript:') || val.startsWith('data:text/html')) {
+              child.removeAttribute(attr.name);
+            }
+          }
+          walk(child);
+        }
+      }
+    };
+    walk(tpl.content);
+    return tpl.innerHTML;
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -78,6 +107,7 @@
   } catch {}
 
   const Laqaa = {
+    sanitizeHtml,
     _counts: { messages: 0, friends: 0, notifications: 0 },
     _onlineCount: 0,
     usersMap: {},
@@ -754,7 +784,19 @@
           }
         }
 
-        window.dispatchEvent(new CustomEvent('laqaa:users-updated', { detail: Laqaa.usersMap }));
+        // مقارنة ذكية: لا نعيد رسم الصفحات إلا إذا تغيرت بيانات ظاهرة (الاسم/الصورة/الرتبة/VIP/الحالة) ونتجاهل نبضة lastSeen لمنع الرمشة
+        const nextSig = Object.keys(Laqaa.usersMap).map((k) => {
+          const u = Laqaa.usersMap[k] || {};
+          const on = window.LaqaaFB?.isUserOnline ? (window.LaqaaFB.isUserOnline(u) ? 1 : 0) : (u.online ? 1 : 0);
+          return `${k}:${u.name || ''}:${u.avatar || ''}:${u.role || ''}:${u.vipPlan || ''}:${u.verified ? 1 : 0}:${u.level || 1}:${u.banned ? 1 : 0}:${on}`;
+        }).join('|');
+        if (nextSig !== Laqaa._lastUsersSig) {
+          Laqaa._lastUsersSig = nextSig;
+          clearTimeout(Laqaa._usersEmitTimer);
+          Laqaa._usersEmitTimer = setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('laqaa:users-updated', { detail: Laqaa.usersMap }));
+          }, 300);
+        }
       },
       () => {}
     );

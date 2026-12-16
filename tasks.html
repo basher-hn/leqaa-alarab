@@ -139,7 +139,8 @@
       } else if (doneCount === TASKS_DEF.length) {
         claimBtn.disabled = false;
         claimBtn.className = 'w-full py-2.5 rounded-xl bg-[#2463eb] hover:bg-[#1d4ed8] text-white text-[12.5px] font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition cursor-pointer';
-        claimText.textContent = 'استلام مكافأة إكمال المهام (+15 نقطة)';
+        const bVal = window.LaqaaFB?.pointsConfig?.taskBonus ?? 15;
+        claimText.textContent = `استلام مكافأة إكمال المهام (+${bVal} نقطة)`;
       } else {
         claimBtn.disabled = true;
         claimBtn.className = 'w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 text-[12.5px] font-bold flex items-center justify-center gap-2 cursor-not-allowed';
