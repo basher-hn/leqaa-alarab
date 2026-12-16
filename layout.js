@@ -631,9 +631,157 @@
 
   window.Laqaa = Laqaa;
 
+  // =========================================================
+  // نظام التحديث التلقائي الفوري للتطبيق (Service Worker Live Update)
+  // =========================================================
+  let swRegistration = null;
+
+  function showUpdateBanner(worker) {
+    if (!worker || document.getElementById('leqaaUpdateBanner')) return;
+
+    const hasBottomNav =
+      document.body &&
+      document.body.dataset.hideBottom !== 'true' &&
+      document.body.dataset.layout !== 'none';
+
+    const banner = document.createElement('div');
+    banner.id = 'leqaaUpdateBanner';
+    banner.dir = 'rtl';
+    banner.style.cssText = `
+      position: fixed;
+      bottom: ${hasBottomNav ? '74px' : '20px'};
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+      width: max-content;
+      max-width: calc(100% - 24px);
+    `;
+
+    banner.innerHTML = `
+      <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;">
+        <i class="fa-solid fa-arrows-rotate" style="color:#38bdf8;font-size:13.5px;"></i>
+        <span>يتوفر تحديث جديد للتطبيق</span>
+      </span>
+      <button id="leqaaUpdateNowBtn" type="button" style="
+        background: linear-gradient(135deg, #2463eb, #3b82f6);
+        color: #ffffff;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 12px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      ">تحديث الآن</button>
+      <button id="leqaaUpdateDismissBtn" type="button" aria-label="إغلاق" style="
+        background: rgba(255, 255, 255, 0.12);
+        color: #cbd5e1;
+        border: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+      "><i class="fa-solid fa-xmark"></i></button>
+    `;
+
+    document.body.appendChild(banner);
+
+    const updateBtn = document.getElementById('leqaaUpdateNowBtn');
+    const dismissBtn = document.getElementById('leqaaUpdateDismissBtn');
+
+    if (updateBtn) {
+      updateBtn.addEventListener('click', () => {
+        updateBtn.disabled = true;
+        updateBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحديث...</span>';
+        try {
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        } catch {
+          window.location.reload();
+        }
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
+      });
+    }
+
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => banner.remove());
+    }
+  }
+
+  Laqaa.checkForUpdates = async function () {
+    if (!swRegistration) return false;
+    try {
+      await swRegistration.update();
+      if (swRegistration.waiting) {
+        showUpdateBanner(swRegistration.waiting);
+        return true;
+      }
+    } catch {}
+    return false;
+  };
+
   if ('serviceWorker' in navigator) {
+    let swRefreshing = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swRefreshing) return;
+      swRefreshing = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          swRegistration = reg;
+
+          if (reg.waiting) {
+            showUpdateBanner(reg.waiting);
+          }
+
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner(newWorker);
+              }
+            });
+          });
+
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              reg.update().catch(() => {});
+            }
+          });
+
+          window.addEventListener('online', () => {
+            reg.update().catch(() => {});
+          });
+
+          setInterval(() => {
+            reg.update().catch(() => {});
+          }, 15 * 60 * 1000);
+        })
+        .catch(() => {});
     });
   }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'leqaa-alarab-v8.6';
+const CACHE_NAME = 'leqaa-alarab-v8.7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,20 +15,21 @@ self.addEventListener('install', (event) => {
       return Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)));
     })
   );
-  self.skipWaiting();
+  // تم إزالة self.skipWaiting() من هنا لكي يظهر إشعار التحديث للمستخدم أولاً
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -46,4 +47,11 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => caches.match(event.request))
   );
+});
+
+// استقبال أمر تفعيل التحديث الفوري من التطبيق
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
