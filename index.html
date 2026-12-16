@@ -943,7 +943,7 @@
         const likesObj = p.likes || {};
         const likesCount = Object.keys(likesObj).length;
         const isLiked = currentAuthUser && likesObj[currentAuthUser.uid];
-        const commentsArr = p.comments ? Object.values(p.comments).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
+        const commentsArr = p.comments ? Object.keys(p.comments).map((cid) => ({ id: cid, ...p.comments[cid] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
         const commentsCount = commentsArr.length;
         const latestComment = commentsCount ? commentsArr[commentsCount - 1] : null;
 
@@ -986,22 +986,7 @@
             ${isLongText ? `<button type="button" onclick="togglePostMore('${p.id}', this)" class="text-[#2563eb] font-bold text-[13px] mt-0.5 hover:underline cursor-pointer">عرض المزيد...</button>` : ''}
           </div>` : '';
 
-        const inlineCommentsHtml = commentsArr.slice(-2).map((c) => {
-          const cUser = Laqaa.getLiveUser(c.authorUid, { name: c.authorName, avatar: c.authorAvatar });
-          return `
-            <div class="flex items-start gap-2">
-              <a href="./profile.html?uid=${encodeURIComponent(c.authorUid || '')}" class="shrink-0 mt-0.5">
-                <img src="${escapeHtml(cUser.avatar)}" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.src='./logo.png'" />
-              </a>
-              <div class="flex-1 min-w-0 rounded-2xl px-3 py-1.5" style="background: ${isRoyal ? 'rgba(255,255,255,0.07)' : 'var(--surface-soft)'}">
-                <div class="flex items-center justify-between gap-2">
-                  ${Laqaa.renderNameHtml(c.authorUid, cUser, { href: `./profile.html?uid=${encodeURIComponent(c.authorUid || '')}`, className: 'font-bold text-[12px]', style: `color: ${isRoyal ? '#fde047' : 'var(--text-main)'}` })}
-                  <span class="text-[10px] shrink-0" style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
-                </div>
-                <p class="text-[12.5px] leading-relaxed mt-0.5 break-words" style="color: ${isRoyal ? '#e2e8f0' : 'var(--text-body)'}">${escapeHtml(c.text)}</p>
-              </div>
-            </div>`;
-        }).join('');
+        const inlineCommentsHtml = commentsArr.slice(-1).map((c) => renderCommentCardHtml(p.id, p.authorUid, c, isRoyal, false)).join('');
 
         return `
           <article class="leqaa-card feed-post-card !rounded-[24px] ${vipCardCls} p-4 animate-fade-in">
@@ -1061,19 +1046,26 @@
                 </button>
               </div>
 
-              <button type="button" onclick="toggleSavePost('${p.id}')" aria-label="حفظ المنشور"
-                class="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition cursor-pointer"
-                style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isSaved ? '#2563eb' : (isRoyal ? '#fde047' : 'var(--text-main)')}">
-                <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-[14px]"></i>
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="handlePostReportClick('${p.id}')" aria-label="الإبلاغ عن المنشور" title="الإبلاغ عن المنشور"
+                  class="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition cursor-pointer"
+                  style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isRoyal ? '#fbbf24' : '#d97706'}">
+                  <i class="fa-regular fa-flag text-[13.5px]"></i>
+                </button>
+                <button type="button" onclick="toggleSavePost('${p.id}')" aria-label="حفظ المنشور" title="حفظ المنشور"
+                  class="w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition cursor-pointer"
+                  style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isSaved ? '#2563eb' : (isRoyal ? '#fde047' : 'var(--text-main)')}">
+                  <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-[14px]"></i>
+                </button>
+              </div>
             </div>
 
-            <!-- Inline Comments Preview + Quick Comment Box -->
+            <!-- Inline Comment Preview (1 latest) + Quick Comment Box -->
             <div class="vip-divider mt-3 pt-2.5 border-t space-y-2.5" style="border-color: var(--border-soft)">
               ${inlineCommentsHtml ? `<div class="space-y-2">${inlineCommentsHtml}</div>` : ''}
-              ${commentsCount > 2 ? `<button type="button" onclick="openComments('${p.id}')" class="text-[11.5px] font-bold text-[#2563eb] hover:underline cursor-pointer">عرض كل التعليقات (${commentsCount})</button>` : ''}
+              ${commentsCount > 1 ? `<button type="button" onclick="openComments('${p.id}')" class="text-[11.5px] font-bold text-[#2563eb] hover:underline cursor-pointer">عرض كل التعليقات (${commentsCount})</button>` : ''}
               <form onsubmit="submitInlineComment(event, '${p.id}')" class="flex items-center gap-2 w-full">
-                <input type="text" name="ctext" autocomplete="off" placeholder="اكتب تعليقاً..."
+                <input id="inline-cinput-${p.id}" type="text" name="ctext" autocomplete="off" placeholder="اكتب تعليقاً..."
                   class="flex-1 min-w-0 h-9 rounded-full px-3.5 text-[12.5px] outline-none border border-transparent focus:border-blue-400/50 transition"
                   style="background: ${isRoyal ? 'rgba(255,255,255,0.08)' : 'var(--surface-soft)'}; color: ${isRoyal ? '#f8fafc' : 'var(--text-main)'}" />
                 <button type="submit"
@@ -1242,26 +1234,118 @@
       openSheet('commentModal');
     };
 
+    const pendingCommentReply = {};
+
+    function renderCommentCardHtml(postId, postAuthorUid, c, isRoyal, inModal) {
+      const cUser = Laqaa.getLiveUser(c.authorUid, { name: c.authorName, avatar: c.authorAvatar });
+      const cLikes = c.likes || {};
+      const cLikeCount = Object.keys(cLikes).length;
+      const cLiked = Boolean(currentAuthUser && cLikes[currentAuthUser.uid]);
+      const canDel = Boolean(currentAuthUser && (c.authorUid === currentAuthUser.uid || postAuthorUid === currentAuthUser.uid || isStaff()));
+      const safeAuthorName = escapeHtml(cUser.name).replace(/'/g, "\\'");
+
+      return `
+        <div class="flex items-start gap-2">
+          <a href="./profile.html?uid=${encodeURIComponent(c.authorUid || '')}" class="shrink-0 mt-0.5">
+            <img src="${escapeHtml(cUser.avatar)}" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.src='./logo.png'" />
+          </a>
+          <div class="flex-1 min-w-0">
+            <div class="rounded-2xl px-3 py-1.5" style="background: ${isRoyal && !inModal ? 'rgba(255,255,255,0.07)' : 'var(--surface-soft)'}">
+              <div class="flex items-center justify-between gap-2">
+                ${Laqaa.renderNameHtml(c.authorUid, cUser, { href: `./profile.html?uid=${encodeURIComponent(c.authorUid || '')}`, className: 'font-bold text-[12px]', style: `color: ${isRoyal && !inModal ? '#fde047' : 'var(--text-main)'}` })}
+                <span class="text-[10px] shrink-0" style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
+              </div>
+              <p class="text-[12.5px] leading-relaxed mt-0.5 break-words" style="color: ${isRoyal && !inModal ? '#e2e8f0' : 'var(--text-body)'}">${escapeHtml(c.text)}</p>
+            </div>
+            <div class="flex items-center gap-3.5 px-2.5 pt-1 text-[11px] font-bold" style="color: ${isRoyal && !inModal ? '#d6c5a3' : 'var(--text-muted)'}">
+              <button type="button" onclick="toggleCommentLike('${postId}', '${c.id}')" class="inline-flex items-center gap-1 cursor-pointer active:scale-95 transition ${cLiked ? 'text-rose-500' : ''}">
+                <i class="${cLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-[11px]"></i>
+                <span>إعجاب${cLikeCount > 0 ? ` (${cLikeCount})` : ''}</span>
+              </button>
+              <button type="button" onclick="replyToComment('${postId}', '${safeAuthorName}', '${c.authorUid || ''}', ${inModal ? 'true' : 'false'})" class="inline-flex items-center gap-1 cursor-pointer hover:text-[#2463eb] active:scale-95 transition">
+                <i class="fa-solid fa-reply text-[10px]"></i>
+                <span>رد</span>
+              </button>
+              ${canDel ? `
+                <button type="button" onclick="deleteComment('${postId}', '${c.id}')" class="inline-flex items-center gap-1 cursor-pointer text-red-500 hover:underline active:scale-95 transition">
+                  <i class="fa-regular fa-trash-can text-[10.5px]"></i>
+                  <span>حذف</span>
+                </button>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    window.handlePostReportClick = (postId) => {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإبلاغ عن المنشور');
+      const p = allPosts.find((x) => x.id === postId);
+      if (!p) return;
+      if (p.authorUid === currentAuthUser.uid) {
+        return Laqaa.toast('لا يمكنك الإبلاغ عن منشورك الخاص');
+      }
+      openReportPostModal(postId);
+    };
+
+    window.toggleCommentLike = async (postId, commentId) => {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للإعجاب بالتعليق');
+      const p = allPosts.find((x) => x.id === postId);
+      const c = p && p.comments ? p.comments[commentId] : null;
+      if (!c) return;
+      const { db, ref, set, remove, sendNotification } = window.LaqaaFB;
+      const isLiked = Boolean(c.likes && c.likes[currentAuthUser.uid]);
+      const likeRef = ref(db, `posts/${postId}/comments/${commentId}/likes/${currentAuthUser.uid}`);
+      try {
+        if (isLiked) {
+          await remove(likeRef);
+        } else {
+          await set(likeRef, true);
+          if (c.authorUid && c.authorUid !== currentAuthUser.uid) {
+            const me = Laqaa.getUser();
+            sendNotification(c.authorUid, {
+              type: 'like',
+              text: `أعجب ${me.name || 'عضو'} بتعليقك على أحد المنشورات`,
+              link: './index.html'
+            });
+          }
+        }
+      } catch {
+        Laqaa.toast('تعذر تسجيل الإعجاب — تأكد من نشر database.rules.json الجديد');
+      }
+    };
+
+    window.replyToComment = (postId, authorName, authorUid, inModal) => {
+      if (!currentAuthUser) return Laqaa.toast('سجّل الدخول أولاً للرد على التعليق');
+      pendingCommentReply[postId] = { name: authorName, uid: authorUid };
+      const inp = inModal ? document.getElementById('commentInput') : document.getElementById(`inline-cinput-${postId}`);
+      if (inp) {
+        const prefix = `@${authorName} `;
+        if (!inp.value.startsWith(prefix)) inp.value = prefix + inp.value;
+        inp.focus();
+      }
+    };
+
+    window.deleteComment = async (postId, commentId) => {
+      if (!currentAuthUser) return;
+      if (!confirm('هل أنت متأكد من حذف هذا التعليق؟')) return;
+      try {
+        const { db, ref, remove } = window.LaqaaFB;
+        await remove(ref(db, `posts/${postId}/comments/${commentId}`));
+        Laqaa.toast('تم حذف التعليق بنجاح', 'fa-trash-can');
+      } catch {
+        Laqaa.toast('تعذر حذف التعليق');
+      }
+    };
+
     function renderCommentsModal() {
       const p = allPosts.find((x) => x.id === activeCommentPostId);
-      const comments = p && p.comments ? Object.values(p.comments).sort((a, b) => a.createdAt - b.createdAt) : [];
+      const comments = p && p.comments ? Object.keys(p.comments).map((cid) => ({ id: cid, ...p.comments[cid] })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
       document.getElementById('commentModalTitle').textContent = `التعليقات (${comments.length})`;
       const box = document.getElementById('commentsList');
       if (!comments.length) {
         box.innerHTML = `<div class="text-center py-4 text-[12px]" style="color: var(--text-muted)">كن أول من يعلق على هذا المنشور!</div>`;
         return;
       }
-      box.innerHTML = comments.map((c) => `
-        <div class="rounded-xl p-2.5 border flex items-start gap-2" style="background: var(--surface-soft); border-color: var(--border-soft)">
-          ${Laqaa.renderAvatarHtml(c.authorUid, { name: c.authorName, avatar: c.authorAvatar }, { sizeClass: 'w-7 h-7', lvlSize: 'xs' })}
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between text-[11px] mb-0.5 gap-1">
-              ${Laqaa.renderNameHtml(c.authorUid, { name: c.authorName }, { href: `./profile.html?uid=${encodeURIComponent(c.authorUid || '')}`, className: 'font-extrabold', style: 'color: var(--text-main)' })}
-              <span class="shrink-0" style="color: var(--text-muted)">${timeAgo(c.createdAt)}</span>
-            </div>
-            <p class="text-[12.5px] break-words" style="color: var(--text-body)">${escapeHtml(c.text)}</p>
-          </div>
-        </div>`).join('');
+      box.innerHTML = comments.map((c) => renderCommentCardHtml(p.id, p.authorUid, c, false, true)).join('');
     }
 
     document.getElementById('commentForm').addEventListener('submit', async (e) => {
@@ -1281,6 +1365,15 @@
       const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
       window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
       const targetPost = allPosts.find((x) => x.id === activeCommentPostId);
+      const repMeta = pendingCommentReply[activeCommentPostId];
+      if (repMeta && repMeta.uid && repMeta.uid !== currentAuthUser.uid && text.includes('@')) {
+        sendNotification(repMeta.uid, {
+          type: 'reply',
+          text: `ردّ ${u.name || 'عضو'} على تعليقك في المجتمع`,
+          link: './index.html'
+        });
+      }
+      delete pendingCommentReply[activeCommentPostId];
       if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
         await sendNotification(targetPost.authorUid, {
           type: 'comment',
@@ -1333,6 +1426,15 @@
         });
         const ptRes = await awardPoints(currentAuthUser.uid, 'comment');
         window.LaqaaFB.trackDailyTask(currentAuthUser.uid, 'comment');
+        const repMeta = pendingCommentReply[postId];
+        if (repMeta && repMeta.uid && repMeta.uid !== currentAuthUser.uid && text.includes('@')) {
+          sendNotification(repMeta.uid, {
+            type: 'reply',
+            text: `ردّ ${u.name || 'عضو'} على تعليقك في المجتمع`,
+            link: './index.html'
+          });
+        }
+        delete pendingCommentReply[postId];
         const targetPost = allPosts.find((x) => x.id === postId);
         if (targetPost && targetPost.authorUid && targetPost.authorUid !== currentAuthUser.uid) {
           await sendNotification(targetPost.authorUid, {

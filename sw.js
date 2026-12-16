@@ -1,4 +1,4 @@
-const CACHE_NAME = 'leqaa-alarab-v8';
+const CACHE_NAME = 'leqaa-alarab-v8.1';
 const CORE_ASSETS = [
   './',
   './index.html',
