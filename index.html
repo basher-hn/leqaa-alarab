@@ -202,7 +202,6 @@
       align-items: center;
     }
 
-    /* إزالة خط التمرير والحدود الموروثة من theme.css نهائياً */
     .fb-composer-textarea {
       width: 100% !important;
       border: none !important;
@@ -287,25 +286,43 @@
 
     .fb-thumb-item {
       position: relative;
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border-soft);
+      background: var(--surface-soft);
     }
     .fb-thumb-item img { width: 100%; height: 100%; object-fit: cover; }
 
     .fb-thumb-remove {
       position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 20px;
-      height: 20px;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(228, 30, 63, 0.9);
       color: #fff;
       border: none;
-      font-size: 10px;
+      font-size: 10.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fb-thumb-replace {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(36, 99, 235, 0.92);
+      color: #fff;
+      border: none;
+      font-size: 10.5px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -356,7 +373,6 @@
     }
     .fb-chip-btn.active i { color: #ffffff !important; }
 
-    /* شبكة 4 أزرار متناسقة 100% بدون أي خروج عن المحور */
     .fb-composer-tools {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -405,7 +421,7 @@
       justify-content: space-between;
       margin-bottom: 10px;
       position: relative;
-      gap: 8px;
+      gap: 6px;
     }
 
     .fb-post-author-info {
@@ -436,21 +452,33 @@
       margin-top: 2px;
     }
 
+    .fb-post-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     .fb-post-menu-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 15px;
+      font-size: 14px;
     }
     .fb-post-menu-btn:active { background: var(--surface-soft); }
+
+    .fb-post-edit-quick-btn {
+      background: var(--surface-soft, #f1f5f9);
+      color: var(--fb-primary);
+    }
 
     .fb-post-dropdown {
       position: absolute;
@@ -461,7 +489,7 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
       border-radius: 12px;
       z-index: 25;
-      min-width: 180px;
+      min-width: 185px;
       overflow: hidden;
       display: none;
     }
@@ -566,6 +594,12 @@
       align-items: center;
       justify-content: center;
       font-size: 10.5px;
+    }
+
+    .fb-stats-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .fb-stats-comments-trigger { cursor: pointer; padding: 2px 4px; border-radius: 6px; }
@@ -790,6 +824,8 @@
       color: var(--text-main);
       width: 100%;
       max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
       border-radius: 16px;
       padding: 16px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
@@ -926,7 +962,7 @@
         </div>
       </section>
 
-      <!-- B) Member Stories (شريط القصص والحالات) -->
+      <!-- B) Member Stories -->
       <section class="px-3.5 mb-2.5">
         <div class="fb-glass-card">
           <div class="fb-stories-header">
@@ -944,7 +980,7 @@
         </div>
       </section>
 
-      <!-- C1) Post Composer (صندوق نشر منشور جديد) -->
+      <!-- C1) Post Composer -->
       <section class="px-3.5 mb-3">
         <div class="fb-glass-card">
           <div class="fb-composer-top">
@@ -957,7 +993,6 @@
             <button id="fbPublishPostBtn" type="button" class="fb-btn-publish" onclick="publishPost()">نشر</button>
           </div>
 
-          <!-- شريط الشعور المختار -->
           <div id="selectedFeelingBar" style="display:none; margin-top:8px; font-size:12px; color:var(--fb-primary); font-weight:700;" class="flex items-center gap-1.5">
             <span id="selectedFeelingLabel" class="inline-flex items-center gap-1.5"></span>
             <button type="button" onclick="clearFeeling()" style="border:none; background:transparent; color:var(--fb-danger); margin-right:4px; cursor:pointer;">
@@ -978,13 +1013,13 @@
             <button type="button" class="fb-bg-swatch" style="background:linear-gradient(135deg,#141e30,#243b55);" onclick="selectBgStyle('linear-gradient(135deg,#141e30,#243b55)')"></button>
           </div>
 
-          <!-- لوحة اختيار الشعور (بأيقونات Font Awesome) -->
+          <!-- لوحة اختيار الشعور -->
           <div class="fb-picker-drawer" id="feelingPickerDrawer"></div>
 
-          <!-- لوحة اختيار التصنيف قبل النشر (بديل القائمة المنسدلة) -->
+          <!-- لوحة اختيار التصنيف قبل النشر -->
           <div class="fb-picker-drawer" id="categoryPickerDrawer"></div>
 
-          <!-- أزرار أدوات المنشور الـ 4 (متساوية ومضبوطة داخل المحور) -->
+          <!-- أزرار أدوات المنشور الـ 4 -->
           <div class="fb-composer-tools">
             <label class="fb-tool-trigger">
               <i class="fa-solid fa-image text-[15px]" style="color:#45bd62;"></i>
@@ -1144,7 +1179,7 @@
     </div>
   </div>
 
-  <!-- 4. نافذة تعديل المنشور -->
+  <!-- 4. نافذة تعديل المنشور (مع تعديل النص + التصنيف + تغيير/حذف/إضافة الصور) -->
   <div class="fb-modal-overlay" id="editPostModal" onclick="handleBackdropClose(event, closeEditModal)">
     <div class="fb-modal-box">
       <div class="fb-section-title">
@@ -1154,15 +1189,40 @@
         </span>
         <button type="button" class="fb-modal-close-btn" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
       </div>
+
       <label class="block text-[11.5px] font-bold mb-1.5" style="color: var(--text-muted)">التصنيف</label>
       <div id="editCategoryChips" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+      <label class="block text-[11.5px] font-bold mb-1.5" style="color: var(--text-muted)">نص المنشور</label>
       <div class="rounded-xl p-3 mb-3" style="background: var(--surface-soft);">
-        <textarea id="editPostTextarea" class="fb-composer-textarea" style="min-height:105px;" rows="4"></textarea>
+        <textarea id="editPostTextarea" class="fb-composer-textarea" style="min-height:95px;" rows="4" placeholder="اكتب نص المنشور..."></textarea>
       </div>
+
+      <!-- قسم صور المنشور أثناء التعديل -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[12px] font-bold" style="color: var(--text-muted)">
+            <i class="fa-regular fa-images ml-1 text-[#2463eb]"></i>
+            <span id="editImagesLabel">صور المنشور</span>
+          </span>
+          <label class="fb-chip-btn" style="padding: 4px 10px; font-size: 11.5px;">
+            <i class="fa-solid fa-plus text-[#2463eb]"></i>
+            <span>إضافة صور</span>
+            <input type="file" id="editPostAddImagesInput" accept="image/*" multiple style="display:none;" onchange="handleEditAddImages(event)" />
+          </label>
+        </div>
+
+        <input type="file" id="editPostReplaceImageInput" accept="image/*" style="display:none;" onchange="handleEditReplaceImage(event)" />
+        <div id="editPostPreviews" class="fb-preview-thumbs" style="margin-top: 6px;"></div>
+        <div id="editPostNoImgsHint" class="text-[11.5px] text-center py-3 rounded-xl border border-dashed" style="color: var(--text-muted); border-color: var(--border-soft); background: var(--surface-soft);">
+          لا توجد صور في هذا المنشور حالياً — يمكنك إضافة صور من الزر أعلاه
+        </div>
+      </div>
+
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="fb-btn-sm-secondary" onclick="closeEditModal()">إلغاء</button>
-        <button type="button" class="fb-btn-publish" onclick="saveEditedPost()">
-          <i class="fa-solid fa-check ml-1 text-[12px]"></i>حفظ التعديل
+        <button id="saveEditPostBtn" type="button" class="fb-btn-publish" onclick="saveEditedPost()">
+          <i class="fa-solid fa-check ml-1 text-[12px]"></i><span>حفظ التعديل</span>
         </button>
       </div>
     </div>
@@ -1236,12 +1296,12 @@
     ];
 
     const REACTIONS_MAP = {
-      like:  { icon: 'fa-solid fa-thumbs-up',        label: 'أعجبني', color: '#1877f2' },
-      love:  { icon: 'fa-solid fa-heart',            label: 'أحببته', color: '#f33e58' },
-      haha:  { icon: 'fa-solid fa-face-laugh-squint',label: 'هاهاها', color: '#f59e0b' },
-      wow:   { icon: 'fa-solid fa-face-surprise',    label: 'واو',    color: '#eab308' },
-      sad:   { icon: 'fa-solid fa-face-sad-tear',    label: 'حزين',   color: '#3b82f6' },
-      angry: { icon: 'fa-solid fa-face-angry',       label: 'أغضبني', color: '#e9710f' }
+      like:  { icon: 'fa-solid fa-thumbs-up',         label: 'أعجبني', color: '#1877f2' },
+      love:  { icon: 'fa-solid fa-heart',             label: 'أحببته', color: '#f33e58' },
+      haha:  { icon: 'fa-solid fa-face-laugh-squint', label: 'هاهاها', color: '#f59e0b' },
+      wow:   { icon: 'fa-solid fa-face-surprise',     label: 'واو',    color: '#eab308' },
+      sad:   { icon: 'fa-solid fa-face-sad-tear',     label: 'حزين',   color: '#3b82f6' },
+      angry: { icon: 'fa-solid fa-face-angry',        label: 'أغضبني', color: '#e9710f' }
     };
 
     let currentAuthUser = null;
@@ -1257,6 +1317,8 @@
     let selectedPostCategory = 'عام';
     let editPostCategoryValue = 'عام';
     let editingPostId = null;
+    let editPostImages = []; // [{ type: 'url', url } | { type: 'file', file, preview }]
+    let replaceEditImageIdx = -1;
     let reportingPostId = null;
     let selectedReportReason = REPORT_REASONS[0];
     let pendingConfirmCallback = null;
@@ -1307,6 +1369,11 @@
       return Laqaa.getRoleMeta(currentProfile?.role, currentAuthUser.uid).isStaff;
     }
 
+    function getMaxPostImages() {
+      const _vipInf = currentAuthUser ? Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }) : { active: false };
+      return (_vipInf.active && ['monthly', 'yearly', 'permanent'].includes(_vipInf.plan)) ? 6 : 4;
+    }
+
     function handleBackdropClose(event, closeFn) {
       if (event.target === event.currentTarget) closeFn();
     }
@@ -1320,6 +1387,26 @@
       if (reactionKey) map[postId] = reactionKey;
       else delete map[postId];
       localStorage.setItem('leqaa_post_reactions', JSON.stringify(map));
+    }
+
+    function getLocalShares() {
+      try { return JSON.parse(localStorage.getItem('leqaa_post_shares') || '{}'); }
+      catch { return {}; }
+    }
+    function setLocalShareCount(postId, count) {
+      const map = getLocalShares();
+      map[postId] = count;
+      localStorage.setItem('leqaa_post_shares', JSON.stringify(map));
+    }
+    function getPostSharesCount(p) {
+      const localVal = Number(getLocalShares()[p.id] || 0);
+      let remoteVal = 0;
+      if (typeof p.shares === 'number') {
+        remoteVal = p.shares;
+      } else if (p.shares && typeof p.shares === 'object') {
+        remoteVal = Object.keys(p.shares).length;
+      }
+      return Math.max(remoteVal, localVal);
     }
 
     function getSavedPostIds() {
@@ -1633,7 +1720,7 @@
     }
 
     /* =========================================================
-       2. صندوق إنشاء المنشور (بأيقونات Font Awesome وبدون القائمة المنسدلة)
+       2. صندوق إنشاء المنشور
        ========================================================= */
     let composerImages = [];
     let composerBg = '';
@@ -1744,8 +1831,7 @@
     function handleImagesSelect(event) {
       const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith('image/'));
       if (!files.length) return;
-      const _vipInf = currentAuthUser ? Laqaa.getVipInfo({ uid: currentAuthUser.uid, ...(currentProfile || {}) }) : { active: false };
-      const maxImgs = (_vipInf.active && ['monthly', 'yearly', 'permanent'].includes(_vipInf.plan)) ? 6 : 4;
+      const maxImgs = getMaxPostImages();
       const remaining = maxImgs - composerImages.length;
       if (remaining <= 0) {
         Laqaa.toast('وصلت للحد الأقصى للصور في هذا المنشور');
@@ -1771,7 +1857,9 @@
       box.innerHTML = composerImages.map((item, i) => `
         <div class="fb-thumb-item">
           <img src="${item.preview}" alt="معاينة" />
-          <button type="button" class="fb-thumb-remove" onclick="removeComposerImage(${i})"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" class="fb-thumb-remove" onclick="removeComposerImage(${i})" title="حذف الصورة">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
       `).join('');
     }
@@ -1819,6 +1907,7 @@
           text,
           images: uploadedUrls,
           image: uploadedUrls[0] || '',
+          shares: 0,
           edited: false,
           createdAt: Date.now()
         });
@@ -1978,6 +2067,7 @@
     function buildPostHTML(p) {
       const likesObj = p.likes || {};
       const likesCount = Object.keys(likesObj).length;
+      const sharesCount = getPostSharesCount(p);
       const userReaction = getUserReactionForPost(p);
       const reactInfo = userReaction ? REACTIONS_MAP[userReaction] : null;
 
@@ -1987,6 +2077,7 @@
       const isSaved = getSavedPostIds().includes(p.id);
       const isOwn = currentAuthUser && p.authorUid === currentAuthUser.uid;
       const staff = isStaff();
+      const canEdit = Boolean(isOwn || staff);
 
       const liveAuthor = Laqaa.getLiveUser(p.authorUid, { name: p.authorName, avatar: p.authorAvatar });
       const vipCardCls = Laqaa.getVipCardClass(p.authorUid, liveAuthor);
@@ -2068,12 +2159,16 @@
         </button>
       `;
 
-      if (isOwn) {
+      if (canEdit) {
         dropdownItems += `
           <button type="button" onclick="openEditPost('${p.id}')">
             <i class="fa-solid fa-pen-to-square w-4 text-center text-[#2563eb]"></i>
-            <span>تعديل النص</span>
-          </button>
+            <span>تعديل المنشور والصور</span>
+          </button>`;
+      }
+
+      if (isOwn) {
+        dropdownItems += `
           <button type="button" class="danger-item" onclick="requestDeletePost('${p.id}', false)">
             <i class="fa-solid fa-trash-can w-4 text-center"></i>
             <span>حذف المنشور</span>
@@ -2107,6 +2202,12 @@
         ? `<span class="fb-post-feeling-tag">• ${renderFeelingHtml(p.feeling)}</span>`
         : '';
 
+      const quickEditBtnHtml = canEdit ? `
+        <button type="button" class="fb-post-menu-btn fb-post-edit-quick-btn" onclick="openEditPost('${p.id}')" title="تعديل المنشور"
+          style="${isRoyal ? 'background:rgba(255,255,255,0.1); color:#fde047;' : ''}">
+          <i class="fa-solid fa-pen-to-square text-[13px]"></i>
+        </button>` : '';
+
       return `
         <article class="fb-glass-card fb-post-card ${vipCardCls} animate-fade-in" id="post-${p.id}">
           <div class="fb-post-header">
@@ -2128,10 +2229,13 @@
               </div>
             </a>
 
-            <button type="button" class="fb-post-menu-btn" onclick="togglePostDropdown('${p.id}')" title="خيارات المنشور"
-              style="${isRoyal ? 'color:#fde047;' : ''}">
-              <i class="fa-solid fa-ellipsis"></i>
-            </button>
+            <div class="fb-post-header-actions">
+              ${quickEditBtnHtml}
+              <button type="button" class="fb-post-menu-btn" onclick="togglePostDropdown('${p.id}')" title="خيارات المنشور"
+                style="${isRoyal ? 'color:#fde047;' : ''}">
+                <i class="fa-solid fa-ellipsis"></i>
+              </button>
+            </div>
 
             <div class="fb-post-dropdown" id="dropdown-${p.id}">
               ${dropdownItems}
@@ -2148,8 +2252,10 @@
               </span>
               <span>${formatArabicNumber(likesCount)}</span>
             </div>
-            <div class="fb-stats-comments-trigger" onclick="toggleCommentsDrawer('${p.id}', false)">
-              <span>${totalComments} تعليق</span>
+            <div class="fb-stats-right">
+              <span class="fb-stats-comments-trigger" onclick="toggleCommentsDrawer('${p.id}', false)">${formatArabicNumber(totalComments)} تعليق</span>
+              <span>•</span>
+              <span>${formatArabicNumber(sharesCount)} مشاركة</span>
             </div>
           </div>
 
@@ -2229,7 +2335,7 @@
     }
 
     /* =========================================================
-       5. تفاعلات المنشورات والتعليقات والردود
+       5. تفاعلات المنشورات والتعليقات والردود والمشاركة
        ========================================================= */
     function toggleExpandPost(postId) {
       if (expandedPostIds.has(postId)) expandedPostIds.delete(postId);
@@ -2466,12 +2572,31 @@
       }, title, 'حذف');
     }
 
-    function sharePost(postId) {
-      Laqaa.copyText(window.location.href, 'تم نسخ رابط المنشور للمشاركة');
+    async function sharePost(postId) {
+      const p = allPosts.find((x) => x.id === postId);
+      const shareUrl = `${window.location.origin}${window.location.pathname}#post-${postId}`;
+      Laqaa.copyText(shareUrl, 'تم نسخ رابط المنشور للمشاركة');
+      if (!p) return;
+
+      const nextCount = getPostSharesCount(p) + 1;
+      setLocalShareCount(postId, nextCount);
+      p.shares = nextCount;
+      renderPosts();
+
+      if (window.LaqaaFB) {
+        const { db, ref, update, set } = window.LaqaaFB;
+        try {
+          await update(ref(db, `posts/${postId}`), { shares: nextCount });
+        } catch {
+          if (currentAuthUser) {
+            set(ref(db, `posts/${postId}/shares/${currentAuthUser.uid}`), true).catch(() => {});
+          }
+        }
+      }
     }
 
     /* =========================================================
-       6. قائمة المنشور + التعديل + الحذف + المحفوظات + البلاغ
+       6. قائمة المنشور + التعديل (مع الصور) + الحذف + المحفوظات + البلاغ
        ========================================================= */
     function togglePostDropdown(postId) {
       document.querySelectorAll('.fb-post-dropdown').forEach((d) => {
@@ -2525,30 +2650,162 @@
       renderEditCategoryChips();
     }
 
+    function renderEditPostPreviews() {
+      const box = document.getElementById('editPostPreviews');
+      const hint = document.getElementById('editPostNoImgsHint');
+      const lbl = document.getElementById('editImagesLabel');
+      const maxImgs = getMaxPostImages();
+
+      if (lbl) lbl.textContent = `صور المنشور (${editPostImages.length} / ${maxImgs})`;
+
+      if (!editPostImages.length) {
+        box.innerHTML = '';
+        if (hint) hint.style.display = 'block';
+        return;
+      }
+
+      if (hint) hint.style.display = 'none';
+      box.innerHTML = editPostImages.map((item, idx) => {
+        const src = item.type === 'url' ? item.url : item.preview;
+        return `
+          <div class="fb-thumb-item">
+            <img src="${escapeHtml(src)}" alt="صورة المنشور" />
+            <button type="button" class="fb-thumb-remove" onclick="removeEditPostImage(${idx})" title="حذف الصورة">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button" class="fb-thumb-replace" onclick="triggerReplaceEditImage(${idx})" title="تغيير الصورة">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function removeEditPostImage(idx) {
+      editPostImages.splice(idx, 1);
+      renderEditPostPreviews();
+    }
+
+    function triggerReplaceEditImage(idx) {
+      replaceEditImageIdx = idx;
+      const inp = document.getElementById('editPostReplaceImageInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleEditReplaceImage(event) {
+      const file = event.target.files?.[0];
+      if (!file || !file.type.startsWith('image/') || replaceEditImageIdx < 0) return;
+      const targetIdx = replaceEditImageIdx;
+      replaceEditImageIdx = -1;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (editPostImages[targetIdx]) {
+          editPostImages[targetIdx] = { type: 'file', file, preview: ev.target.result };
+          renderEditPostPreviews();
+          Laqaa.toast('تم استبدال الصورة — اضغط حفظ التعديل لتطبيقها', 'fa-check');
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function handleEditAddImages(event) {
+      const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+      const maxImgs = getMaxPostImages();
+      const remaining = maxImgs - editPostImages.length;
+      if (remaining <= 0) {
+        Laqaa.toast('وصلت للحد الأقصى للصور في هذا المنشور');
+        event.target.value = '';
+        return;
+      }
+      const toAdd = files.slice(0, remaining);
+      if (files.length > remaining) Laqaa.toast('تم أخذ الحد الأقصى المسموح من الصور');
+      toAdd.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          editPostImages.push({ type: 'file', file, preview: ev.target.result });
+          renderEditPostPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
     function openEditPost(postId) {
       document.querySelectorAll('.fb-post-dropdown').forEach((d) => d.classList.remove('open'));
       const p = allPosts.find((x) => x.id === postId);
       if (!p) return;
       editingPostId = postId;
       editPostCategoryValue = p.category || 'عام';
+
+      const existingImgs = Array.isArray(p.images) && p.images.length
+        ? p.images
+        : (p.image ? [p.image] : []);
+      editPostImages = existingImgs.map((url) => ({ type: 'url', url }));
+
       renderEditCategoryChips();
+      renderEditPostPreviews();
       document.getElementById('editPostTextarea').value = p.text || '';
       document.getElementById('editPostModal').classList.add('open');
     }
 
     function closeEditModal() {
       editingPostId = null;
+      editPostImages = [];
+      replaceEditImageIdx = -1;
       document.getElementById('editPostModal').classList.remove('open');
     }
 
     async function saveEditedPost() {
       if (!editingPostId) return;
       const text = document.getElementById('editPostTextarea').value.trim();
-      if (!text) return Laqaa.toast('يرجى كتابة نص المنشور');
-      const { db, ref, update } = window.LaqaaFB;
-      await update(ref(db, `posts/${editingPostId}`), { text, category: editPostCategoryValue, edited: true });
-      closeEditModal();
-      Laqaa.toast('تم تحديث المنشور بنجاح', 'fa-check');
+      if (!text && editPostImages.length === 0) {
+        return Laqaa.toast('اكتب نصاً أو أرفق صورة واحدة على الأقل');
+      }
+
+      const btn = document.getElementById('saveEditPostBtn');
+      const defaultHtml = '<i class="fa-solid fa-check ml-1 text-[12px]"></i><span>حفظ التعديل</span>';
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin ml-1"></i><span>جاري الحفظ...</span>';
+
+      try {
+        const finalUrls = [];
+        let uploadCount = 0;
+        const filesToUpload = editPostImages.filter((it) => it.type === 'file').length;
+
+        for (const item of editPostImages) {
+          if (item.type === 'url') {
+            finalUrls.push(item.url);
+          } else {
+            uploadCount++;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin ml-1"></i><span>رفع (${uploadCount}/${filesToUpload})...</span>`;
+            const up = await window.LaqaaFB.uploadToImgBB(item.file);
+            finalUrls.push(up.url);
+          }
+        }
+
+        const existingPost = allPosts.find((x) => x.id === editingPostId);
+        const { db, ref, update } = window.LaqaaFB;
+        await update(ref(db, `posts/${editingPostId}`), {
+          text,
+          category: editPostCategoryValue,
+          images: finalUrls,
+          image: finalUrls[0] || '',
+          bgStyle: finalUrls.length > 0 ? '' : (existingPost?.bgStyle || ''),
+          edited: true
+        });
+
+        closeEditModal();
+        Laqaa.toast('تم تحديث المنشور والصور بنجاح', 'fa-check');
+      } catch {
+        Laqaa.toast('حدث خطأ أثناء رفع الصور أو حفظ التعديلات');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = defaultHtml;
+      }
     }
 
     function requestDeletePost(postId, byStaff) {
