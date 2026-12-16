@@ -1,27 +1,78 @@
 {
+  "id": "/leqaa-alarab/",
   "name": "لقاء العرب",
   "short_name": "لقاء العرب",
-  "description": "لقاء العرب - مجتمع، دردشة، منتديات، ومعرض صور",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "لقاء العرب - مجتمع عربي تفاعلي، غرف دردشة، منتديات، ومعرض صور",
+  "start_url": "/leqaa-alarab/",
+  "scope": "/leqaa-alarab/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "ar",
   "background_color": "#f4f7fc",
   "theme_color": "#2463eb",
+  "categories": [
+    "social",
+    "entertainment"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
       "src": "./logo.png",
-      "sizes": "192x192",
+      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "غرف الدردشة",
+      "short_name": "الدردشة",
+      "url": "/leqaa-alarab/chat.html",
+      "icons": [
+        {
+          "src": "./logo.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "الرسائل الخاصة",
+      "short_name": "الرسائل",
+      "url": "/leqaa-alarab/messages.html",
+      "icons": [
+        {
+          "src": "./logo.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "المنتديات",
+      "short_name": "المنتديات",
+      "url": "/leqaa-alarab/forums.html",
+      "icons": [
+        {
+          "src": "./logo.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
