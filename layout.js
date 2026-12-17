@@ -33,8 +33,15 @@
 
   function sanitizeHtml(html) {
     if (!html) return '';
+    const protectedHtml = String(html).replace(/\[code\]([\s\S]*?)\[\/code\]/gi, (_, inner) => {
+      const safeInner = String(inner || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return `[code]${safeInner}[/code]`;
+    });
     const tpl = document.createElement('template');
-    tpl.innerHTML = String(html);
+    tpl.innerHTML = protectedHtml;
     const blockedTags = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'STYLE', 'META', 'BASE', 'FORM']);
     const walk = (node) => {
       for (let i = node.childNodes.length - 1; i >= 0; i--) {
@@ -817,7 +824,7 @@
     let activeScroller = null;
 
     function getActiveScrollContainer(target) {
-      if (target.closest('.carousel-viewport, .stories-row, input, textarea, select, [contenteditable="true"], .lightbox-overlay.open, .leqaa-drawer.open')) {
+      if (target.closest('.carousel-viewport, .stories-row, .bb-glass-card, input, textarea, select, [contenteditable="true"], .lightbox-overlay.open, .leqaa-drawer.open')) {
         return null;
       }
       if (target.closest('#chatView, #chatMessagesArea, #chatMessages')) return null;
@@ -1432,4 +1439,182 @@
       }
     }
   });
+
+  // =========================================================
+  // نظام تحويل وسم [code]...[/code] إلى بطاقة Bbcode الزجاجية
+  // يعمل تلقائياً في المنتديات والدردشة والرسائل والمنشورات
+  // =========================================================
+  (function initBbCodeGlassSystem() {
+    const bbCodeStore = new Map();
+    let bbCodeSeq = 0;
+    let isRenderingBb = false;
+
+    const TERM_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none"><path d="M7 15L10 12L7 9M13 15H17M7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21Z"></path></svg>';
+    const COPY_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"></path><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path></svg>';
+    const CHECK_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"></path><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path><path d="M9 14l2 2l4 -4"></path></svg>';
+
+    const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'NOSCRIPT', 'OPTION', 'HEAD', 'TITLE', 'SVG']);
+    const BBCODE_TEST_RE = /\[code\][\s\S]*?\[\/code\]/i;
+    const BBCODE_REPLACE_RE = /\[code\]([\s\S]*?)\[\/code\]/gi;
+
+    function decodeRawBbCode(htmlFragment) {
+      const withNewlines = String(htmlFragment || '').replace(/<br\s*\/?>/gi, '\n');
+      return withNewlines
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&amp;/gi, '&')
+        .trim();
+    }
+
+    function buildBbCodeCard(rawCode) {
+      const id = 'bb_' + (++bbCodeSeq);
+      bbCodeStore.set(id, rawCode);
+      const singleLinePreview = rawCode.replace(/\r?\n+/g, ' ');
+      return (
+        '<span class="bb-glass-card" data-bb-processed="1">' +
+          '<span class="bb-glass-wrap">' +
+            '<span class="bb-glass-head">' +
+              '<span class="bb-glass-title">' + TERM_ICON + '<span class="bb-glass-title-text">Bbcode</span></span>' +
+              '<button type="button" class="bb-glass-copy" data-bb-id="' + id + '" aria-label="نسخ الكود" title="نسخ الكود">' + COPY_ICON + '</button>' +
+            '</span>' +
+            '<span class="bb-glass-body">' +
+              '<span class="bb-glass-pre"><span class="bb-glass-dash">- </span><span class="bb-glass-content">' + escapeHtml(singleLinePreview) + '</span></span>' +
+            '</span>' +
+          '</span>' +
+        '</span>'
+      );
+    }
+
+    function shouldSkipElement(el) {
+      if (!el || el.nodeType !== 1) return true;
+      if (SKIP_TAGS.has(el.tagName)) return true;
+      if (el.isContentEditable) return true;
+      if (el.closest('.bb-glass-card, #gsResults')) return true;
+      return false;
+    }
+
+    function processBbCodeElement(root) {
+      if (isRenderingBb || !root || root.nodeType !== 1) return;
+      if (shouldSkipElement(root)) return;
+
+      const rootText = root.textContent || '';
+      if (!BBCODE_TEST_RE.test(rootText)) return;
+
+      isRenderingBb = true;
+      try {
+        const candidates = [root, ...root.querySelectorAll('*')];
+        for (let i = 0; i < candidates.length; i++) {
+          const el = candidates[i];
+          if (!el.isConnected || shouldSkipElement(el)) continue;
+          if (el.querySelector('input, textarea, select')) continue;
+
+          const txt = el.textContent || '';
+          if (!BBCODE_TEST_RE.test(txt)) continue;
+
+          let hasChildMatch = false;
+          for (let c = 0; c < el.children.length; c++) {
+            const child = el.children[c];
+            if (!SKIP_TAGS.has(child.tagName) && BBCODE_TEST_RE.test(child.textContent || '')) {
+              hasChildMatch = true;
+              break;
+            }
+          }
+          if (hasChildMatch) continue;
+
+          const html = el.innerHTML;
+          BBCODE_REPLACE_RE.lastIndex = 0;
+          if (BBCODE_REPLACE_RE.test(html)) {
+            BBCODE_REPLACE_RE.lastIndex = 0;
+            el.innerHTML = html.replace(BBCODE_REPLACE_RE, (_, inner) => {
+              const raw = decodeRawBbCode(inner);
+              return buildBbCodeCard(raw);
+            });
+          }
+        }
+      } finally {
+        isRenderingBb = false;
+      }
+    }
+
+    Laqaa.renderBbcode = processBbCodeElement;
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bb-glass-copy');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const id = btn.getAttribute('data-bb-id');
+      const codeToCopy = bbCodeStore.get(id) || '';
+
+      const markCopied = () => {
+        btn.classList.add('copied');
+        btn.innerHTML = CHECK_ICON;
+        Laqaa.toast('تم نسخ الكود بنجاح', 'fa-check');
+        clearTimeout(btn._bbTimer);
+        btn._bbTimer = setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = COPY_ICON;
+        }, 1500);
+      };
+
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = codeToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          markCopied();
+        } catch {
+          Laqaa.toast('تعذر النسخ التلقائي');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeToCopy).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    function startBbObserver() {
+      if (!document.body) return;
+      processBbCodeElement(document.body);
+      const observer = new MutationObserver((mutations) => {
+        if (isRenderingBb) return;
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === 'characterData') {
+            if (m.target.parentElement) processBbCodeElement(m.target.parentElement);
+            continue;
+          }
+          for (let j = 0; j < m.addedNodes.length; j++) {
+            const node = m.addedNodes[j];
+            if (node.nodeType === 1) {
+              processBbCodeElement(node);
+            } else if (node.nodeType === 3 && node.parentElement) {
+              processBbCodeElement(node.parentElement);
+            }
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startBbObserver);
+    } else {
+      startBbObserver();
+    }
+  })();
 })();
