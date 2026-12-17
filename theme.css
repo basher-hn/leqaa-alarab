@@ -74,13 +74,31 @@
 html, body {
   margin: 0;
   padding: 0;
-  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 700;
   background-color: var(--bg-outer);
   color: var(--text-main);
   height: 100%;
   overflow: hidden;
   overscroll-behavior-y: contain;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* توحيد خط النظام الأصلي (Bold) على كامل الموقع بدون التأثير على الأيقونات أو بطاقة الكود */
+body *:not(i):not([class*="fa-"]):not(.fa):not(.fas):not(.far):not(.fab):not(.bb-glass-card):not(.bb-glass-card *) {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+body,
+button,
+input,
+textarea,
+select,
+.font-light,
+.font-normal,
+.font-medium,
+.font-semibold {
+  font-weight: 700 !important;
 }
 
 body {
@@ -238,7 +256,7 @@ body {
   text-decoration: none;
   color: var(--text-muted);
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 5px 2px;
   border-radius: 13px;
   position: relative;
