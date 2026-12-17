@@ -1379,3 +1379,181 @@ body {
 .feed-action-btn:active {
   transform: scale(0.94);
 }
+
+/* =========================================================
+   بطاقة Bbcode الزجاجية الشفافة — [code]...[/code]
+   متوافقة مع الوضع النهاري والليلي وبطاقات VIP والجوال
+   ========================================================= */
+.bb-glass-card,
+.bb-glass-card * {
+  box-sizing: border-box;
+}
+
+.bb-glass-card {
+  direction: ltr;
+  text-align: left;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0;
+  padding: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  background-color: rgba(24, 27, 48, 0.74);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+[data-theme="dark"] .bb-glass-card,
+.leqaa-vip-royal .bb-glass-card {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.bb-glass-wrap {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.bb-glass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  background-color: rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bb-glass-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-weight: 600;
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.92) !important;
+  min-width: 0;
+}
+
+.bb-glass-title svg {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+  color: #38bdf8 !important;
+}
+
+.bb-glass-title-text {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid #38bdf8;
+  padding-right: 2px;
+  width: 0;
+  color: rgba(255, 255, 255, 0.92) !important;
+  animation:
+    bbGlassTyping 4.2s steps(6, end) infinite,
+    bbGlassBlink 0.65s step-end infinite;
+}
+
+@keyframes bbGlassTyping {
+  0%, 10% { width: 0; }
+  35%, 70% { width: 6ch; }
+  90%, 100% { width: 0; }
+}
+
+@keyframes bbGlassBlink {
+  50% { border-right-color: transparent; }
+}
+
+.bb-glass-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  margin: 0;
+  border: 0.65px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88) !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.bb-glass-copy:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.bb-glass-copy:active {
+  transform: scale(0.92);
+}
+
+.bb-glass-copy.copied {
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.6) !important;
+  background-color: rgba(52, 211, 153, 0.15) !important;
+}
+
+.bb-glass-copy svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.bb-glass-body {
+  display: block;
+  padding: 0.9rem 1rem;
+  background-color: rgba(0, 0, 0, 0.40);
+  color: #ffffff !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  white-space: nowrap;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.bb-glass-body::-webkit-scrollbar {
+  height: 4px;
+}
+
+.bb-glass-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+
+.bb-glass-pre {
+  display: inline-flex;
+  align-items: center;
+  white-space: pre;
+  font-family: inherit;
+  font-size: inherit;
+  color: #ffffff !important;
+}
+
+.bb-glass-dash {
+  color: rgba(255, 255, 255, 0.55) !important;
+  user-select: none;
+}
+
+.bb-glass-content {
+  color: #ffffff !important;
+}
